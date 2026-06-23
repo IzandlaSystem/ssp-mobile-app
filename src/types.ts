@@ -32,7 +32,7 @@ export interface TestCase {
     requiresConnection: boolean;
     timeoutMs: number;
     dependsOn?: string[];
-    run: (bleManager: any) => Promise<Omit<TestResult, 'testId' | 'name' | 'category'>>;
+    run: (bleManager: any) => Promise<Omit<TestResult, 'testId' | 'name' | 'category' | 'durationMs'>>;
 }
 
 export const CATEGORY_LABELS: Record<TestCategory, string> = {
