@@ -3,9 +3,10 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { BleManager } from 'react-native-ble-plx';
+import { Platform } from 'react-native';
 import { BleState, DiscoveredDevice } from '../types';
 
-const manager = new BleManager();
+const manager = Platform.OS !== 'web' ? new BleManager() : null as any;
 
 // ── bleManager singleton ────────────────────────────────────
 
@@ -15,6 +16,7 @@ const listeners: Map<string, any> = new Map();
 
 export const bleManager = {
     startScan(uuids?: string[]) {
+        if (!manager) return;
         manager.startDeviceScan(uuids ?? null, null, (error, device) => {
             if (error) return;
             if (device) {
@@ -30,10 +32,12 @@ export const bleManager = {
     },
 
     stopScan() {
+        if (!manager) return;
         manager.stopDeviceScan();
     },
 
     async connectToDevice(id: string) {
+        if (!manager) throw { code: 'NOT_SUPPORTED', message: 'BLE is not supported on this platform' };
         const device = await manager.connectToDevice(id);
         await device.discoverAllServicesAndCharacteristics();
         connectedDevice = device;
@@ -42,6 +46,7 @@ export const bleManager = {
             onDisconnected();
         });
     },
+
 
     async disconnect() {
         if (connectedDevice) {
