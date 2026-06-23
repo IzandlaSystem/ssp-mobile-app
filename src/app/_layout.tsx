@@ -1,15 +1,57 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+// src/app/_layout.tsx
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { C } from '@/constants/theme';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { BleProvider } from '../services/ble';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <BleProvider>
+      <NativeTabs
+        backgroundColor={C.background}
+        indicatorColor={C.accent}
+        labelStyle={{ selected: { color: C.text } }}
+      >
+        <NativeTabs.Trigger name="index">
+          <NativeTabs.Trigger.Label>Pairing</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/home.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
+
+        <NativeTabs.Trigger name="tracking">
+          <NativeTabs.Trigger.Label>Tracking</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/explore.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
+
+        <NativeTabs.Trigger name="history">
+          <NativeTabs.Trigger.Label>History</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/explore.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
+
+        <NativeTabs.Trigger name="diagnostics">
+          <NativeTabs.Trigger.Label>Diagnostics</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/explore.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
+
+        <NativeTabs.Trigger name="test-runner">
+          <NativeTabs.Trigger.Label>Tests</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/explore.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
+      </NativeTabs>
+    </BleProvider>
   );
 }
