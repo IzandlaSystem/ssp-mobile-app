@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Live Activity Tracking &amp; Session Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface": "#131314",
+                      "surface-variant": "#353436",
+                      "surface-container-lowest": "#0e0e0f",
+                      "tertiary-fixed": "#a0fb00",
+                      "on-tertiary-fixed": "#102000",
+                      "surface-container": "#201f20",
+                      "outline": "#849396",
+                      "on-error-container": "#ffdad6",
+                      "on-surface": "#e5e2e3",
+                      "outline-variant": "#3b494c",
+                      "secondary-fixed": "#e0e2ed",
+                      "on-secondary-container": "#b3b5c0",
+                      "tertiary": "#c3ff77",
+                      "on-secondary": "#2d3039",
+                      "on-surface-variant": "#bac9cc",
+                      "on-error": "#690005",
+                      "background": "#131314",
+                      "on-primary-fixed-variant": "#004f58",
+                      "inverse-on-surface": "#313031",
+                      "surface-container-highest": "#353436",
+                      "surface-container-low": "#1c1b1c",
+                      "on-secondary-fixed": "#181b24",
+                      "primary-fixed": "#9cf0ff",
+                      "secondary-container": "#444650",
+                      "on-primary-fixed": "#001f24",
+                      "surface-dim": "#131314",
+                      "secondary": "#c4c6d1",
+                      "primary-fixed-dim": "#00daf3",
+                      "on-background": "#e5e2e3",
+                      "inverse-surface": "#e5e2e3",
+                      "secondary-fixed-dim": "#c4c6d1",
+                      "surface-bright": "#3a393a",
+                      "tertiary-container": "#93e700",
+                      "on-tertiary-fixed-variant": "#304f00",
+                      "error-container": "#93000a",
+                      "surface-container-high": "#2a2a2b",
+                      "on-primary-container": "#00626e",
+                      "tertiary-fixed-dim": "#8cdc00",
+                      "primary-container": "#00e5ff",
+                      "on-tertiary": "#1f3700",
+                      "inverse-primary": "#006875",
+                      "primary": "#c3f5ff",
+                      "on-tertiary-container": "#3d6300",
+                      "on-primary": "#00363d",
+                      "error": "#ffb4ab",
+                      "surface-tint": "#00daf3",
+                      "on-secondary-fixed-variant": "#444650"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "lg": "24px",
+                      "xl": "40px",
+                      "md": "16px",
+                      "container-margin": "20px",
+                      "base": "4px",
+                      "gutter": "16px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "title-md": [
+                              "Inter"
+                      ],
+                      "stats-xl": [
+                              "Inter"
+                      ],
+                      "display-lg": [
+                              "Inter"
+                      ],
+                      "label-technical": [
+                              "monospace"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "headline-lg-mobile": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "title-md": [
+                              "18px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "stats-xl": [
+                              "40px",
+                              {
+                                      "lineHeight": "1",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "-0.04em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "label-technical": [
+                              "12px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A0A0B;
+            color: #e5e2e3;
+            padding-bottom: 100px;
+        }
+        .tech-card {
+            background-color: #14171F;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 4px;
+        }
+        .glow-white {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md antialiased overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface w-full top-0 border-b border-outline-variant/10 fixed z-50">
+<div class="flex justify-between items-center px-container-margin h-16 w-full">
+<button class="text-primary dark:text-primary-fixed-dim hover:bg-surface-variant/20 transition-opacity duration-150 active:opacity-70 p-sm rounded-DEFAULT">
+<span class="material-symbols-outlined text-title-md">sensors</span>
+</button>
+<h1 class="font-title-md text-title-md uppercase tracking-widest text-primary dark:text-primary-fixed-dim font-bold">TELEMETRY_v1.0</h1>
+<button class="text-primary dark:text-primary-fixed-dim hover:bg-surface-variant/20 transition-opacity duration-150 active:opacity-70 p-sm rounded-DEFAULT">
+<span class="material-symbols-outlined text-title-md">bluetooth_connected</span>
+</button>
+</div>
+</header>
+<main class="px-container-margin pt-[80px] pb-xl flex flex-col gap-lg">
+<!-- Sport Selection -->
+<section>
+<h2 class="font-label-technical text-label-technical text-on-surface-variant mb-sm uppercase tracking-widest">Sport Profile</h2>
+<div class="grid grid-cols-2 gap-sm">
+<!-- Football (Active) -->
+<div class="tech-card p-md flex items-center justify-between border-[#A3FF00]">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container">sports_soccer</span>
+<span class="font-title-md text-title-md">Football</span>
+</div>
+<span class="font-label-technical text-label-technical bg-[#14171F] text-[#A3FF00] px-1 py-0.5 rounded-sm border border-[#A3FF00]">AUTO-DETECTED</span>
+</div>
+<!-- Rugby -->
+<div class="tech-card p-md flex items-center gap-sm opacity-60">
+<span class="material-symbols-outlined text-on-surface">sports_rugby</span>
+<span class="font-title-md text-title-md">Rugby</span>
+</div>
+<!-- Hockey -->
+<div class="tech-card p-md flex items-center gap-sm opacity-60">
+<span class="material-symbols-outlined text-on-surface">sports_hockey</span>
+<span class="font-title-md text-title-md">Hockey</span>
+</div>
+<!-- Run -->
+<div class="tech-card p-md flex items-center gap-sm opacity-60">
+<span class="material-symbols-outlined text-on-surface">directions_run</span>
+<span class="font-title-md text-title-md">Run</span>
+</div>
+</div>
+</section>
+<!-- Heavy Horizontal Rule -->
+<hr class="border-t border-white/10 w-full"/>
+<!-- Live Metrics -->
+<section class="flex flex-col gap-md">
+<div class="flex flex-col items-center justify-center py-lg">
+<span class="font-label-technical text-label-technical text-primary-container mb-xs uppercase tracking-widest">Session Duration</span>
+<div class="font-display-lg text-display-lg glow-white tracking-tighter">00:14:23</div>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<!-- Speed -->
+<div class="tech-card p-md flex flex-col">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase mb-sm">Speed</span>
+<div class="flex items-baseline gap-xs">
+<span class="font-stats-xl text-stats-xl text-primary-container">4.2</span>
+<span class="font-label-technical text-label-technical text-on-surface-variant">m/s</span>
+</div>
+</div>
+<!-- Distance -->
+<div class="tech-card p-md flex flex-col">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase mb-sm">Distance</span>
+<div class="flex items-baseline gap-xs">
+<span class="font-stats-xl text-stats-xl text-primary-container">1,240</span>
+<span class="font-label-technical text-label-technical text-on-surface-variant">m</span>
+</div>
+</div>
+<!-- Steps -->
+<div class="tech-card p-md flex flex-col">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase mb-sm">Steps</span>
+<div class="flex items-baseline gap-xs">
+<span class="font-stats-xl text-stats-xl text-primary-container">1,450</span>
+</div>
+</div>
+<!-- Impacts -->
+<div class="tech-card p-md flex flex-col">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase mb-sm">Impacts</span>
+<div class="flex items-baseline gap-xs">
+<span class="font-stats-xl text-stats-xl text-[#FF3B30]">8</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Heavy Horizontal Rule -->
+<hr class="border-t border-white/10 w-full"/>
+<!-- Session Controls -->
+<section class="flex gap-sm">
+<button class="flex-1 bg-[#A3FF00] text-black font-title-md text-title-md py-md rounded-DEFAULT uppercase tracking-wider flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                Start Session
+            </button>
+<button class="flex-1 bg-[#FF3B30] text-white font-title-md text-title-md py-md rounded-DEFAULT uppercase tracking-wider flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">stop</span>
+                Stop Session
+            </button>
+</section>
+<!-- Heavy Horizontal Rule -->
+<hr class="border-t border-white/10 w-full"/>
+<!-- Diagnostics -->
+<section class="tech-card p-md flex flex-col gap-md">
+<div class="flex justify-between items-center cursor-pointer">
+<h3 class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-widest">GATT Status &amp; Command Override</h3>
+<span class="material-symbols-outlined text-on-surface-variant">expand_less</span>
+</div>
+<div class="bg-[#0A0A0B] p-sm rounded-DEFAULT border border-primary-container/15 font-label-technical text-label-technical text-primary-container break-all">
+                [ 48 | 02 | 03 | 00 | 2A | 00 | 00 | 00 ]
+            </div>
+<ul class="flex flex-col gap-xs font-label-technical text-label-technical text-on-surface-variant">
+<li class="flex justify-between"><span>Battery</span> <span class="text-white">72%</span></li>
+<li class="flex justify-between"><span>GNSS Fix</span> <span class="text-primary-container">LOCKED</span></li>
+<li class="flex justify-between"><span>App State</span> <span class="text-[#A3FF00]">Workout Active</span></li>
+<li class="flex justify-between"><span>Session ID</span> <span class="text-white">42</span></li>
+</ul>
+<div class="grid grid-cols-2 gap-sm mt-sm">
+<button class="border border-primary-container text-primary-container font-label-technical text-label-technical py-sm rounded-DEFAULT uppercase hover:bg-primary-container/10 transition-colors">
+                    Write 0x01 (Force Start)
+                </button>
+<button class="border border-[#FF3B30] text-[#FF3B30] font-label-technical text-label-technical py-sm rounded-DEFAULT uppercase hover:bg-[#FF3B30]/10 transition-colors">
+                    Write 0x02 (Force Stop)
+                </button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface dark:bg-surface fixed bottom-0 w-full z-50 border-t border-outline-variant/10">
+<div class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 bg-surface px-sm pb-safe">
+<!-- Scanner (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-xs">radar</span>
+<span class="font-label-technical text-label-technical uppercase">Scanner</span>
+</button>
+<!-- Devices (Active) -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim bg-primary/10 rounded-lg py-1 px-3 shadow-[0_0_8px_rgba(0,229,255,0.3)] scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-xs" style="font-variation-settings: 'FILL' 1;">developer_board</span>
+<span class="font-label-technical text-label-technical uppercase text-primary">Devices</span>
+</button>
+<!-- Logs (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-xs">terminal</span>
+<span class="font-label-technical text-label-technical uppercase">Logs</span>
+</button>
+<!-- Config (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined mb-xs">settings_input_component</span>
+<span class="font-label-technical text-label-technical uppercase">Config</span>
+</button>
+</div>
+</nav>
+</body></html>

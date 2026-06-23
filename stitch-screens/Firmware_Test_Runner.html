@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Firmware Test Runner - Telemetry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Grid backgrounds */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(132, 147, 150, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(132, 147, 150, 0.05) 1px, transparent 1px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#353436",
+                        "surface-container-high": "#2a2a2b",
+                        "on-surface-variant": "#bac9cc",
+                        "surface-container-low": "#1c1b1c",
+                        "on-secondary-container": "#b3b5c0",
+                        "surface-bright": "#3a393a",
+                        "surface-container-lowest": "#0e0e0f",
+                        "primary": "#c3f5ff",
+                        "outline": "#849396",
+                        "on-primary-fixed": "#001f24",
+                        "secondary-fixed-dim": "#c4c6d1",
+                        "on-tertiary-container": "#3d6300",
+                        "background": "#131314",
+                        "primary-fixed-dim": "#00daf3",
+                        "surface-tint": "#00daf3",
+                        "on-secondary-fixed-variant": "#444650",
+                        "inverse-on-surface": "#313031",
+                        "on-tertiary-fixed": "#102000",
+                        "on-background": "#e5e2e3",
+                        "on-primary-container": "#00626e",
+                        "tertiary-fixed-dim": "#8cdc00",
+                        "on-secondary-fixed": "#181b24",
+                        "inverse-surface": "#e5e2e3",
+                        "outline-variant": "#3b494c",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#93e700",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#9cf0ff",
+                        "surface-dim": "#131314",
+                        "primary-container": "#00e5ff",
+                        "surface-container": "#201f20",
+                        "secondary-fixed": "#e0e2ed",
+                        "on-primary": "#00363d",
+                        "tertiary": "#c3ff77",
+                        "inverse-primary": "#006875",
+                        "secondary-container": "#444650",
+                        "on-secondary": "#2d3039",
+                        "tertiary-fixed": "#a0fb00",
+                        "secondary": "#c4c6d1",
+                        "on-tertiary-fixed-variant": "#304f00",
+                        "surface": "#131314",
+                        "on-surface": "#e5e2e3",
+                        "on-tertiary": "#1f3700",
+                        "on-error-container": "#ffdad6",
+                        "on-error": "#690005",
+                        "surface-variant": "#353436",
+                        "on-primary-fixed-variant": "#004f58",
+                        
+                        /* Aliases for prompt instructions */
+                        "custom-bg": "#0A0A0B",
+                        "custom-container": "#14171F"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem", /* 4px */
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "xl": "40px",
+                        "md": "16px",
+                        "container-margin": "20px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "title-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "stats-xl": ["Inter"],
+                        "label-technical": ["monospace"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "800" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "title-md": ["18px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "stats-xl": ["40px", { "lineHeight": "1", "fontWeight": "800" }],
+                        "label-technical": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-custom-bg text-on-surface font-body-md antialiased min-h-screen flex flex-col bg-grid">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center px-container-margin h-16 w-full top-0 bg-surface dark:bg-surface border-b border-outline-variant/10 z-10 sticky">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim">sensors</span>
+<h1 class="font-title-md text-title-md uppercase tracking-widest text-primary dark:text-primary-fixed-dim">TELEMETRY_v1.0</h1>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-primary dark:text-primary-fixed-dim">Config</span>
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim">bluetooth_connected</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto pb-24 px-container-margin pt-md flex flex-col gap-md">
+<!-- SUITE CONTROLS BAR -->
+<section class="bg-custom-container border border-primary-container/15 rounded-lg p-md flex flex-col gap-sm shadow-[0_0_15px_rgba(0,229,255,0.05)]">
+<button class="w-full bg-primary-container text-[#000000] font-title-md text-title-md py-sm rounded-lg flex items-center justify-center gap-xs hover:bg-primary-fixed transition-colors active:scale-95">
+<span class="material-symbols-outlined fill-icon">play_arrow</span>
+                Run All Tests
+            </button>
+<div class="flex justify-between items-center px-xs pt-xs">
+<span class="font-label-technical text-label-technical text-[#8892A4]">18/26 passed · 3 failed · 5 pending</span>
+<div class="flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(0,229,255,0.8)] animate-pulse"></div>
+<span class="font-label-technical text-label-technical text-primary-container">READY</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-1 bg-[#1C202B] rounded-full overflow-hidden flex mt-xs">
+<div class="h-full bg-tertiary-container" style="width: 69%"></div>
+<div class="h-full bg-error" style="width: 11%"></div>
+<div class="h-full bg-surface-variant" style="width: 20%"></div>
+</div>
+</section>
+<!-- CATEGORY ACCORDIONS -->
+<section class="flex flex-col gap-xs">
+<!-- Category: Connection (Collapsed) -->
+<div class="bg-custom-container border border-primary-container/15 rounded-lg overflow-hidden">
+<button class="w-full p-md flex justify-between items-center hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+<span class="font-title-md text-title-md uppercase tracking-wider text-on-surface">Connection</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-tertiary-container">5/5</span>
+<span class="material-symbols-outlined text-tertiary-container text-[18px]">check_circle</span>
+</div>
+</button>
+</div>
+<!-- Category: Device Status (Expanded) -->
+<div class="bg-custom-container border border-primary-container/30 rounded-lg overflow-hidden shadow-[0_0_10px_rgba(0,229,255,0.1)]">
+<button class="w-full p-md flex justify-between items-center bg-surface-variant/30 border-b border-primary-container/10">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container">expand_more</span>
+<span class="font-title-md text-title-md uppercase tracking-wider text-primary-container">Device Status</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-error">3/5</span>
+<span class="material-symbols-outlined text-error text-[18px]">warning</span>
+</div>
+</button>
+<!-- Expanded Content: Individual Test Items -->
+<div class="p-xs flex flex-col gap-xs bg-[#0A0A0B]/50">
+<!-- Item 1: Passed -->
+<div class="bg-custom-container border border-outline-variant/30 rounded-lg p-sm flex items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-tertiary-container fill-icon">check_circle</span>
+<span class="font-label-technical text-label-technical text-on-surface">DST-001 · Battery Level</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="font-label-technical text-label-technical text-on-surface-variant">0.2s</span>
+<span class="bg-[#14171F] border border-tertiary-container text-tertiary-container font-label-technical text-label-technical px-2 py-1 rounded-lg">PASSED</span>
+</div>
+</div>
+<!-- Item 2: Failed (Expanded Detail) -->
+<div class="bg-[#1C202B] border border-error/50 rounded-lg overflow-hidden relative shadow-[0_0_15px_rgba(255,180,171,0.1)]">
+<!-- Glow effect -->
+<div class="absolute left-0 top-0 bottom-0 w-[2px] bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)]"></div>
+<div class="p-sm flex items-center justify-between border-b border-error/20 bg-error/5">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error fill-icon">cancel</span>
+<span class="font-label-technical text-label-technical text-error font-bold">DST-003 · Notification Rate</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="font-label-technical text-label-technical text-on-surface-variant">5.0s</span>
+<span class="bg-[#14171F] border border-error text-error font-label-technical text-label-technical px-2 py-1 rounded-lg">FAILED</span>
+</div>
+</div>
+<div class="p-sm flex flex-col gap-sm bg-[#0A0A0B]/80">
+<div class="bg-[#14171F] p-sm rounded-lg border border-outline-variant/30">
+<div class="font-label-technical text-label-technical text-outline mb-xs">RAW HEX DUMP</div>
+<div class="font-label-technical text-label-technical text-secondary-fixed-dim break-all">Raw: 48 02 03 00 2A 00 00 00</div>
+</div>
+<div class="text-error font-label-technical text-label-technical leading-relaxed">
+                                Expected app_state: <span class="text-on-surface">3 (WORKOUT_ACTIVE)</span><br/>
+                                vs Actual app_state: <span class="text-on-surface">1 (IDLE)</span>
+</div>
+<button class="self-start mt-xs text-xs font-label-technical text-outline hover:text-on-surface transition-colors uppercase border-b border-outline border-dashed">View Stack Trace</button>
+</div>
+</div>
+<!-- Item 3: Running -->
+<div class="bg-custom-container border border-primary-container/50 rounded-lg p-sm flex items-center justify-between relative overflow-hidden">
+<!-- Subtle animated background -->
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-primary-container/10 to-transparent -translate-x-full animate-[shimmer_2s_infinite]"></div>
+<div class="flex items-center gap-sm relative z-10">
+<span class="material-symbols-outlined text-primary-container animate-spin">autorenew</span>
+<span class="font-label-technical text-label-technical text-on-surface">DST-004 · Signal Quality</span>
+</div>
+<div class="flex items-center gap-md relative z-10">
+<span class="font-label-technical text-label-technical text-primary-container animate-pulse">1.2s</span>
+<span class="bg-primary-container/20 border border-primary-container text-primary-container shadow-[0_0_8px_rgba(0,229,255,0.4)] font-label-technical text-label-technical px-2 py-1 rounded-lg">RUNNING</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Category: Session Control (Collapsed) -->
+<div class="bg-custom-container border border-primary-container/15 rounded-lg overflow-hidden opacity-80">
+<button class="w-full p-md flex justify-between items-center hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+<span class="font-title-md text-title-md uppercase tracking-wider text-on-surface">Session Control</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-on-surface-variant">0/4</span>
+</div>
+</button>
+</div>
+<!-- Category: A-GPS Inject (Collapsed) -->
+<div class="bg-custom-container border border-primary-container/15 rounded-lg overflow-hidden opacity-80">
+<button class="w-full p-md flex justify-between items-center hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+<span class="font-title-md text-title-md uppercase tracking-wider text-on-surface">A-GPS Inject</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-on-surface-variant">0/6</span>
+</div>
+</button>
+</div>
+<!-- Category: DFU Control (Collapsed) & Warning -->
+<div class="flex flex-col gap-xs">
+<div class="bg-custom-container border border-primary-container/15 rounded-lg overflow-hidden opacity-80">
+<button class="w-full p-md flex justify-between items-center hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+<span class="font-title-md text-title-md uppercase tracking-wider text-on-surface">DFU Control</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-technical text-label-technical text-on-surface-variant">0/2</span>
+</div>
+</button>
+</div>
+<!-- DFU WARNING -->
+<div class="bg-error-container/20 border border-error/30 rounded-lg p-sm flex items-start gap-sm mt-xs">
+<span class="material-symbols-outlined text-error text-[20px] mt-[2px]">warning</span>
+<p class="font-label-technical text-label-technical text-error/90 leading-relaxed">
+                        DFU tests will disconnect the device and require a physical reset. Run these last.
+                    </p>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 bg-surface px-sm pb-safe border-t border-outline-variant/10 z-50 md:hidden">
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 w-16">
+<span class="material-symbols-outlined mb-1">radar</span>
+<span class="font-label-technical text-label-technical uppercase text-[10px]">Scanner</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 w-16">
+<span class="material-symbols-outlined mb-1">developer_board</span>
+<span class="font-label-technical text-label-technical uppercase text-[10px]">Devices</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 w-16">
+<span class="material-symbols-outlined mb-1">terminal</span>
+<span class="font-label-technical text-label-technical uppercase text-[10px]">Logs</span>
+</button>
+<!-- Active Tab: Config -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim bg-primary/10 rounded-lg py-1 px-3 shadow-[0_0_8px_rgba(0,229,255,0.3)] scale-95 active:scale-90 w-16">
+<span class="material-symbols-outlined mb-1 fill-icon">settings_input_component</span>
+<span class="font-label-technical text-label-technical uppercase text-[10px]">Config</span>
+</button>
+</nav>
+<style>
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</body></html>
