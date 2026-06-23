@@ -49,7 +49,7 @@ export default function TrackingScreen() {
         }
     };
 
-    const PLACEHOLDER = { value: '—', color: C.textMuted };
+    const PLACEHOLDER = { value: '—' };
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
