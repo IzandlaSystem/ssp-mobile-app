@@ -60,6 +60,7 @@ export const CHAR_SESSION_CONTROL = '00000004-1234-5678-9ABC-DEF012345678';
 export const CHAR_SESSION_DATA_STREAM = '00000005-1234-5678-9ABC-DEF012345678';
 export const CHAR_AGPS_INJECT = '00000006-1234-5678-9ABC-DEF012345678';
 export const CHAR_DFU_CONTROL = '00000007-1234-5678-9ABC-DEF012345678';
+export const CHAR_LIVE_DATA = '00000008-1234-5678-9ABC-DEF012345678';
 
 export const DEVICE_NAME = 'SportTracker';
 export const TARGET_MTU = 247;
@@ -95,6 +96,82 @@ export interface DiscoveredDevice {
     rssi: number;
     serviceUUIDs?: string[];
 }
+
+// ── Session Stream Types ────────────────────────────────────
+
+export interface SessionListEntry {
+    sessionId: number;       // uint32
+    startTimeUtc: number;    // uint32 (unix timestamp)
+    durationS: number;       // uint32
+    sport: number;           // uint8 (sport_type_t)
+    pointCount: number;      // uint16
+    crc16: number;           // uint16
+}
+
+export interface SessionDataPoint {
+    timestampMs: number;      // int64
+    accelMagnitude: number;   // float32
+    lat: number;              // float64
+    lng: number;              // float64
+    alt: number;              // float32
+    speed: number;            // float32
+    impactCount: number;      // uint16
+    stepCountDelta: number;   // uint16
+}
+
+export interface StreamChunkHeader {
+    messageType: number;      // 0x00=EOS, 0x01=data, 0xFF=error
+    sessionId: number;
+    chunkIndex: number;
+    totalChunks: number;
+    pointCount: number;
+}
+
+export type SessionStreamStatus = 'idle' | 'requesting' | 'receiving' | 'complete' | 'error';
+
+export interface SessionStreamState {
+    status: SessionStreamStatus;
+    sessionId: number | null;
+    points: SessionDataPoint[];
+    header: StreamChunkHeader | null;
+    errorMessage: string | null;
+    progress: number; // 0–100
+}
+
+// ── Live Data Types ─────────────────────────────────────────
+
+export interface LiveImuSample {
+    accelX: number;  // int16 millig
+    accelY: number;
+    accelZ: number;
+    gyroX: number;   // int16 mdps
+    gyroY: number;
+    gyroZ: number;
+    timestampMs: number; // int64
+}
+
+export interface LiveGpsFix {
+    lat: number;        // float64 degrees
+    lng: number;        // float64 degrees
+    alt: number;        // float32 meters
+    speed: number;      // float32 m/s
+    heading: number;    // float32 degrees
+    hdop: number;       // float32
+    satellites: number; // uint8
+    fixValid: boolean;  // uint8 0/1
+    timestampMs: number; // int64
+}
+
+// ── Session Control Commands ──────────────────────────────────
+
+export const SESSION_CMD_DELETE = 0x03;
+export const SESSION_CMD_STREAM = 0x04;
+export const SESSION_CMD_LIST = 0x05;
+
+// ── Live Data Commands ──────────────────────────────────────
+
+export const LIVE_DATA_START = 0x01;
+export const LIVE_DATA_STOP = 0x00;
 
 export interface BleState {
     isScanning: boolean;
