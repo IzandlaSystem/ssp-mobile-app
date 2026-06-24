@@ -51,6 +51,14 @@ export default function TabLayout() {
             renderingMode="template"
           />
         </NativeTabs.Trigger>
+
+        <NativeTabs.Trigger name="maintenance">
+          <NativeTabs.Trigger.Label>Maintenance</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            src={require('@/assets/images/tabIcons/explore.png')}
+            renderingMode="template"
+          />
+        </NativeTabs.Trigger>
       </NativeTabs>
     </BleProvider>
   );

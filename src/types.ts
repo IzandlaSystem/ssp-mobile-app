@@ -173,10 +173,47 @@ export const SESSION_CMD_LIST = 0x05;
 export const LIVE_DATA_START = 0x01;
 export const LIVE_DATA_STOP = 0x00;
 
+export type DFUState =
+    | 'idle'
+    | 'picking_file'
+    | 'triggering_dfu'
+    | 'waiting_for_reconnect'
+    | 'uploading'
+    | 'complete'
+    | 'error';
+
+export type ChipTarget = 'nrf5340' | 'nrf9151';
+
+export type Nrf91DfuState =
+    | 'idle'
+    | 'nrf9151_picking_file'
+    | 'nrf9151_init_sent'
+    | 'nrf9151_transferring'
+    | 'nrf9151_waiting_reboot'
+    | 'nrf9151_complete'
+    | 'nrf9151_error';
+
+export interface SelectedFile {
+    name: string;
+    size: number;
+    uri: string;
+}
+
 export interface BleState {
     isScanning: boolean;
     devices: DiscoveredDevice[];
     connectedDevice: any | null;
     isConnected: boolean;
     rssi: number | null;
+    dfuState: DFUState;
+    dfuProgress: number;
+    dfuStatusText: string;
+    dfuError: string | null;
+    selectedFile: SelectedFile | null;
+    selectedChip: ChipTarget;
+    nrf91DfuState: Nrf91DfuState;
+    nrf91DfuProgress: number;
+    nrf91DfuStatusText: string;
+    nrf91DfuError: string | null;
+    nrf91SelectedFile: SelectedFile | null;
 }
