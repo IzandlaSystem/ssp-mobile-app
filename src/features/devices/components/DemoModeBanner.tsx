@@ -10,16 +10,14 @@ type DemoModeBannerProps = {
 export function DemoModeBanner({ compact = false }: DemoModeBannerProps) {
   return (
     <Alert
-      action="muted"
-      variant="outline"
       className={
         compact
           ? "rounded-xl border-border bg-muted py-1"
           : "rounded-xl border-border bg-muted"
       }
     >
-      <AlertIcon as={Info} />
-      <AlertText>
+      <AlertIcon as={Info} className="text-foreground" />
+      <AlertText className="text-foreground">
         Demo mode — Bluetooth actions are simulated in this preview.
       </AlertText>
     </Alert>

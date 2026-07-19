@@ -24,19 +24,25 @@ export function DeviceStatusBadge({
 }: DeviceStatusBadgeProps) {
   const statusBadge =
     status === "connected" ? (
-      <Badge action="success">
-        <BadgeIcon as={CircleCheck} />
-        <BadgeText>{STATUS_LABELS[status]}</BadgeText>
+      <Badge className="bg-primary">
+        <BadgeIcon as={CircleCheck} className="text-primary-foreground" />
+        <BadgeText className="text-primary-foreground">
+          {STATUS_LABELS[status]}
+        </BadgeText>
       </Badge>
     ) : status === "connecting" ? (
-      <Badge action="info" className="bg-primary">
+      <Badge className="bg-primary">
         <Spinner size="small" className="mr-1 text-primary-foreground" />
-        <BadgeText>{STATUS_LABELS[status]}</BadgeText>
+        <BadgeText className="text-primary-foreground">
+          {STATUS_LABELS[status]}
+        </BadgeText>
       </Badge>
     ) : (
-      <Badge action="muted" variant="outline" className="border-border bg-muted">
-        <BadgeIcon as={WifiOff} />
-        <BadgeText>{STATUS_LABELS[status]}</BadgeText>
+      <Badge variant="outline" className="border-border bg-muted">
+        <BadgeIcon as={WifiOff} className="text-muted-foreground" />
+        <BadgeText className="text-muted-foreground">
+          {STATUS_LABELS[status]}
+        </BadgeText>
       </Badge>
     );
 
@@ -44,9 +50,9 @@ export function DeviceStatusBadge({
     <HStack space="xs" className="flex-wrap items-center">
       {statusBadge}
       {hasUpdate ? (
-        <Badge action="muted" variant="outline" className="border-border">
-          <BadgeIcon as={Wifi} />
-          <BadgeText>Update available</BadgeText>
+        <Badge variant="outline" className="border-border bg-muted">
+          <BadgeIcon as={Wifi} className="text-muted-foreground" />
+          <BadgeText className="text-muted-foreground">Update available</BadgeText>
         </Badge>
       ) : null}
     </HStack>
