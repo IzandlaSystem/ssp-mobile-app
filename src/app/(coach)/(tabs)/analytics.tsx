@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 
-import { Box } from "@/components/ui/box";
-import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
 import {
@@ -19,17 +17,12 @@ import {
   ChartCard,
   SectionHeader,
   LeaderboardRow,
-  AreaChartMock,
-  LineChartMock,
+  TimeSeriesChart,
   BarChartMock,
-  MOCK_TRAINING_LOAD_7D,
-  MOCK_INTENSITY_7D,
-  MOCK_DISTANCE_7D,
-  MOCK_WORKLOAD_ZONES,
+  MOCK_COACH_ANALYTICS,
   MOCK_LEADERBOARD,
+  type TimeRange,
 } from "../../../components/dashboard";
-
-type TimeRange = "day" | "week" | "month";
 
 const TIME_RANGES: { value: TimeRange; label: string }[] = [
   { value: "day", label: "Day" },
@@ -38,9 +31,9 @@ const TIME_RANGES: { value: TimeRange; label: string }[] = [
 ];
 
 export default function CoachAnalyticsScreen() {
-  // Visual-only time-range switcher — the animated indicator moves but the
-  // charts don't change (mock). Default Week per spec.
   const [range, setRange] = useState<TimeRange>("week");
+  const analytics = MOCK_COACH_ANALYTICS[range];
+  const latest = (series: { value: number }[]) => series.at(-1)?.value ?? 0;
 
   return (
     <DashboardScreen
@@ -48,7 +41,6 @@ export default function CoachAnalyticsScreen() {
       header={<ScreenHeader title="Analytics" subtitle="Team performance" />}
     >
       <VStack className="gap-6 pt-2">
-        {/* 1. Time-range segmented control (mock) */}
         <FadeIn delay={0}>
           <Tabs
             value={range}
@@ -66,34 +58,41 @@ export default function CoachAnalyticsScreen() {
           </Tabs>
         </FadeIn>
 
-        {/* 2. Training Load — area chart */}
         <FadeIn delay={0.08}>
-          <ChartCard title="Training Load" rightMeta="Last 7 days">
-            <AreaChartMock data={MOCK_TRAINING_LOAD_7D} />
+          <ChartCard
+            title="Training Load"
+            subtitle={`${analytics.meta} · Latest ${latest(analytics.trainingLoad).toLocaleString()} AU`}
+            rightMeta="AU"
+          >
+            <TimeSeriesChart data={analytics.trainingLoad} unit="AU" variant="area" />
           </ChartCard>
         </FadeIn>
 
-        {/* 3. Avg Intensity + Daily Distance — 2-up line charts */}
         <FadeIn delay={0.16}>
-          <HStack className="gap-3">
-            <Box className="flex-1">
-              <ChartCard title="Avg Intensity" rightMeta="%">
-                <LineChartMock data={MOCK_INTENSITY_7D} />
-              </ChartCard>
-            </Box>
-            <Box className="flex-1">
-              <ChartCard title="Daily Distance" rightMeta="km">
-                <LineChartMock data={MOCK_DISTANCE_7D} />
-              </ChartCard>
-            </Box>
-          </HStack>
+          <ChartCard
+            title="Avg Intensity"
+            subtitle={`${analytics.meta} · Latest ${latest(analytics.intensity)}%`}
+            rightMeta="%"
+          >
+            <TimeSeriesChart data={analytics.intensity} unit="%" variant="line" />
+          </ChartCard>
+        </FadeIn>
+
+        <FadeIn delay={0.2}>
+          <ChartCard
+            title="Daily Distance"
+            subtitle={`${analytics.meta} · Latest ${latest(analytics.distance)} km`}
+            rightMeta="km"
+          >
+            <TimeSeriesChart data={analytics.distance} unit="km" variant="line" />
+          </ChartCard>
         </FadeIn>
 
         {/* 4. Workload distribution — horizontal bars */}
         <FadeIn delay={0.24}>
-          <ChartCard title="Workload distribution" subtitle="Zone share of weekly load">
+          <ChartCard title="Workload distribution" subtitle={`Zone share · ${analytics.meta}`}>
             <BarChartMock
-              data={MOCK_WORKLOAD_ZONES}
+              data={analytics.workloadZones}
               orientation="horizontal"
               sort="none"
             />
