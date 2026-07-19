@@ -139,7 +139,11 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
       return updateDevice(state, action.deviceId, (device) =>
         addActivity(
           { ...device, connectionStatus: action.status },
-          activity(`${device.id}-connected`, "connected", `Connection ${action.status}`),
+          activity(
+            `${device.id}-connected`,
+            "connected",
+            `Demo connection ${action.status} — no hardware contacted`,
+          ),
         ),
       );
     case "deviceSynced":
@@ -151,14 +155,24 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
             pendingSessionUploads: 0,
             sessionSlotsUsed: 0,
           },
-          activity(`${device.id}-synced-${action.at}`, "synced", "Demo sync completed", action.at),
+          activity(
+            `${device.id}-synced-${action.at}`,
+            "synced",
+            "Demo sync completed — no hardware contacted",
+            action.at,
+          ),
         ),
       );
     case "deviceUpdated":
       return updateDevice(state, action.deviceId, (device) =>
         addActivity(
           { ...device, firmwareVersion: device.availableFirmwareVersion ?? device.firmwareVersion },
-          activity(`${device.id}-updated-${action.at}`, "updated", "Firmware updated", action.at),
+          activity(
+            `${device.id}-updated-${action.at}`,
+            "updated",
+            "Demo firmware update completed — no hardware contacted",
+            action.at,
+          ),
         ),
       );
     case "deviceUnlinked":

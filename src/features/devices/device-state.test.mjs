@@ -74,6 +74,18 @@ test("adding, assigning, renaming, syncing, updating, connecting, and unlinking 
   assert.equal(changed.connectionStatus, "connected");
   assert.equal(changed.lastSyncedAt, "2026-07-19T12:00:00.000Z");
   assert.equal(changed.firmwareVersion, changed.availableFirmwareVersion);
+  assert.equal(
+    changed.activity.find((entry) => entry.kind === "connected")?.label,
+    "Demo connection connected — no hardware contacted",
+  );
+  assert.equal(
+    changed.activity.find((entry) => entry.kind === "synced")?.label,
+    "Demo sync completed — no hardware contacted",
+  );
+  assert.equal(
+    changed.activity.find((entry) => entry.kind === "updated")?.label,
+    "Demo firmware update completed — no hardware contacted",
+  );
 
   state = stateModule.deviceReducer(state, {
     type: "deviceUnlinked",
