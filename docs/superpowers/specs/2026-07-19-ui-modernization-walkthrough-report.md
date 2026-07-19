@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-19  
 **Branch:** `codex/phase0-contracts`  
-**Status:** **NO-GO for release; iOS implementation preview is usable.** Android, full TypeScript, largest Dynamic Type, and hands-on accessibility/navigation gates remain open.
+**Status:** **NO-GO for release; iOS implementation preview is usable.** Android, full TypeScript, and hands-on accessibility/navigation gates remain open.
 
 ## Verification matrix
 
@@ -18,7 +18,7 @@
 | iPhone 17 light/dark | PASS for inspected first viewports | Both dashboards and both analytics screens render in light/dark. Native tab bars have four evenly distributed, labeled items; detail screenshots hide the tab bar and show a native back chevron. |
 | Charts | PASS for inspected week range | Coach/player Week charts show three numbered y-axis ticks, seven x labels, units, grid lines, points, and smooth non-overshooting-looking curves in light/dark. Day/Month taps were not automated. |
 | Coach feedback feed | PARTIAL | Data/date-order tests pass and source renders the dated feed. It is below the analytics first viewport and simulator scrolling was unavailable in this pass, so no fresh feed screenshot was captured. |
-| Largest Dynamic Type | FAIL | At `accessibility-extra-extra-extra-large`, the player summary card has severe wrapping/overlap (`Personal performance`, score/ring, and `Weekly overview`). Evidence: `/tmp/ssp-task9-player-home-axxxl.png`. |
+| Largest Dynamic Type summary | PASS with capture caveat | The original fixed ring/badge layout failed at `/tmp/ssp-task9-player-home-axxxl.png`. At `fontScale >= 1.5`, the shared summary now uses a flexible vertical text layout. The player recapture has no internal summary overlap: `/tmp/ssp-task9-player-home-axxxl-fixed.png`. The shared coach branch rendered without overlap during inspection, but its final clean recapture was blocked by Expo Go's development UI. |
 | Reduced Motion | PARTIAL | Simulator preference was enabled and a static screenshot captured, then restored. A still image cannot prove transition timing; hands-on observation remains required. |
 | Android | BLOCKED | `adb devices` returned no devices. Material tab icons, system back, 48 dp targets, navigation inset, and light/dark were not verified. |
 
@@ -39,7 +39,7 @@
 | Player dashboard + native tabs | `/tmp/ssp-task9-player-home-light.png` | `/tmp/ssp-task9-player-home-dark.png` |
 | Player analytics | `/tmp/ssp-task9-player-analytics-light.png` | `/tmp/ssp-task9-player-analytics-dark.png` |
 | Player detail route | `/tmp/ssp-task9-player-device-light.png` | Not captured |
-| Largest Dynamic Type failure | `/tmp/ssp-task9-player-home-axxxl.png` | Not run |
+| Largest Dynamic Type before/after | `/tmp/ssp-task9-player-home-axxxl.png` → `/tmp/ssp-task9-player-home-axxxl-fixed.png` | Not run |
 | Reduced-motion preference capture | `/tmp/ssp-task9-coach-home-reduced-motion.png` | Not run |
 
 All other light route screenshots use `/tmp/ssp-task9-<role>-<screen>-light.png` for squad, profile, trainer, device, team, and organisation.
@@ -51,7 +51,7 @@ All other light route screenshots use `/tmp/ssp-task9-<role>-<screen>-light.png`
 
 ## Deferred UX and backend work
 
-- Repair dashboard composition at accessibility Dynamic Type sizes; do not solve this by disabling font scaling. Re-test both roles and analytics/feed afterward.
+- Continue the largest-Dynamic-Type matrix beyond the repaired shared summary: next-session cards, goals, analytics, and the feedback feed still need hands-on scroll inspection.
 - Perform hands-on iOS checks for tab reselection-to-root, scroll-to-top, push/back, Day/Week/Month state changes, feed scrolling, touch targets, VoiceOver order, and reduced-motion timing.
 - Run the same matrix on an Android emulator/device, including Material icons, hardware back, 48 dp targets, and system navigation insets.
 - Existing intentionally disabled/explanatory authentication, account, device-sync, organisation, billing, and goal-editing actions remain deferred until backend contracts exist; see `2026-07-19-ux-truth-audit.md`.
@@ -60,4 +60,4 @@ All other light route screenshots use `/tmp/ssp-task9-<role>-<screen>-light.png`
 
 ## Final disposition
 
-Do not mark Task 9 or the plan fully complete. The requested visual direction is present and the iOS bundle regression is fixed, but largest Dynamic Type visibly fails and Android/full-TypeScript/live interaction gates are unverified.
+Do not mark Task 9 or the plan fully complete. The requested visual direction is present, the iOS bundle regression is fixed, and the reproduced summary overlap is repaired without disabling font scaling. Android/full-TypeScript/live interaction gates remain unverified.
