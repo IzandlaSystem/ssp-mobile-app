@@ -13,7 +13,7 @@ import {
 
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
-import { SEMANTIC_COLORS, useTheme } from "@/theme";
+import { SEMANTIC_COLORS, useTheme } from "../../../theme";
 
 import {
   buildTimeSeriesAccessibilityLabel,
