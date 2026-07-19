@@ -128,3 +128,36 @@ test("pairing assignment announces its visible selection and name is required", 
   assert.match(source, />\s*Device name\s*<\/FormControlLabelText>/);
   assert.doesNotMatch(source, /Device name \(optional\)/);
 });
+
+test("Device Details exposes requested information and confirmed actions", () => {
+  const source = read("src/features/devices/DeviceDetailsScreen.tsx");
+  for (const text of [
+    "Battery",
+    "Firmware",
+    "Last sync",
+    "Sessions recorded",
+    "Pending sync",
+    "Session storage",
+    "Warranty",
+    "Recent activity",
+    "Connect",
+    "Sync device",
+    "Push update",
+    "Rename",
+    "Unlink device",
+  ]) assert.match(source, new RegExp(text));
+  assert.match(source, /SessionCapacity/);
+  assert.match(source, /AlertDialog/);
+  assert.match(source, /Assign player/);
+  assert.match(source, /role === "coach"/);
+});
+
+test("detail wrappers normalize IDs and provide fallback navigation", () => {
+  for (const path of ["(coach)", "(player)"]) {
+    const source = read(`src/app/${path}/device/[id].tsx`);
+    assert.match(source, /useLocalSearchParams/);
+    assert.match(source, /Array\.isArray\(id\)/);
+    assert.match(source, /router\.canGoBack\(\)/);
+    assert.match(source, /router\.replace/);
+  }
+});

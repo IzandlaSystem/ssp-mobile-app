@@ -1,0 +1,25 @@
+import { useCallback, useEffect } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+
+import { DeviceDetailsScreen } from "@/features/devices";
+
+export default function PlayerDeviceDetailsRoute() {
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const deviceId = Array.isArray(id) ? id[0] : id;
+  const goToHub = useCallback(() => router.replace("/(player)/device"), []);
+
+  useEffect(() => {
+    if (!deviceId) goToHub();
+  }, [deviceId, goToHub]);
+
+  if (!deviceId) return null;
+
+  return (
+    <DeviceDetailsScreen
+      role="player"
+      deviceId={deviceId}
+      onBack={() => (router.canGoBack() ? router.back() : goToHub())}
+      onMissingDevice={goToHub}
+    />
+  );
+}
