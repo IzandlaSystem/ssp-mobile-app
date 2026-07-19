@@ -71,6 +71,7 @@ test("adding, assigning, renaming, syncing, updating, connecting, and unlinking 
     type: "connectionChanged",
     deviceId: added.id,
     status: "connected",
+    at: "2026-07-19T11:59:00.000Z",
   });
   state = stateModule.deviceReducer(state, {
     type: "deviceSynced",
@@ -172,6 +173,7 @@ test("disconnecting updates shared device state with truthful activity", () => {
     type: "connectionChanged",
     deviceId: "device-1",
     status: "disconnected",
+    at: "2026-07-20T09:00:00.000Z",
   });
 
   const device = state.devices.find(({ id }) => id === "device-1");
@@ -180,6 +182,34 @@ test("disconnecting updates shared device state with truthful activity", () => {
     device.activity[0].label,
     "Demo connection disconnected — no hardware contacted",
   );
+});
+
+test("disconnect then reconnect activity uses unique completion times in newest-first order", () => {
+  let state = stateModule.createInitialDeviceState();
+  const disconnectedAt = "2026-07-20T10:00:00.000Z";
+  const reconnectedAt = "2026-07-20T10:01:00.000Z";
+
+  state = stateModule.deviceReducer(state, {
+    type: "connectionChanged",
+    deviceId: "device-1",
+    status: "disconnected",
+    at: disconnectedAt,
+  });
+  state = stateModule.deviceReducer(state, {
+    type: "connectionChanged",
+    deviceId: "device-1",
+    status: "connected",
+    at: reconnectedAt,
+  });
+
+  const connectionActivity = state.devices
+    .find(({ id }) => id === "device-1")
+    .activity.filter(({ kind }) => kind === "connected");
+  assert.deepEqual(
+    connectionActivity.slice(0, 2).map(({ occurredAt }) => occurredAt),
+    [reconnectedAt, disconnectedAt],
+  );
+  assert.equal(new Set(connectionActivity.map(({ id }) => id)).size, 2);
 });
 
 test("repeated rename and assignment activity keeps unique keys", () => {

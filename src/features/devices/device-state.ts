@@ -163,9 +163,10 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
         addActivity(
           { ...device, connectionStatus: action.status },
           activity(
-            `${device.id}-connected`,
+            `${device.id}-connected-${action.at}`,
             "connected",
             `Demo connection ${action.status} — no hardware contacted`,
+            action.at,
           ),
         ),
       );

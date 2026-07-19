@@ -60,7 +60,7 @@ export type DeviceAction =
   | { type: "deviceAdded"; discoveryId: string; name: string; role: DeviceRole; playerId?: string }
   | { type: "deviceAssigned"; deviceId: string; playerId?: string }
   | { type: "deviceRenamed"; deviceId: string; name: string }
-  | { type: "connectionChanged"; deviceId: string; status: ConnectionStatus }
+  | { type: "connectionChanged"; deviceId: string; status: ConnectionStatus; at: string }
   | { type: "deviceSynced"; deviceId: string; at: string }
   | { type: "deviceUpdated"; deviceId: string; at: string }
   | { type: "deviceUnlinked"; deviceId: string }

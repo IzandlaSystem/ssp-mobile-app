@@ -124,7 +124,8 @@ export function DeviceDemoProvider({
       await runOperation(
         "connect",
         device?.connectionStatus === "disconnected" ? [deviceId] : [],
-        () => dispatch({ type: "connectionChanged", deviceId, status: "connected" }),
+        (at) =>
+          dispatch({ type: "connectionChanged", deviceId, status: "connected", at }),
       );
     },
     disconnectDevice: async (deviceId) => {
@@ -132,8 +133,8 @@ export function DeviceDemoProvider({
       await runOperation(
         "disconnect",
         device?.connectionStatus === "connected" ? [deviceId] : [],
-        () =>
-          dispatch({ type: "connectionChanged", deviceId, status: "disconnected" }),
+        (at) =>
+          dispatch({ type: "connectionChanged", deviceId, status: "disconnected", at }),
       );
     },
     syncDevice: async (deviceId) => {
