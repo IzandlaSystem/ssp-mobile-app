@@ -3,6 +3,7 @@
 // declarative and numbers stay consistent across tabs. See design spec §6.
 
 import type { LucideIcon } from "lucide-react-native";
+import type { MockTrainingSession } from "./session-history";
 
 export type Position = "GK" | "DEF" | "MID" | "FWD";
 export type PlayerStatus = "active" | "resting";
@@ -422,3 +423,30 @@ export const MOCK_PLAYER_ORG_DETAILS: MockOrgDetails = {
   memberCount: 24,
   role: "Player",
 };
+
+export const MOCK_TRAINING_SESSIONS: MockTrainingSession[] = [
+  {
+    id: "session-2026-07-05", name: "Recovery & Possession", type: "Recovery", startsAt: "2026-07-05T09:00:00+02:00", endsAt: "2026-07-05T10:05:00+02:00", coach: "Coach Sipho Dlamini", venue: "Izandla Academy Pitch 2", intensity: "Moderate", attendance: { present: 18, expected: 20 },
+    gpsPoints: [{ x: 0.18, y: 0.22, intensity: 0.42 }, { x: 0.3, y: 0.35, intensity: 0.58 }, { x: 0.43, y: 0.47, intensity: 0.76 }, { x: 0.52, y: 0.53, intensity: 0.82 }, { x: 0.61, y: 0.4, intensity: 0.68 }, { x: 0.72, y: 0.28, intensity: 0.51 }, { x: 0.39, y: 0.7, intensity: 0.61 }, { x: 0.64, y: 0.73, intensity: 0.47 }],
+    teamMetrics: { distanceKm: 5.8, trainingLoadAu: 388, averageSpeedKmh: 5.4, maxSpeedKmh: 24.1, sprints: 42, highSpeedRunningM: 620, accelerations: 118, decelerations: 109, averageHeartRateBpm: 142, maxHeartRateBpm: 181, workRestRatio: "1.8:1" },
+    playerMetrics: { distanceKm: 6.2, trainingLoadAu: 410, averageSpeedKmh: 5.7, maxSpeedKmh: 26.8, sprints: 7, highSpeedRunningM: 710, accelerations: 21, decelerations: 19, averageHeartRateBpm: 148, maxHeartRateBpm: 186, workRestRatio: "1.9:1" },
+  },
+  {
+    id: "session-2026-07-09", name: "Acceleration Blocks", type: "Speed", startsAt: "2026-07-09T16:00:00+02:00", endsAt: "2026-07-09T17:20:00+02:00", coach: "Coach Lerato Molefe", venue: "Moses Mabhida Training Ground", intensity: "High", attendance: { present: 21, expected: 22 },
+    gpsPoints: [{ x: 0.12, y: 0.18, intensity: 0.75 }, { x: 0.22, y: 0.29, intensity: 0.88 }, { x: 0.35, y: 0.41, intensity: 0.96 }, { x: 0.48, y: 0.51, intensity: 0.72 }, { x: 0.63, y: 0.6, intensity: 0.9 }, { x: 0.78, y: 0.7, intensity: 0.84 }, { x: 0.87, y: 0.81, intensity: 0.69 }, { x: 0.55, y: 0.25, intensity: 0.63 }],
+    teamMetrics: { distanceKm: 7.1, trainingLoadAu: 612, averageSpeedKmh: 6.1, maxSpeedKmh: 31.2, sprints: 96, highSpeedRunningM: 1280, accelerations: 184, decelerations: 166, averageHeartRateBpm: 158, maxHeartRateBpm: 194, workRestRatio: "2.4:1" },
+    playerMetrics: { distanceKm: 7.6, trainingLoadAu: 648, averageSpeedKmh: 6.4, maxSpeedKmh: 32.6, sprints: 12, highSpeedRunningM: 1420, accelerations: 26, decelerations: 23, averageHeartRateBpm: 164, maxHeartRateBpm: 197, workRestRatio: "2.6:1" },
+  },
+  {
+    id: "session-2026-07-13", name: "Tactical Shape", type: "Tactical", startsAt: "2026-07-13T10:00:00+02:00", endsAt: "2026-07-13T11:35:00+02:00", coach: "Coach Sipho Dlamini", venue: "Izandla Academy Main Pitch", intensity: "Moderate", attendance: { present: 22, expected: 22 },
+    gpsPoints: [{ x: 0.16, y: 0.5, intensity: 0.48 }, { x: 0.28, y: 0.31, intensity: 0.61 }, { x: 0.31, y: 0.69, intensity: 0.66 }, { x: 0.48, y: 0.42, intensity: 0.85 }, { x: 0.53, y: 0.62, intensity: 0.79 }, { x: 0.7, y: 0.33, intensity: 0.72 }, { x: 0.73, y: 0.67, intensity: 0.64 }, { x: 0.86, y: 0.5, intensity: 0.55 }],
+    teamMetrics: { distanceKm: 6.6, trainingLoadAu: 472, averageSpeedKmh: 5.2, maxSpeedKmh: 27.4, sprints: 58, highSpeedRunningM: 810, accelerations: 139, decelerations: 133, averageHeartRateBpm: 149, maxHeartRateBpm: 187, workRestRatio: "2.0:1" },
+    playerMetrics: { distanceKm: 6.9, trainingLoadAu: 501, averageSpeedKmh: 5.5, maxSpeedKmh: 28.9, sprints: 8, highSpeedRunningM: 895, accelerations: 22, decelerations: 21, averageHeartRateBpm: 153, maxHeartRateBpm: 190, workRestRatio: "2.1:1" },
+  },
+  {
+    id: "session-2026-07-18", name: "High-Intensity Small-Sided Games", type: "Conditioning", startsAt: "2026-07-18T15:30:00+02:00", endsAt: "2026-07-18T17:00:00+02:00", coach: "Coach Lerato Molefe", venue: "Kings Park Outer Field", intensity: "Max", attendance: { present: 20, expected: 22 },
+    gpsPoints: [{ x: 0.22, y: 0.23, intensity: 0.7 }, { x: 0.3, y: 0.48, intensity: 0.91 }, { x: 0.38, y: 0.72, intensity: 0.77 }, { x: 0.48, y: 0.35, intensity: 0.98 }, { x: 0.55, y: 0.58, intensity: 1 }, { x: 0.64, y: 0.27, intensity: 0.86 }, { x: 0.7, y: 0.52, intensity: 0.94 }, { x: 0.78, y: 0.74, intensity: 0.73 }],
+    teamMetrics: { distanceKm: 8.4, trainingLoadAu: 735, averageSpeedKmh: 6.8, maxSpeedKmh: 32.8, sprints: 112, highSpeedRunningM: 1540, accelerations: 214, decelerations: 201, averageHeartRateBpm: 166, maxHeartRateBpm: 198, workRestRatio: "2.8:1" },
+    playerMetrics: { distanceKm: 8.9, trainingLoadAu: 782, averageSpeedKmh: 7.1, maxSpeedKmh: 34.2, sprints: 15, highSpeedRunningM: 1710, accelerations: 31, decelerations: 29, averageHeartRateBpm: 171, maxHeartRateBpm: 201, workRestRatio: "3.0:1" },
+  },
+];

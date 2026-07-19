@@ -25,3 +25,4 @@ export { EmptyState } from "./EmptyState";
 export { DevRoleSwitcher } from "./DevRoleSwitcher";
 export * from "./charts";
 export * from "./mock-data";
+export * from "./session-history";
