@@ -32,3 +32,9 @@ No axis label, unit, value label, or chart content may clip at 320–430 pt
 widths, large Dynamic Type, either appearance, or above the system tab bar.
 Charts remain static when reduced motion is enabled unless a meaningful motion
 alternative is supplied.
+
+Exercise Day, Week, and Month and confirm each selection updates every series,
+x label, and metadata; inspect each chart’s accessible range/minimum/maximum/
+latest summary and focus semantics. Add focused pure assertions for empty,
+single-point, flat, negative, and normal data: generated geometry contains no
+`NaN`/`Infinity`, and smooth paths do not overshoot their data range.

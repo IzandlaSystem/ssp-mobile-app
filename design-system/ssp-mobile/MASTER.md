@@ -63,5 +63,11 @@ second palette or hard-code red/brand alternatives in app UI.
   labeled routes per role; no label truncation or hidden-detail gaps.
 - Verify 320, 375, 390, and 430 pt phone widths; largest Dynamic Type; both
   themes; reduced motion; and safe-area/tab-bar clearance.
+- Exercise each visible control: confirm its stated local state/data change or
+  named navigation, or confirm it is visually non-interactive. Inspect
+  screen-reader labels, roles, focus order, and chart summaries.
+- Add focused pure assertions for chart geometry using empty, single, flat,
+  negative, and normal series; paths must contain no `NaN`/`Infinity` and
+  smooth curves must remain within the data range.
 - Do not add APIs, BLE, Supabase, persistence, or live chart behavior to satisfy
   this visual contract.

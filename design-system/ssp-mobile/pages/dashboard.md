@@ -10,10 +10,13 @@ This page contract overrides `../MASTER.md` for Coach Home and Player Home.
 - Use one goals container with four compact labeled progress rows. Each row
   shows its current value, target, and unit; do not use four separate goal
   cards or green alone to indicate progress.
-- Show at most four primary KPI tiles above the fold. Move supporting metrics
-  below the role-specific next-action card and avoid duplicated values.
+- Prioritize the summary and role-specific next-action context earliest in the
+  first viewport; goals and metrics may flow below it. Show at most four
+  primary KPI tiles before secondary metrics and avoid duplicated values.
 - Preserve flexible vertical content rather than fixed heights so Dynamic Type
-  can expand labels and values without clipping.
+  can expand labels and values without clipping. Do not require the greeting,
+  hero, action, goals, and metrics to fit together at 320 pt or largest Dynamic
+  Type.
 
 ## Role-specific next action
 

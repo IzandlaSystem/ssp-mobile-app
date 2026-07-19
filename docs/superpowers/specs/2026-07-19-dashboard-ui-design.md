@@ -31,16 +31,20 @@ slots for detail routes or imitate a system tab bar with custom UI.
 
 ### Coach Home
 
-Above the fold: greeting/context, team summary hero, team health strip, weekly
-goals, next session, then secondary metrics. The hero states team score plus
-active-player, average-load, and attention context. The next-session card is
-the primary action area and only offers truthful actions.
+First-viewport priority is greeting/context, team summary hero, and next
+session context; team health, weekly goals, and secondary metrics follow in
+that order as content flows. The hero states team score plus active-player,
+average-load, and attention context. The next-session card is the primary
+action area and only offers truthful actions. Do not require all content to fit
+in one viewport or use fixed-height clipping at 320 pt or largest Dynamic Type.
 
 ### Player Home
 
-Above the fold: greeting/team, personal summary hero, today’s plan, weekly
-goals, then compact personal metrics. Today’s Plan answers what the player
-does next; lower metrics only add a distinct decision signal.
+First-viewport priority is greeting/team, personal summary hero, and Today’s
+Plan context; weekly goals and compact personal metrics follow as content
+flows. Today’s Plan answers what the player does next; lower metrics only add
+a distinct decision signal. Do not require all content to fit in one viewport
+or use fixed-height clipping at 320 pt or largest Dynamic Type.
 
 The reusable dashboard details are specified by
 `design-system/ssp-mobile/pages/dashboard.md`.
@@ -67,3 +71,10 @@ styling for a control that has no destination or state change.
 Before visual acceptance, check both roles for four native tabs, no tab-label
 truncation, 44 pt/48 dp targets, safe-area clearance, both themes, largest
 Dynamic Type, reduced motion, and chart labels/units that remain visible.
+
+Also exercise every visible control and confirm its local state/data update,
+named navigation, or non-interactive treatment; select each analytics range
+and confirm all series, x labels, and metadata update. Inspect screen-reader
+labels, roles, focus order, and chart range/minimum/maximum/latest summaries.
+Add focused pure chart assertions for empty, single, flat, negative, and normal
+series: no path may contain `NaN`/`Infinity` or overshoot its data range.
