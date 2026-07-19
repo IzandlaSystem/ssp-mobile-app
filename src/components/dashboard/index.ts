@@ -13,6 +13,7 @@ export { MetricStrip, type MetricStripItem } from "./MetricStrip";
 export { StatCard } from "./StatCard";
 export { TargetProgressCard } from "./TargetProgressCard";
 export { ChartCard } from "./ChartCard";
+export { CoachFeedbackFeed } from "./CoachFeedbackFeed";
 export { SectionHeader } from "./SectionHeader";
 export { PlayerRow } from "./PlayerRow";
 export { LeaderboardRow } from "./LeaderboardRow";

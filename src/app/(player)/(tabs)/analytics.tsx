@@ -1,12 +1,6 @@
 import React, { useState } from "react";
 
-import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
-import { Text } from "@/components/ui/text";
-import { Heading } from "@/components/ui/heading";
-import { Card } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icon";
-import { Quote } from "lucide-react-native";
 import {
   Tabs,
   TabsList,
@@ -20,6 +14,7 @@ import {
   DashboardScreen,
   ScreenHeader,
   ChartCard,
+  CoachFeedbackFeed,
   TimeSeriesChart,
   BarChartMock,
   MOCK_PLAYER_ANALYTICS,
@@ -104,21 +99,8 @@ export default function PlayerAnalyticsScreen() {
           </ChartCard>
         </FadeIn>
 
-        {/* 5. Coach feedback — mock note */}
         <FadeIn delay={0.4}>
-          <Card className="rounded-2xl p-4">
-            <HStack className="items-center gap-2 pb-2">
-              <HStack className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                <Icon as={Quote} size="sm" className="text-primary" />
-              </HStack>
-              <Heading size="sm" className="text-foreground">
-                Coach feedback
-              </Heading>
-            </HStack>
-            <Text size="sm" className="text-foreground">
-              {MOCK_COACH_FEEDBACK}
-            </Text>
-          </Card>
+          <CoachFeedbackFeed entries={MOCK_COACH_FEEDBACK} />
         </FadeIn>
       </VStack>
     </DashboardScreen>

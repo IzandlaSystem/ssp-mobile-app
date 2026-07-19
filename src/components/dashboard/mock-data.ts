@@ -315,9 +315,41 @@ export const MOCK_PLAYER_ANALYTICS: Record<TimeRange, MockAnalyticsRange> = {
   ),
 };
 
-// Coach feedback note for Player Analytics (spec §6 Player Analytics).
-export const MOCK_COACH_FEEDBACK: string =
-  "Great intensity this week. Keep working on your acceleration in the first 10 metres and recovery between sets. — Coach Sipho";
+export type CoachFeedback = {
+  id: string;
+  coachName: string;
+  coachInitials: string;
+  sessionContext?: string;
+  createdAt: string;
+  body: string;
+};
+
+// Local coach feedback feed for Player Analytics, newest first.
+export const MOCK_COACH_FEEDBACK: CoachFeedback[] = [
+  {
+    id: "feedback-3",
+    coachName: "Coach Sipho Dlamini",
+    coachInitials: "SD",
+    sessionContext: "Speed endurance · 4 × 400 m",
+    createdAt: "2026-07-18T14:30:00.000Z",
+    body: "Strong work through the middle reps. Keep the first 100 metres controlled so you can hold your posture and cadence in the final straight, then take the full recovery before the next effort.",
+  },
+  {
+    id: "feedback-2",
+    coachName: "Coach Lerato Molefe",
+    coachInitials: "LM",
+    createdAt: "2026-07-15T09:15:00.000Z",
+    body: "Your acceleration mechanics are improving. Stay patient for the first three steps and drive through the ground before lifting into top speed.",
+  },
+  {
+    id: "feedback-1",
+    coachName: "Coach Sipho Dlamini",
+    coachInitials: "SD",
+    sessionContext: "Recovery run · 20 min",
+    createdAt: "2026-07-11T16:45:00.000Z",
+    body: "Good discipline keeping this session easy. Continue prioritising sleep and hydration before the next high-intensity block.",
+  },
+];
 
 // Player Trainer — assigned exercises (spec §6 Player Trainer).
 export type MockExercise = {
