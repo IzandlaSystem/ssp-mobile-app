@@ -105,3 +105,26 @@ test("pairing routes fall back to the correct Device Hub", () => {
     assert.match(source, /router\.canGoBack\(\)/);
   }
 });
+
+test("pairing name errors are announced and associated with the input", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+  assert.match(source, /AccessibilityInfo\.announceForAccessibility\(error\)/);
+  assert.match(source, /nativeID="device-name-label"/);
+  assert.match(source, /nativeID="device-name-error"/);
+  assert.match(source, /accessibilityLabelledBy=/);
+  assert.match(
+    source,
+    /<FormControlError[\s\S]*?accessibilityRole="alert"/,
+  );
+});
+
+test("pairing assignment announces its visible selection and name is required", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+  assert.match(source, /initialLabel="Unassigned"/);
+  assert.match(
+    source,
+    /accessibilityLabel=\{`Assign player, current selection \$\{selectedPlayerName\}`\}/,
+  );
+  assert.match(source, />\s*Device name\s*<\/FormControlLabelText>/);
+  assert.doesNotMatch(source, /Device name \(optional\)/);
+});

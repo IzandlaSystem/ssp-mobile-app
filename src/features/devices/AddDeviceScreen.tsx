@@ -126,6 +126,8 @@ export function AddDeviceScreen({
   const selectedDevice = discoveredDevices.find(
     (device) => device.id === selectedId,
   );
+  const selectedPlayerName =
+    players.find((player) => player.id === playerId)?.name ?? "Unassigned";
 
   useEffect(() => {
     if (step !== 2 || scanState !== "scanning") return;
@@ -160,6 +162,7 @@ export function AddDeviceScreen({
     const error = validateDeviceName(deviceName);
     if (error) {
       setNameError(error);
+      AccessibilityInfo.announceForAccessibility(error);
       return;
     }
 
@@ -400,13 +403,28 @@ export function AddDeviceScreen({
               </VStack>
 
               <FormControl isInvalid={nameError !== undefined}>
-                <FormControlLabel>
-                  <FormControlLabelText>Device name (optional)</FormControlLabelText>
+                <FormControlLabel htmlFor="device-name-input">
+                  <FormControlLabelText nativeID="device-name-label">
+                    Device name
+                  </FormControlLabelText>
                 </FormControlLabel>
                 <Input className="min-h-12" isInvalid={nameError !== undefined}>
                   <InputField
+                    nativeID="device-name-input"
                     value={deviceName}
-                    accessibilityLabel="Device name"
+                    accessibilityLabel={
+                      nameError ? `Device name. Error: ${nameError}` : "Device name"
+                    }
+                    accessibilityLabelledBy={
+                      nameError
+                        ? ["device-name-label", "device-name-error"]
+                        : "device-name-label"
+                    }
+                    aria-labelledby={
+                      nameError
+                        ? "device-name-label device-name-error"
+                        : "device-name-label"
+                    }
                     returnKeyType="done"
                     onChangeText={(value) => {
                       setDeviceName(value);
@@ -416,8 +434,10 @@ export function AddDeviceScreen({
                   />
                 </Input>
                 {nameError ? (
-                  <FormControlError>
-                    <FormControlErrorText>{nameError}</FormControlErrorText>
+                  <FormControlError accessibilityRole="alert">
+                    <FormControlErrorText nativeID="device-name-error">
+                      {nameError}
+                    </FormControlErrorText>
                   </FormControlError>
                 ) : null}
               </FormControl>
@@ -429,11 +449,17 @@ export function AddDeviceScreen({
                   </FormControlLabel>
                   <Select
                     selectedValue={playerId ?? "unassigned"}
+                    initialLabel="Unassigned"
                     onValueChange={(value) =>
                       setPlayerId(value === "unassigned" ? undefined : value)
                     }
                   >
-                    <SelectTrigger size="xl" variant="outline" className="w-full">
+                    <SelectTrigger
+                      size="xl"
+                      variant="outline"
+                      accessibilityLabel={`Assign player, current selection ${selectedPlayerName}`}
+                      className="w-full"
+                    >
                       <SelectInput placeholder="Unassigned" />
                       <SelectIcon as={ChevronDown} className="mr-3" />
                     </SelectTrigger>
