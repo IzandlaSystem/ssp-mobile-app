@@ -40,7 +40,7 @@ function AppShell() {
     return null;
   }
 
-  const resolvedMode = mode === "system" ? systemScheme : mode;
+  const resolvedMode = mode === "system" ? (systemScheme ?? "light") : mode;
   const statusBarStyle = resolvedMode === "light" ? "dark" : "light";
 
   return (
