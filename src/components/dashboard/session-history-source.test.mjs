@@ -41,3 +41,21 @@ test("detail UI includes bounded navigation, heatmap legend, and role metrics", 
   assert.match(heatmap, /buildDensityInsight/);
   assert.doesNotMatch(heatmap, /session\.gpsPoints\.map/);
 });
+
+test("heatmap SVG definitions are instance scoped and keep markings on top", () => {
+  const heatmap = read("src/components/dashboard/FootballPitchHeatmap.tsx");
+  assert.match(heatmap, /useId\(\)\.replace\(/);
+  assert.match(heatmap, /id=\{`\$\{svgId\}-pitch-clip`\}/);
+  assert.match(heatmap, /clipPath=\{`url\(#\$\{svgId\}-pitch-clip\)`\}/);
+  assert.match(heatmap, /id=\{`\$\{svgId\}-density-\$\{index\}`\}/);
+  assert.match(
+    heatmap,
+    /fill=\{`url\(#\$\{svgId\}-density-\$\{index\}\)`\}/,
+  );
+  assert.match(heatmap, /id=\{`\$\{svgId\}-density-legend`\}/);
+  assert.match(heatmap, /fill=\{`url\(#\$\{svgId\}-density-legend\)`\}/);
+  assert.ok(
+    heatmap.indexOf("<PitchMarkings />") >
+      heatmap.indexOf("key={`kernel-${session.id}-${index}`}"),
+  );
+});

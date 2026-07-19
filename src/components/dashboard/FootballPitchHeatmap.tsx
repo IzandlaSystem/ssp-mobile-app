@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
 import Svg, {
   Circle,
   ClipPath,
@@ -81,6 +81,7 @@ export function FootballPitchHeatmap({
 }: {
   session: MockTrainingSession;
 }) {
+  const svgId = useId().replace(/:/g, "");
   const kernels = useMemo(
     () => prepareDensityKernels(session.gpsPoints),
     [session.gpsPoints],
@@ -121,7 +122,7 @@ export function FootballPitchHeatmap({
             accessibilityLabel={accessibilityLabel}
           >
             <Defs>
-              <ClipPath id="pitch-clip">
+              <ClipPath id={`${svgId}-pitch-clip`}>
                 <Rect x="1" y="1" width="98" height="62" rx="2" />
               </ClipPath>
               {kernels.map((kernel, index) => {
@@ -129,7 +130,7 @@ export function FootballPitchHeatmap({
                 return (
                   <RadialGradient
                     key={`gradient-${session.id}-${index}`}
-                    id={`density-${index}`}
+                    id={`${svgId}-density-${index}`}
                     cx="50%"
                     cy="50%"
                     r="50%"
@@ -165,7 +166,7 @@ export function FootballPitchHeatmap({
               })}
             </Defs>
 
-            <G clipPath="url(#pitch-clip)">
+            <G clipPath={`url(#${svgId}-pitch-clip)`}>
               <Rect x="1" y="1" width="98" height="62" fill={PITCH.field} />
               {[1, 21, 41, 61, 81].map((x) => (
                 <Rect
@@ -185,7 +186,7 @@ export function FootballPitchHeatmap({
                   cy={1 + kernel.y * 62}
                   rx={kernel.radius}
                   ry={kernel.radius * 0.72}
-                  fill={`url(#density-${index})`}
+                  fill={`url(#${svgId}-density-${index})`}
                 />
               ))}
             </G>
@@ -210,7 +211,7 @@ export function FootballPitchHeatmap({
             <Svg width="100%" height={8} viewBox="0 0 100 8">
               <Defs>
                 <LinearGradient
-                  id="density-legend"
+                  id={`${svgId}-density-legend`}
                   x1="0"
                   y1="0"
                   x2="1"
@@ -229,7 +230,7 @@ export function FootballPitchHeatmap({
                 width="100"
                 height="8"
                 rx="4"
-                fill="url(#density-legend)"
+                fill={`url(#${svgId}-density-legend)`}
               />
             </Svg>
           </HStack>
