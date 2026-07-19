@@ -28,6 +28,21 @@ test("coach sees organisation inventory while player sees owned devices", () => 
   );
 });
 
+test("seeded simulated hardware activity discloses its demo-only nature", () => {
+  assert.ok(fixtures);
+  const simulatedActivity = fixtures.MOCK_REGISTERED_DEVICES.flatMap((device) =>
+    device.activity.filter((entry) =>
+      ["connected", "synced", "updated"].includes(entry.kind),
+    ),
+  );
+
+  assert.ok(simulatedActivity.length > 0);
+  for (const entry of simulatedActivity) {
+    assert.match(entry.label, /Demo/);
+    assert.match(entry.label, /no hardware contacted/);
+  }
+});
+
 test("adding, assigning, renaming, syncing, updating, connecting, and unlinking are deterministic", () => {
   assert.ok(stateModule);
   let state = stateModule.createInitialDeviceState();

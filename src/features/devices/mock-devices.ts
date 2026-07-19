@@ -31,7 +31,7 @@ export const MOCK_REGISTERED_DEVICES: RegisteredDevice[] = [
     lastSyncedAt: "2026-07-19T08:30:00.000Z",
     warrantyExpiresAt: "2027-04-30T00:00:00.000Z",
     activity: [
-      { id: "a-1", kind: "synced", label: "Demo sync completed", occurredAt: "2026-07-19T08:30:00.000Z" },
+      { id: "a-1", kind: "synced", label: "Demo sync completed — no hardware contacted", occurredAt: "2026-07-19T08:30:00.000Z" },
       { id: "a-2", kind: "registered", label: "Registered to Izandla Academy", occurredAt: "2026-02-14T09:00:00.000Z" },
     ],
   },
