@@ -46,7 +46,7 @@ import {
   useToast,
 } from "@/components/ui/toast";
 import { VStack } from "@/components/ui/vstack";
-import { DashboardScreen, EmptyState } from "@/src/components/dashboard";
+import { DashboardScreen, EmptyState } from "../../components/dashboard";
 
 import { validateDeviceName } from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
