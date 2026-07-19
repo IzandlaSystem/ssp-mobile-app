@@ -2,21 +2,22 @@
 
 ## Context
 
-The session detail screen currently draws each mock GPS sample as a separate
-semi-transparent coloured circle. The result looks like disconnected markers,
-not a credible movement-density visualization. It also makes overlaps muddy,
-uses a legend that does not faithfully match the rendered colours, and gives
-pitch markings and heat data equal visual weight.
+The first premium renderer replaced separate GPS circles with density kernels,
+but its deep-green striped pitch, bright white markings, cyan low-density edge,
+and pale peak cores do not match the supplied visual reference. They make the
+pitch feel illustrated rather than like a professional tracking overlay.
 
-This design replaces that renderer with the approved **Smooth sports-science
-density** direction. It applies to both Coach and Player session details because
-they share `FootballPitchHeatmap`.
+This revision makes the user-supplied charcoal-pitch heatmap the authoritative
+visual direction. It applies to both Coach and Player session details because
+they share `FootballPitchHeatmap`. The tested density model and public component
+contract remain unchanged.
 
 ## Goals
 
 - Make movement concentration readable at a glance.
 - Render continuous density fields rather than visible point markers.
-- Preserve a crisp, regulation-style football pitch above the heat layer.
+- Preserve a regulation-style football pitch while keeping its markings
+  visually subordinate to the heat layer.
 - Use the current mock samples now and accept normalized SportTracker GPS
   samples later without changing the component contract.
 - Keep the result responsive, accessible, and consistent across iOS and Android.
@@ -25,14 +26,17 @@ they share `FootballPitchHeatmap`.
 
 ## Selected visual direction
 
-The approved direction is a premium sports-science heatmap:
+The approved direction follows the supplied reference image:
 
-- A deep green landscape pitch with subtle alternating grass bands.
-- Smooth, overlapping density kernels clipped to the playable pitch.
-- A continuous visual scale from cyan through green, yellow, orange, and red.
-- Small pale peak cores only where normalized activity is highest.
-- White pitch markings drawn after the heat layer so the field remains legible.
-- No visible GPS dots, connecting route, or hard contour boundaries.
+- A flat charcoal landscape pitch with no grass stripes or turf texture.
+- Rounded, medium-grey pitch markings with restrained contrast.
+- Large, soft-edged green density clouds that overlap into continuous regions.
+- Yellow and orange centres for stronger activity, with compact red centres only
+  at peak zones.
+- No cyan edge, pale peak core, visible GPS dots, connecting route, or hard
+  contour boundaries.
+- Pitch markings remain above the heat geometry for legibility, but their muted
+  colour and opacity keep the activity field dominant.
 
 The heatmap must not imply an exact travelled route. The sparse mock data
 represents weighted activity samples, and future raw GPS samples will contribute
@@ -53,11 +57,19 @@ The helper will:
 5. Return render-ready kernels with position, radius, opacity, and intensity
    band.
 
-The SVG will render each prepared kernel as layered radial gradients rather than
-flat circles. Broad cyan/green halos establish the low-density field, yellow and
-orange layers describe stronger activity, and compact red/peak layers identify
-the highest concentration. Natural alpha overlap creates a continuous surface.
-All layers are clipped to the rounded pitch boundary.
+The SVG will render each prepared kernel as a broad, multi-stop radial gradient
+rather than a flat circle. A transparent outer edge and extended green falloff
+create the blurred-cloud appearance without relying on SVG filter primitives,
+whose native support differs between iOS and Android. Yellow and orange occupy
+progressively smaller inner regions, while red appears only for peak kernels.
+Larger overlapping radii merge nearby samples into the irregular activity
+regions visible in the reference. All layers remain clipped to the rounded
+pitch boundary.
+
+The pitch surface uses `#262626`; markings use a muted grey near `#525252`.
+Heat colours are isolated to an emerald-green, yellow, orange, and red scale.
+These raw values remain inside the SVG renderer because NativeWind semantic
+classes cannot style SVG gradient stops.
 
 The pitch geometry, density preparation, and visual scale use normalized
 coordinates, so the renderer is independent of device pixels and future GPS
@@ -93,13 +105,13 @@ The existing full-width card remains in the session detail flow. It contains:
 - Subtitle: `Relative movement density across the pitch`
 - A landscape pitch that uses the available card width without horizontal
   scrolling
-- A continuous gradient legend labelled `Lower density` and `Peak density`
+- A continuous green-to-red gradient legend labelled `Lower density` and
+  `Peak density`
 - A short text insight describing the dominant activity zone
 
-The legend uses the exact same five-stop colour sequence as the SVG. Gluestack
-semantic tokens continue to style card surfaces, borders, and typography. Raw
-colour values are isolated to `react-native-svg`, which cannot consume the
-NativeWind semantic classes used by the surrounding UI.
+The legend uses the exact same green, yellow, orange, and red sequence as the
+SVG. Gluestack semantic tokens continue to style card surfaces, borders, and
+typography.
 
 ## Accessibility
 
@@ -125,7 +137,8 @@ respects reduced-motion settings automatically.
 
 Density preparation is deterministic and memoized by the session point array.
 The renderer uses the existing SVG dependency and a bounded number of gradient
-layers. If future raw sessions contain very large GPS streams, sampling or
+layers. It does not use blur filters, masks, a canvas, or a new rendering
+dependency. If future raw sessions contain very large GPS streams, sampling or
 aggregation must happen in the ingestion layer before reaching this component.
 This design does not add runtime animation or continuous recomputation.
 
@@ -137,16 +150,19 @@ Focused tests cover:
 - Density values normalize to `0...1`.
 - Nearby samples produce stronger density than isolated samples.
 - Empty and single-sample inputs remain stable.
-- The source uses radial gradients, clipping, matching legend endpoints, and
-  the accessible heatmap summary.
+- The source uses radial gradients, clipping, instance-scoped SVG definitions,
+  green-to-red legend endpoints, and the accessible heatmap summary.
+- The pitch contains the reference-aligned charcoal surface and muted markings,
+  and omits cyan, grass stripes, and pale peak cores.
 
 Manual verification covers Coach and Player session details on iPhone 17 and
 Android in light and dark appearance. Review checks include pitch proportions,
-gradient smoothness, crisp field markings, 320-point layouts, Dynamic Type,
-legend fidelity, scrolling, and absence of SVG render warnings.
+soft cloud edges, natural overlap between nearby samples, subordinate pitch
+markings, 320-point layouts, Dynamic Type, legend fidelity, scrolling, and
+absence of SVG render warnings.
 
 The completion gate is the focused tests, ESLint, `npx tsc --noEmit`, and a
-simulator visual comparison against the approved option-A companion mockup.
+simulator visual comparison against the supplied charcoal-pitch reference.
 
 ## Out of scope
 
