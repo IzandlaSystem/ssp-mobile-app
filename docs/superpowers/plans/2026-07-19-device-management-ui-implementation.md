@@ -1406,7 +1406,7 @@ Task 8 commit: `6aa4932`
 - [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
 - [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
 - [x] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
-- [x] Automated verification passes.
+- [ ] Automated verification passes — the final committed-tree TypeScript gate exposed existing Gluestack/generated component and Device Management typing errors; focused tests passed 46/46.
 - [x] iPhone 17 and Android visual QA results are recorded.
 - [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
 
