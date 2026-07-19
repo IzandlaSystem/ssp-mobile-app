@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  buildPerformanceSummaryAccessibilityLabel,
+  getProgressPercentage,
+} from "./dashboard-helpers.ts";
+
+test("getProgressPercentage clamps invalid and out-of-range progress", () => {
+  assert.equal(getProgressPercentage(40, 80), 50);
+  assert.equal(getProgressPercentage(-1, 80), 0);
+  assert.equal(getProgressPercentage(120, 80), 100);
+  assert.equal(getProgressPercentage(10, 0), 0);
+});
+
+test("buildPerformanceSummaryAccessibilityLabel describes score, trend, status, and context", () => {
+  assert.equal(
+    buildPerformanceSummaryAccessibilityLabel({
+      label: "Team performance",
+      score: 82,
+      delta: 4,
+      status: "On track",
+      supportingMetric: { label: "Active players", value: "24" },
+    }),
+    "Team performance. Score 82 out of 100. Up 4 versus last week. On track. Active players: 24.",
+  );
+
+  assert.equal(
+    buildPerformanceSummaryAccessibilityLabel({
+      label: "Personal performance",
+      score: 71,
+      delta: -2,
+      status: "Recovery focus",
+      supportingMetric: { label: "Readiness", value: "Good" },
+    }),
+    "Personal performance. Score 71 out of 100. Down 2 versus last week. Recovery focus. Readiness: Good.",
+  );
+});
