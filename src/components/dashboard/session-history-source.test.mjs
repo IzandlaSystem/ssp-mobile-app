@@ -59,3 +59,19 @@ test("heatmap SVG definitions are instance scoped and keep markings on top", () 
       heatmap.indexOf("key={`kernel-${session.id}-${index}`}"),
   );
 });
+
+test("heatmap matches the approved charcoal reference treatment", () => {
+  const heatmap = read("src/components/dashboard/FootballPitchHeatmap.tsx");
+
+  assert.match(heatmap, /field: "#262626"/);
+  assert.match(heatmap, /marking: "#525252"/);
+  assert.match(heatmap, /green: "#34D399"/);
+  assert.match(heatmap, /yellow: "#FACC15"/);
+  assert.match(heatmap, /orange: "#F59E0B"/);
+  assert.match(heatmap, /red: "#EF4444"/);
+  assert.doesNotMatch(heatmap, /cyan:/);
+  assert.doesNotMatch(heatmap, /peak:/);
+  assert.doesNotMatch(heatmap, /stripe:/);
+  assert.doesNotMatch(heatmap, /stripe-\$\{x\}/);
+  assert.doesNotMatch(heatmap, /FeGaussianBlur|<Filter/);
+});

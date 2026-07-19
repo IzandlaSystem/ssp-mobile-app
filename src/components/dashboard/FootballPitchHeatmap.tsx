@@ -27,35 +27,39 @@ import {
 import type { MockTrainingSession } from "./session-history";
 
 const HEAT = {
-  cyan: "#22D3EE",
-  green: "#22C55E",
+  green: "#34D399",
   yellow: "#FACC15",
-  orange: "#F97316",
+  orange: "#F59E0B",
   red: "#EF4444",
-  peak: "#FEF3C7",
 };
 const PITCH = {
-  field: "#0C4A2A",
-  stripe: "#145C36",
-  marking: "#F8FAFC",
+  field: "#262626",
+  marking: "#525252",
 };
 
 function innerStops(band: DensityBand) {
   if (band === "peak") {
-    return { core: HEAT.peak, inner: HEAT.red, middle: HEAT.orange };
+    return { core: HEAT.red, inner: HEAT.orange, middle: HEAT.yellow };
   }
   if (band === "high") {
-    return { core: HEAT.red, inner: HEAT.orange, middle: HEAT.yellow };
+    return { core: HEAT.orange, inner: HEAT.yellow, middle: HEAT.green };
   }
   if (band === "moderate") {
     return { core: HEAT.yellow, inner: HEAT.green, middle: HEAT.green };
   }
-  return { core: HEAT.green, inner: HEAT.green, middle: HEAT.cyan };
+  return { core: HEAT.green, inner: HEAT.green, middle: HEAT.green };
 }
 
 function PitchMarkings() {
   return (
-    <G fill="none" stroke={PITCH.marking} strokeWidth="0.7" opacity="0.94">
+    <G
+      fill="none"
+      stroke={PITCH.marking}
+      strokeWidth="0.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity="0.72"
+    >
       <Rect x="1" y="1" width="98" height="62" rx="2" />
       <Line x1="50" y1="1" x2="50" y2="63" />
       <Circle cx="50" cy="32" r="8" />
@@ -141,26 +145,26 @@ export function FootballPitchHeatmap({
                       stopOpacity={kernel.opacity}
                     />
                     <Stop
-                      offset="24%"
+                      offset="20%"
                       stopColor={colors.inner}
-                      stopOpacity={kernel.opacity * 0.9}
+                      stopOpacity={kernel.opacity * 0.92}
                     />
                     <Stop
-                      offset="48%"
+                      offset="45%"
                       stopColor={colors.middle}
-                      stopOpacity={kernel.opacity * 0.72}
+                      stopOpacity={kernel.opacity * 0.78}
                     />
                     <Stop
                       offset="72%"
                       stopColor={HEAT.green}
-                      stopOpacity={kernel.opacity * 0.44}
+                      stopOpacity={kernel.opacity * 0.5}
                     />
                     <Stop
                       offset="88%"
-                      stopColor={HEAT.cyan}
-                      stopOpacity={kernel.opacity * 0.26}
+                      stopColor={HEAT.green}
+                      stopOpacity={kernel.opacity * 0.24}
                     />
-                    <Stop offset="100%" stopColor={HEAT.cyan} stopOpacity="0" />
+                    <Stop offset="100%" stopColor={HEAT.green} stopOpacity="0" />
                   </RadialGradient>
                 );
               })}
@@ -168,17 +172,6 @@ export function FootballPitchHeatmap({
 
             <G clipPath={`url(#${svgId}-pitch-clip)`}>
               <Rect x="1" y="1" width="98" height="62" fill={PITCH.field} />
-              {[1, 21, 41, 61, 81].map((x) => (
-                <Rect
-                  key={`stripe-${x}`}
-                  x={x}
-                  y="1"
-                  width="10"
-                  height="62"
-                  fill={PITCH.stripe}
-                  opacity="0.42"
-                />
-              ))}
               {kernels.map((kernel, index) => (
                 <Ellipse
                   key={`kernel-${session.id}-${index}`}
@@ -217,10 +210,9 @@ export function FootballPitchHeatmap({
                   x2="1"
                   y2="0"
                 >
-                  <Stop offset="0%" stopColor={HEAT.cyan} />
-                  <Stop offset="25%" stopColor={HEAT.green} />
-                  <Stop offset="50%" stopColor={HEAT.yellow} />
-                  <Stop offset="75%" stopColor={HEAT.orange} />
+                  <Stop offset="0%" stopColor={HEAT.green} />
+                  <Stop offset="34%" stopColor={HEAT.yellow} />
+                  <Stop offset="67%" stopColor={HEAT.orange} />
                   <Stop offset="100%" stopColor={HEAT.red} />
                 </LinearGradient>
               </Defs>

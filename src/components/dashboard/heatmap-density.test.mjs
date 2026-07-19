@@ -44,6 +44,8 @@ test("empty and single-sample inputs remain stable", () => {
   assert.equal(kernel.density, 1);
   assert.ok(kernel.visualStrength < 0.4);
   assert.equal(kernel.band, "low");
+  assert.ok(kernel.radius >= 11);
+  assert.ok(kernel.radius <= 20);
 });
 
 test("dominant third, visible insight, and peak percentage use density output", () => {

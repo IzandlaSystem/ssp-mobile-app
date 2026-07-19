@@ -66,7 +66,7 @@ export function prepareDensityKernels(
       y: point.y,
       density,
       visualStrength,
-      radius: 9 + visualStrength * 8,
+      radius: 11 + visualStrength * 9,
       opacity: 0.28 + visualStrength * 0.52,
       band: getBand(visualStrength),
     };
