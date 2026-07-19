@@ -46,15 +46,14 @@ test("authentication and sign-out placeholders are exactly disabled and explaine
   }
 });
 
-test("device and organisation backend actions are exact informational rows", () => {
-  for (const file of ["src/app/(coach)/device.tsx", "src/app/(player)/device.tsx"]) {
-    const source = read(file);
-    for (const label of ["Sync now", "Check for updates"]) {
-      assert.match(source, new RegExp(`<InfoRow[\\s\\S]*?label="${label}"[\\s\\S]*?value="Not connected"`));
-    }
-    assert.doesNotMatch(source, /label="(?:Sync now|Check for updates)"[\s\S]*?onPress=/);
-  }
+test("device actions disclose Demo mode and exact simulated completion", () => {
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+  const provider = read("src/features/devices/DeviceDemoProvider.tsx");
+  assert.match(hub, /DemoModeBanner/);
+  assert.match(provider, /Demo complete — no hardware was contacted\./);
+});
 
+test("organisation backend actions are exact informational rows", () => {
   for (const file of [
     "src/app/(coach)/organisation.tsx",
     "src/app/(player)/organisation.tsx",

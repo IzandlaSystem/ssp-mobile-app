@@ -51,3 +51,23 @@ test("capacity guards zero totals and explains near-full or full storage", () =>
   assert.match(source, /Storage nearly full/);
   assert.match(source, /Storage full/);
 });
+
+test("Hub has add, sync-all, and push-update actions with Demo disclosure", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+  assert.match(source, /Add device/);
+  assert.match(source, /Sync all/);
+  assert.match(source, /Push updates/);
+  assert.match(source, /DemoModeBanner/);
+  assert.match(source, /activeOperation/);
+});
+
+test("role route wrappers provide explicit navigation destinations", () => {
+  const coach = read("src/app/(coach)/device.tsx");
+  const player = read("src/app/(player)/device.tsx");
+  assert.match(coach, /role="coach"/);
+  assert.match(coach, /\/\(coach\)\/device\/add/);
+  assert.match(coach, /\/\(coach\)\/device\/\[id\]/);
+  assert.match(player, /role="player"/);
+  assert.match(player, /\/\(player\)\/device\/add/);
+  assert.match(player, /\/\(player\)\/device\/\[id\]/);
+});
