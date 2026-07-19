@@ -1384,7 +1384,7 @@ Use this exact format:
 - Remaining device-feature defects: None, or an explicit list
 ```
 
-- [ ] **Step 9: Commit visual-QA fixes and checklist updates**
+- [x] **Step 9: Commit visual-QA fixes and checklist updates**
 
 Stage only Device Management files changed during this task plus this plan:
 
@@ -1395,7 +1395,7 @@ git commit -m "fix: polish device management across platforms"
 
 If inspection requires no source fixes, commit only the completed checklist and Visual QA Results with message `docs: record device management visual QA`.
 
-Task 8 commit: `________________`
+Task 8 commit: `6aa4932`
 
 ## Final Completion Gate
 
