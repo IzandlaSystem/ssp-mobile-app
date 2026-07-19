@@ -26,7 +26,9 @@ import {
 const ACTIVE_PLAYERS = MOCK_PLAYERS.filter(
   (player) => player.status === "active",
 ).length;
-const ATTENTION_PLAYERS = MOCK_PLAYERS.length - ACTIVE_PLAYERS;
+const ATTENTION_PLAYERS = MOCK_PLAYERS.filter(
+  (player) => player.status === "resting",
+).length;
 const AVERAGE_WEEKLY_LOAD = Math.round(
   MOCK_PLAYERS.reduce((total, player) => total + player.weeklyLoad, 0) /
     MOCK_PLAYERS.length,
@@ -77,8 +79,8 @@ export default function CoachHomeScreen() {
             delta={Number(MOCK_COACH_POWER_SCORE.delta)}
             status="On track"
             supportingMetric={{
-              label: "Available players",
-              value: `${ACTIVE_PLAYERS} of ${MOCK_PLAYERS.length}`,
+              label: "Active players",
+              value: String(ACTIVE_PLAYERS),
             }}
           />
         </FadeIn>
@@ -106,13 +108,17 @@ export default function CoachHomeScreen() {
               </HStack>
 
               <VStack space="md">
-                <HStack space="md" className="items-center">
+                <HStack space="md" className="items-start">
                   <Icon
                     as={CalendarClock}
                     size="sm"
-                    className="text-muted-foreground"
+                    className="mt-0.5 text-muted-foreground"
                   />
-                  <Text size="md" bold className="text-foreground">
+                  <Text
+                    size="md"
+                    bold
+                    className="min-w-0 flex-1 text-foreground"
+                  >
                     {MOCK_NEXT_SESSION.when}
                   </Text>
                 </HStack>
@@ -122,10 +128,14 @@ export default function CoachHomeScreen() {
                     {MOCK_NEXT_SESSION.focus}
                   </Text>
                 </HStack>
-                <HStack space="md" className="items-center">
-                  <Icon as={Users} size="sm" className="text-muted-foreground" />
-                  <Text size="sm" className="text-foreground">
-                    Full squad · {MOCK_NEXT_SESSION.squadCount} players expected
+                <HStack space="md" className="items-start">
+                  <Icon
+                    as={Users}
+                    size="sm"
+                    className="mt-0.5 text-muted-foreground"
+                  />
+                  <Text size="sm" className="min-w-0 flex-1 text-foreground">
+                    {MOCK_NEXT_SESSION.squadCount} players expected
                   </Text>
                 </HStack>
               </VStack>
