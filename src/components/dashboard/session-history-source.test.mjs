@@ -32,6 +32,12 @@ test("detail UI includes bounded navigation, heatmap legend, and role metrics", 
   assert.match(detail, /isDisabled=\{!nextId\}/);
   assert.match(detail, /getSessionMetrics/);
   assert.match(heatmap, /buildHeatmapAccessibilityLabel/);
-  assert.match(heatmap, /Low/);
-  assert.match(heatmap, /High/);
+  assert.match(heatmap, /RadialGradient/);
+  assert.match(heatmap, /ClipPath/);
+  assert.match(heatmap, /LinearGradient/);
+  assert.match(heatmap, /Lower density/);
+  assert.match(heatmap, /Peak density/);
+  assert.match(heatmap, /GPS density unavailable/);
+  assert.match(heatmap, /buildDensityInsight/);
+  assert.doesNotMatch(heatmap, /session\.gpsPoints\.map/);
 });

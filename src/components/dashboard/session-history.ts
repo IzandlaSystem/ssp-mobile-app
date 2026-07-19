@@ -81,11 +81,3 @@ export function formatSessionTime(value: string) {
     hour12: false,
   }).format(new Date(value));
 }
-
-export function buildHeatmapAccessibilityLabel(session: MockTrainingSession) {
-  const averageX =
-    session.gpsPoints.reduce((sum, point) => sum + point.x * point.intensity, 0) /
-    Math.max(1, session.gpsPoints.reduce((sum, point) => sum + point.intensity, 0));
-  const area = averageX < 0.4 ? "left" : averageX > 0.6 ? "right" : "central";
-  return `GPS activity heatmap for ${session.name}. Highest activity is concentrated in the ${area} area of the pitch.`;
-}

@@ -54,13 +54,9 @@ test("adjacent navigation respects chronological boundaries", () => {
   });
 });
 
-test("role selection and heatmap summaries are explicit", () => {
+test("role selection is explicit", () => {
   const session = data.MOCK_TRAINING_SESSIONS[0];
   assert.equal(helpers.getSessionMetrics(session, "coach"), session.teamMetrics);
   assert.equal(helpers.getSessionMetrics(session, "player"), session.playerMetrics);
   assert.notDeepEqual(session.teamMetrics, session.playerMetrics);
-  assert.match(
-    helpers.buildHeatmapAccessibilityLabel(session),
-    /GPS activity heatmap.*left|GPS activity heatmap.*right|GPS activity heatmap.*central/i,
-  );
 });
