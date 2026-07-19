@@ -503,7 +503,7 @@ Task 1 commits: `842e368`, `3148f17`, `55f7b11` — review approved with no find
 - Produces: `useDeviceDemo(): DeviceDemoContextValue`.
 - Produces context methods `addDevice`, `renameDevice`, `assignDevice`, `unlinkDevice`, `connectDevice`, `syncDevice`, `updateDevice`, `syncAll`, and `pushUpdates`.
 
-- [ ] **Step 1: Extend the test with operation eligibility assertions**
+- [x] **Step 1: Extend the test with operation eligibility assertions**
 
 Append:
 
@@ -521,13 +521,13 @@ test("bulk selectors include only eligible devices", () => {
 });
 ```
 
-- [ ] **Step 2: Run the focused test and confirm it fails**
+- [x] **Step 2: Run the focused test and confirm it fails**
 
 Run `node --test src/features/devices/device-state.test.mjs`.
 
 Expected: FAIL because the two eligibility selectors are missing.
 
-- [ ] **Step 3: Implement eligible-device selectors**
+- [x] **Step 3: Implement eligible-device selectors**
 
 Add to `device-state.ts`:
 
@@ -548,7 +548,7 @@ export const selectUpdateEligibleIds = (state: DeviceState, role: DeviceRole) =>
     .map((device) => device.id);
 ```
 
-- [ ] **Step 4: Create the provider with deterministic operations**
+- [x] **Step 4: Create the provider with deterministic operations**
 
 Create `DeviceDemoProvider.tsx` using `useReducer`. Export this exact context type:
 
@@ -585,7 +585,7 @@ const wait = () =>
 
 `addDevice` must return `registered-${discoveryId}` so the wizard can navigate directly to the new detail record if product flow changes later. The current wizard returns to the Hub.
 
-- [ ] **Step 5: Add the public barrel exports**
+- [x] **Step 5: Add the public barrel exports**
 
 Create `src/features/devices/index.ts`:
 
@@ -596,7 +596,7 @@ export * from "./device-state";
 export { DeviceDemoProvider, useDeviceDemo } from "./DeviceDemoProvider";
 ```
 
-- [ ] **Step 6: Verify state and types**
+- [x] **Step 6: Verify state and types**
 
 Run:
 
@@ -607,14 +607,14 @@ npx tsc --noEmit
 
 Expected: four tests PASS and TypeScript exits 0.
 
-- [ ] **Step 7: Commit Task 2**
+- [x] **Step 7: Commit Task 2**
 
 ```bash
 git add src/features/devices/DeviceDemoProvider.tsx src/features/devices/index.ts src/features/devices/device-state.ts src/features/devices/device-state.test.mjs
 git commit -m "feat: add role scoped device demo provider"
 ```
 
-Task 2 commit: `________________`
+Task 2 commit: `70d576e` — review approved with no findings
 
 ---
 
