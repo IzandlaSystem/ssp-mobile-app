@@ -636,7 +636,7 @@ Task 2 commit: `70d576e` — review approved with no findings
 - Produces: `DeviceRow({ device, assignedPlayerName?, onPress })`.
 - Produces: `SessionCapacity({ device })`.
 
-- [ ] **Step 1: Write source-contract tests for shared components**
+- [x] **Step 1: Write source-contract tests for shared components**
 
 Create `src/features/devices/device-ui-source.test.mjs`:
 
@@ -670,13 +670,13 @@ test("capacity is presented as remaining session slots", () => {
 });
 ```
 
-- [ ] **Step 2: Run the source test and confirm the red state**
+- [x] **Step 2: Run the source test and confirm the red state**
 
 Run `node --test src/features/devices/device-ui-source.test.mjs`.
 
 Expected: FAIL because the component files do not exist.
 
-- [ ] **Step 3: Implement `DemoModeBanner`**
+- [x] **Step 3: Implement `DemoModeBanner`**
 
 Use Gluestack `Alert`, `AlertIcon`, `AlertText`, and Lucide `Info`. Copy is exactly:
 
@@ -691,7 +691,7 @@ Use Gluestack `Alert`, `AlertIcon`, `AlertText`, and Lucide `Info`. Copy is exac
 
 The compact variant may reduce padding but must not remove or truncate the message.
 
-- [ ] **Step 4: Implement `DeviceStatusBadge`**
+- [x] **Step 4: Implement `DeviceStatusBadge`**
 
 Map statuses to visible text:
 
@@ -705,7 +705,7 @@ const STATUS_LABELS: Record<ConnectionStatus, string> = {
 
 Use `Badge`, `BadgeText`, and an icon. Use semantic success styling for connected, muted outline styling for disconnected, and primary styling plus `Spinner` for connecting. If `hasUpdate` is true, render a second outline badge labelled **Update available**.
 
-- [ ] **Step 5: Implement `DeviceRow`**
+- [x] **Step 5: Implement `DeviceRow`**
 
 Use one Gluestack `Pressable` with `className="min-h-12 active:opacity-70"`. The accessibility label must combine device name, serial, connection status, battery, assignment when present, and update availability. Within the row render:
 
@@ -716,7 +716,7 @@ Use one Gluestack `Pressable` with `className="min-h-12 active:opacity-70"`. The
 - battery percentage with `Battery` icon;
 - `ChevronRight` as a decorative icon hidden from accessibility.
 
-- [ ] **Step 6: Implement `SessionCapacity`**
+- [x] **Step 6: Implement `SessionCapacity`**
 
 Calculate remaining slots through `getRemainingSessionSlots(device)`. Render this exact primary text:
 
@@ -733,7 +733,7 @@ accessibilityValue={{ min: 0, max: device.sessionSlotsTotal, now: remaining }}
 
 Add **Storage nearly full** at 1–3 remaining slots and **Storage full** at 0; do not rely on colour alone.
 
-- [ ] **Step 7: Verify component contracts and TypeScript**
+- [x] **Step 7: Verify component contracts and TypeScript**
 
 Run:
 
@@ -744,14 +744,14 @@ npx tsc --noEmit
 
 Expected: three source-contract tests PASS and TypeScript exits 0.
 
-- [ ] **Step 8: Commit Task 3**
+- [x] **Step 8: Commit Task 3**
 
 ```bash
 git add src/features/devices/components src/features/devices/device-ui-source.test.mjs
 git commit -m "feat: add device management UI primitives"
 ```
 
-Task 3 commit: `________________`
+Task 3 commits: `61ec323`, `3342bcc` — review approved with no findings
 
 ---
 
