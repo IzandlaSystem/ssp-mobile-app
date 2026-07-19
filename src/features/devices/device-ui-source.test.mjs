@@ -1,9 +1,125 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) =>
   readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+
+const deviceSourcePaths = readdirSync(
+  new URL("./", import.meta.url),
+  { recursive: true },
+).filter(
+  (path) =>
+    typeof path === "string" &&
+    /\.(?:ts|tsx)$/.test(path) &&
+    !path.endsWith(".test.ts"),
+);
+
+const assert48PointButtons = (source) => {
+  const buttons = source.match(/<Button(?:\s|>)/g) ?? [];
+  const sizedButtons = source.match(
+    /<Button(?:\s|>)[^<]*className="[^"]*min-h-12/g,
+  ) ?? [];
+  assert.equal(sizedButtons.length, buttons.length);
+};
+
+test("device feature remains mock-only and keeps all action targets accessible", () => {
+  for (const path of deviceSourcePaths) {
+    const source = read(`src/features/devices/${path}`);
+    assert.doesNotMatch(
+      source,
+      /from\s+["'][^"']*(?:react-native-ble-plx|supabase|async-storage|(?:ble|dfu)[^"']*service)[^"']*["']/i,
+    );
+  }
+  for (const path of [
+    "src/features/devices/DeviceHubScreen.tsx",
+    "src/features/devices/AddDeviceScreen.tsx",
+    "src/features/devices/DeviceDetailsScreen.tsx",
+  ]) assert48PointButtons(read(path));
+});
+
+test("status and progress announce their meaning and values", () => {
+  const status = read("src/features/devices/components/DeviceStatusBadge.tsx");
+  const capacity = read("src/features/devices/components/SessionCapacity.tsx");
+
+  assert.match(status, /accessibilityRole="status"/);
+  assert.match(status, /accessibilityLabel=/);
+  assert.match(capacity, /accessibilityLabel="Session storage"/);
+  assert.match(capacity, /accessibilityValue=/);
+});
+
+test("Demo disclosures and role wrappers stay explicit", () => {
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+  const add = read("src/features/devices/AddDeviceScreen.tsx");
+  const details = read("src/features/devices/DeviceDetailsScreen.tsx");
+  const coach = read("src/app/(coach)/device.tsx");
+  const player = read("src/app/(player)/device.tsx");
+
+  for (const source of [hub, add, details]) assert.match(source, /DemoModeBanner/);
+  assert.match(coach, /<DeviceHubScreen[\s\S]*?role="coach"/);
+  assert.doesNotMatch(coach, /role="player"/);
+  assert.match(player, /<DeviceHubScreen[\s\S]*?role="player"/);
+  assert.doesNotMatch(player, /role="coach"/);
+});
+
+test("device app routes use the Metro-compatible feature alias", () => {
+  for (const path of [
+    "src/app/(coach)/_layout.tsx",
+    "src/app/(coach)/device.tsx",
+    "src/app/(coach)/device/add.tsx",
+    "src/app/(coach)/device/[id].tsx",
+    "src/app/(player)/_layout.tsx",
+    "src/app/(player)/device.tsx",
+    "src/app/(player)/device/add.tsx",
+    "src/app/(player)/device/[id].tsx",
+  ]) {
+    const source = read(path);
+    assert.match(source, /from "@\/src\/features\/devices"/);
+    assert.doesNotMatch(source, /from "@\/features\/devices"/);
+  }
+});
+
+test("device screens use the Metro-compatible dashboard alias", () => {
+  for (const path of [
+    "src/features/devices/DeviceHubScreen.tsx",
+    "src/features/devices/AddDeviceScreen.tsx",
+    "src/features/devices/DeviceDetailsScreen.tsx",
+  ]) {
+    const source = read(path);
+    assert.match(source, /from "@\/src\/components\/dashboard"/);
+    assert.doesNotMatch(source, /from "@\/components\/dashboard"/);
+  }
+});
+
+test("fixtures visibly cover health, storage, update, warranty, and assignment states", () => {
+  const fixtures = read("src/features/devices/mock-devices.ts");
+
+  for (const value of ["connected", "disconnected", "78", "20", "10"]) {
+    assert.match(fixtures, new RegExp(`(?:connectionStatus: |batteryPercent: )"?${value}"?`));
+  }
+  for (const value of ["8", "17", "20"]) {
+    assert.match(fixtures, new RegExp(`sessionSlotsUsed: ${value}`));
+  }
+  for (const date of ["2027-04-30", "2026-08-01", "2026-01-20"]) {
+    assert.match(fixtures, new RegExp(`warrantyExpiresAt: "${date}`));
+  }
+  assert.match(fixtures, /availableFirmwareVersion: "v1\.5\.0"/);
+  assert.match(fixtures, /name: "Unassigned Tracker"/);
+});
+
+test("Hub keeps non-mutating partial and failure bulk previews behind a disclosure", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+
+  assert.match(source, /type PreviewBulkOutcome = "none" \| "partial" \| "failed"/);
+  assert.match(source, /useState<PreviewBulkOutcome>\("none"\)/);
+  assert.match(source, /Preview bulk states/);
+  assert.match(source, /2 devices synced\. 1 failed — try again\./);
+  assert.match(source, /Demo operation failed\. No hardware was contacted\./);
+  assert.match(source, /Retry Demo/);
+  assert.match(source, /Dismiss/);
+  assert.match(source, /accessibilityLiveRegion="polite"/);
+  assert.doesNotMatch(source.split("Preview bulk states")[1], /syncAll\(|pushUpdates\(/);
+});
 
 test("Demo banner keeps the full Bluetooth disclosure readable with local Alert props", () => {
   const source = read("src/features/devices/components/DemoModeBanner.tsx");
@@ -61,7 +177,7 @@ test("capacity guards zero totals and explains near-full or full storage", () =>
   assert.match(source, /session slots available/);
   assert.match(source, /accessibilityValue=/);
   assert.match(source, /<Progress/);
-  assert.match(source, /total === 0 \? 0 : \(remaining \/ total\) \* 100/);
+  assert.match(source, /total === 0 \? 0 : Math\.min\(100, \(remaining \/ total\) \* 100\)/);
   assert.match(source, /Storage nearly full/);
   assert.match(source, /Storage full/);
 });

@@ -47,7 +47,12 @@ export function DeviceStatusBadge({
     );
 
   return (
-    <HStack space="xs" className="flex-wrap items-center">
+    <HStack
+      space="xs"
+      accessibilityRole="status"
+      accessibilityLabel={`${STATUS_LABELS[status]}${hasUpdate ? ", update available" : ""}`}
+      className="flex-wrap items-center"
+    >
       {statusBadge}
       {hasUpdate ? (
         <Badge variant="outline" className="border-border bg-muted">

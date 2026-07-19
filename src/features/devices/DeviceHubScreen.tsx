@@ -1,8 +1,11 @@
-import React from "react";
-import { Plus, RadioTower } from "lucide-react-native";
+import React, { useState } from "react";
+import { ChevronDown, CircleAlert, CircleCheck, Plus, RadioTower } from "lucide-react-native";
 
+import { Alert, AlertIcon, AlertText } from "@/components/ui/alert";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
+import { Icon } from "@/components/ui/icon";
+import { Pressable } from "@/components/ui/pressable";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -11,7 +14,7 @@ import {
   EmptyState,
   ScreenHeader,
   SectionHeader,
-} from "@/components/dashboard";
+} from "@/src/components/dashboard";
 
 import { selectSyncEligibleIds, selectUpdateEligibleIds } from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
@@ -26,12 +29,17 @@ export type DeviceHubScreenProps = {
   onOpenDevice: (deviceId: string) => void;
 };
 
+type PreviewBulkOutcome = "none" | "partial" | "failed";
+
 export function DeviceHubScreen({
   role,
   onBack,
   onAdd,
   onOpenDevice,
 }: DeviceHubScreenProps) {
+  const [previewBulkOutcome, setPreviewBulkOutcome] =
+    useState<PreviewBulkOutcome>("none");
+  const [previewBulkStatesOpen, setPreviewBulkStatesOpen] = useState(false);
   const {
     devices,
     discoveredDevices,
@@ -140,6 +148,83 @@ export function DeviceHubScreen({
             </Text>
           </HStack>
         ) : null}
+
+        <VStack space="sm" className="rounded-xl border border-border bg-card p-4">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: previewBulkStatesOpen }}
+            accessibilityLabel="Preview bulk states"
+            className="min-h-12 justify-center"
+            onPress={() => setPreviewBulkStatesOpen((open) => !open)}
+          >
+            <HStack space="sm" className="items-center">
+              <Text bold className="flex-1 text-card-foreground">
+                Preview bulk states
+              </Text>
+              <Icon as={ChevronDown} size="sm" className="text-muted-foreground" />
+            </HStack>
+          </Pressable>
+          {previewBulkStatesOpen ? (
+            <VStack space="sm">
+              <Button
+                variant="outline"
+                className="min-h-12 w-full"
+                onPress={() => setPreviewBulkOutcome("partial")}
+              >
+                <ButtonText>Show partial result</ButtonText>
+              </Button>
+              <Button
+                variant="outline"
+                className="min-h-12 w-full"
+                onPress={() => setPreviewBulkOutcome("failed")}
+              >
+                <ButtonText>Show failure result</ButtonText>
+              </Button>
+            </VStack>
+          ) : null}
+          {previewBulkOutcome === "partial" ? (
+            <Alert accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <AlertIcon as={CircleCheck} />
+              <VStack space="sm" className="flex-1">
+                <AlertText>2 devices synced. 1 failed — try again.</AlertText>
+                <Button
+                  variant="outline"
+                  className="min-h-12"
+                  onPress={() => setPreviewBulkOutcome("partial")}
+                >
+                  <ButtonText>Retry Demo</ButtonText>
+                </Button>
+              </VStack>
+            </Alert>
+          ) : previewBulkOutcome === "failed" ? (
+            <Alert
+              variant="destructive"
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
+              <AlertIcon as={CircleAlert} />
+              <VStack space="sm" className="flex-1">
+                <AlertText>Demo operation failed. No hardware was contacted.</AlertText>
+                <HStack space="sm">
+                  <Button
+                    variant="outline"
+                    className="min-h-12 flex-1"
+                    onPress={() => setPreviewBulkOutcome("partial")}
+                  >
+                    <ButtonText>Retry Demo</ButtonText>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="min-h-12 flex-1"
+                    onPress={() => setPreviewBulkOutcome("none")}
+                  >
+                    <ButtonText>Dismiss</ButtonText>
+                  </Button>
+                </HStack>
+              </VStack>
+            </Alert>
+          ) : null}
+        </VStack>
 
         <VStack space="sm">
           <SectionHeader

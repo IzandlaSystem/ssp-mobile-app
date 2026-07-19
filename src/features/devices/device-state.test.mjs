@@ -155,6 +155,20 @@ test("capacity, warranty, and name validation expose user-facing semantics", () 
   assert.equal(stateModule.validateDeviceName("Training Unit 4"), undefined);
 });
 
+test("capacity and battery thresholds clamp at user-facing boundaries", () => {
+  assert.ok(stateModule);
+  const state = stateModule.createInitialDeviceState();
+  const overfull = {
+    ...state.devices[0],
+    sessionSlotsUsed: 21,
+    sessionSlotsTotal: 20,
+  };
+
+  assert.equal(stateModule.getRemainingSessionSlots(overfull), 0);
+  assert.equal(stateModule.getBatteryLevel(20), "warning");
+  assert.equal(stateModule.getBatteryLevel(10), "critical");
+});
+
 test("bulk selectors include only eligible devices", () => {
   const state = stateModule.createInitialDeviceState();
   assert.deepEqual(
@@ -165,6 +179,57 @@ test("bulk selectors include only eligible devices", () => {
     stateModule.selectUpdateEligibleIds(state, "coach"),
     ["device-1"],
   );
+});
+
+test("bulk updates change only connected update-eligible visible devices", () => {
+  const updatedAt = "2026-07-20T12:00:00.000Z";
+  const state = stateModule.createInitialDeviceState();
+  const visibleIds = stateModule.selectUpdateEligibleIds(state, "coach");
+  const nextState = visibleIds.reduce(
+    (current, deviceId) =>
+      stateModule.deviceReducer(current, {
+        type: "deviceUpdated",
+        deviceId,
+        at: updatedAt,
+      }),
+    state,
+  );
+
+  assert.deepEqual(visibleIds, ["device-1"]);
+  assert.equal(
+    nextState.devices.find((device) => device.id === "device-1").firmwareVersion,
+    "v1.5.0",
+  );
+  assert.equal(
+    nextState.devices.find((device) => device.id === "device-4").firmwareVersion,
+    "v1.4.2",
+  );
+  assert.equal(
+    nextState.devices.find((device) => device.id === "device-1").activity[0].occurredAt,
+    updatedAt,
+  );
+});
+
+test("player additions always use the active player and unknown unlinks preserve state", () => {
+  const registeredAt = "2026-07-19T09:00:00.000Z";
+  const state = stateModule.createInitialDeviceState();
+  const addedState = stateModule.deviceReducer(state, {
+    type: "deviceAdded",
+    discoveryId: "nearby-2",
+    name: "Personal tracker",
+    role: "player",
+    playerId: "p4",
+  });
+  const added = addedState.devices.at(-1);
+  const unlinkedState = stateModule.deviceReducer(addedState, {
+    type: "deviceUnlinked",
+    deviceId: "missing-device",
+  });
+
+  assert.equal(added.ownerPlayerId, fixtures.ACTIVE_PLAYER_ID);
+  assert.equal(added.assignedPlayerId, fixtures.ACTIVE_PLAYER_ID);
+  assert.equal(added.registeredAt, registeredAt);
+  assert.equal(unlinkedState, addedState);
 });
 
 test("disconnecting updates shared device state with truthful activity", () => {

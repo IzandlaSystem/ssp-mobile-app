@@ -89,6 +89,11 @@ export function getRemainingSessionSlots(device: RegisteredDevice): number {
   return Math.max(0, device.sessionSlotsTotal - device.sessionSlotsUsed);
 }
 
+export type BatteryLevel = "healthy" | "warning" | "critical";
+
+export const getBatteryLevel = (percent: number): BatteryLevel =>
+  percent <= 10 ? "critical" : percent <= 20 ? "warning" : "healthy";
+
 export function validateDeviceName(value: string): string | undefined {
   if (!value.trim()) return "Enter a device name";
   return value.trim().length > 40 ? "Use 40 characters or fewer" : undefined;
@@ -200,6 +205,9 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
         ),
       );
     case "deviceUnlinked":
+      if (!state.devices.some((device) => device.id === action.deviceId)) {
+        return state;
+      }
       return {
         ...state,
         devices: state.devices.filter((device) => device.id !== action.deviceId),

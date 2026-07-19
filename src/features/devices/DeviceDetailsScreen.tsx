@@ -47,12 +47,16 @@ import {
   InfoRow,
   ScreenHeader,
   SectionHeader,
-} from "@/components/dashboard";
+} from "@/src/components/dashboard";
 
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
 import { SessionCapacity } from "./components/SessionCapacity";
-import { getWarrantyStatus, validateDeviceName } from "./device-state";
+import {
+  getBatteryLevel,
+  getWarrantyStatus,
+  validateDeviceName,
+} from "./device-state";
 import { useDeviceDemo } from "./DeviceDemoProvider";
 import type { DeviceRole, WarrantyStatus } from "./types";
 
@@ -67,6 +71,12 @@ const WARRANTY_LABEL: Record<WarrantyStatus, string> = {
   active: "Active",
   "expiring-soon": "Expiring soon",
   expired: "Expired",
+};
+
+const BATTERY_LABEL = {
+  healthy: "Healthy",
+  warning: "Low battery",
+  critical: "Critical battery",
 };
 
 const formatDate = (value: string) => DATE_FORMAT.format(new Date(value));
@@ -138,6 +148,8 @@ export function DeviceDetailsScreen({
   const assignedPlayerName =
     players.find((player) => player.id === device.assignedPlayerId)?.name ??
     "Unassigned";
+  const batteryPercent = Math.max(0, Math.min(100, device.batteryPercent));
+  const batteryLevel = getBatteryLevel(batteryPercent);
   const warrantyStatus = getWarrantyStatus(device.warrantyExpiresAt, new Date());
   const recentActivity = [...device.activity].sort(
     (left, right) =>
@@ -207,7 +219,11 @@ export function DeviceDetailsScreen({
         <VStack space="sm">
           <SectionHeader title="Device health" />
           <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <InfoRow label="Battery" value={`${device.batteryPercent}%`} />
+            <InfoRow
+              label="Battery"
+              value={`${batteryPercent}%`}
+              valueSuffix={BATTERY_LABEL[batteryLevel]}
+            />
             <HStack className="min-h-12 items-center justify-between border-t border-border px-4 py-3">
               <Text className="text-muted-foreground">Connection</Text>
               <DeviceStatusBadge status={connectionStatus} hasUpdate={hasUpdate} />

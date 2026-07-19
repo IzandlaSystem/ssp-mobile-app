@@ -13,8 +13,8 @@ type SessionCapacityProps = {
 
 export function SessionCapacity({ device }: SessionCapacityProps) {
   const remaining = getRemainingSessionSlots(device);
-  const total = device.sessionSlotsTotal;
-  const value = total === 0 ? 0 : (remaining / total) * 100;
+  const total = Math.max(0, device.sessionSlotsTotal);
+  const value = total === 0 ? 0 : Math.min(100, (remaining / total) * 100);
   const storageMessage =
     remaining === 0
       ? "Storage full"
@@ -24,11 +24,12 @@ export function SessionCapacity({ device }: SessionCapacityProps) {
 
   return (
     <VStack space="sm">
-      <Text>{remaining} of {device.sessionSlotsTotal} session slots available</Text>
+      <Text>{remaining} of {total} session slots available</Text>
       <Progress
         value={value}
         accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: device.sessionSlotsTotal, now: remaining }}
+        accessibilityLabel="Session storage"
+        accessibilityValue={{ min: 0, max: total, now: remaining }}
       >
         <ProgressFilledTrack style={{ width: `${value}%` }} />
       </Progress>

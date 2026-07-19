@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 
-import { AddDeviceScreen } from "@/features/devices";
+import { AddDeviceScreen } from "@/src/features/devices";
 
 export default function PlayerAddDeviceRoute() {
   return (

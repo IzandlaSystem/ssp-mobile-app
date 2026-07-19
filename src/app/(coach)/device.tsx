@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import type { Href } from "expo-router";
 
-import { DeviceHubScreen } from "@/features/devices";
+import { DeviceHubScreen } from "@/src/features/devices";
 
 export default function CoachDeviceScreen() {
   return (

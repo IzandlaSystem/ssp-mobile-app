@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { DeviceDetailsScreen } from "@/features/devices";
+import { DeviceDetailsScreen } from "@/src/features/devices";
 
 export default function CoachDeviceDetailsRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
