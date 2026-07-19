@@ -153,3 +153,15 @@ test("capacity, warranty, and name validation expose user-facing semantics", () 
   );
   assert.equal(stateModule.validateDeviceName("Training Unit 4"), undefined);
 });
+
+test("bulk selectors include only eligible devices", () => {
+  const state = stateModule.createInitialDeviceState();
+  assert.deepEqual(
+    stateModule.selectSyncEligibleIds(state, "coach"),
+    ["device-1", "device-3"],
+  );
+  assert.deepEqual(
+    stateModule.selectUpdateEligibleIds(state, "coach"),
+    ["device-1"],
+  );
+});

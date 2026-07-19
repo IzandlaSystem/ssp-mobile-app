@@ -64,6 +64,21 @@ export function selectVisibleDevices(
   );
 }
 
+export const selectSyncEligibleIds = (state: DeviceState, role: DeviceRole) =>
+  selectVisibleDevices(state, role)
+    .filter((device) => device.connectionStatus === "connected")
+    .map((device) => device.id);
+
+export const selectUpdateEligibleIds = (state: DeviceState, role: DeviceRole) =>
+  selectVisibleDevices(state, role)
+    .filter(
+      (device) =>
+        device.connectionStatus === "connected" &&
+        device.availableFirmwareVersion !== undefined &&
+        device.availableFirmwareVersion !== device.firmwareVersion,
+    )
+    .map((device) => device.id);
+
 export function getWarrantyStatus(expiresAt: string, now: Date): WarrantyStatus {
   const remaining = new Date(expiresAt).getTime() - now.getTime();
   if (remaining <= 0) return "expired";
