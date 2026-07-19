@@ -35,4 +35,17 @@ test("buildPerformanceSummaryAccessibilityLabel describes score, trend, status, 
     }),
     "Personal performance. Score 71 out of 100. Down 2 versus last week. Recovery focus. Readiness: Good.",
   );
+
+  const invalidSummary = buildPerformanceSummaryAccessibilityLabel({
+    label: "Personal performance",
+    score: Number.NaN,
+    delta: Number.POSITIVE_INFINITY,
+    status: "Recovery focus",
+    supportingMetric: { label: "Readiness", value: "Good" },
+  });
+  assert.doesNotMatch(invalidSummary, /NaN|Infinity/);
+  assert.equal(
+    invalidSummary,
+    "Personal performance. Score 0 out of 100. No change versus last week. Recovery focus. Readiness: Good.",
+  );
 });

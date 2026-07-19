@@ -1,11 +1,13 @@
 import React from "react";
-import { View } from "react-native";
 import { Svg, Circle } from "react-native-svg";
 
+import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { VStack } from "@/components/ui/vstack";
+
+import { finiteOrZero } from "./dashboard-helpers";
 
 const PRIMARY = "#22C55E";
 // Slate-400 — reads as a muted ring track on both the light and dark palettes,
@@ -37,12 +39,12 @@ export function PowerScoreRing({
   const cx = size / 2;
   const cy = size / 2;
   const circ = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, score));
+  const clamped = Math.max(0, Math.min(100, finiteOrZero(score)));
   const arcLen = (clamped / 100) * circ;
 
   return (
     <VStack space="sm" className="items-center">
-      <View
+      <Box
         accessible
         accessibilityLabel={`${label}, ${Math.round(clamped)} out of 100`}
         accessibilityRole="image"
@@ -71,7 +73,7 @@ export function PowerScoreRing({
             transform={`rotate(-90 ${cx} ${cy})`}
           />
         </Svg>
-        <View
+        <Box
           style={{
             position: "absolute",
             inset: 0,
@@ -87,8 +89,8 @@ export function PowerScoreRing({
               {label}
             </Text>
           </VStack>
-        </View>
-      </View>
+        </Box>
+      </Box>
       {delta ? (
         <Badge variant="outline">
           <BadgeText className="text-primary">{delta} vs last week</BadgeText>

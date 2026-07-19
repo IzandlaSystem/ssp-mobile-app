@@ -6,6 +6,10 @@ export type PerformanceSummary = {
   supportingMetric: { label: string; value: string };
 };
 
+export function finiteOrZero(value: number) {
+  return Number.isFinite(value) ? value : 0;
+}
+
 export function getProgressPercentage(value: number, target: number) {
   if (!Number.isFinite(value) || !Number.isFinite(target) || target <= 0) {
     return 0;
@@ -21,11 +25,15 @@ export function buildPerformanceSummaryAccessibilityLabel({
   status,
   supportingMetric,
 }: PerformanceSummary) {
-  const roundedScore = Math.max(0, Math.min(100, Math.round(score)));
+  const safeDelta = finiteOrZero(delta);
+  const roundedScore = Math.max(
+    0,
+    Math.min(100, Math.round(finiteOrZero(score))),
+  );
   const trend =
-    delta === 0
+    safeDelta === 0
       ? "No change versus last week"
-      : `${delta > 0 ? "Up" : "Down"} ${Math.abs(delta)} versus last week`;
+      : `${safeDelta > 0 ? "Up" : "Down"} ${Math.abs(safeDelta)} versus last week`;
 
   return `${label}. Score ${roundedScore} out of 100. ${trend}. ${status}. ${supportingMetric.label}: ${supportingMetric.value}.`;
 }
