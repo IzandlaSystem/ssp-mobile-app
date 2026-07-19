@@ -1406,7 +1406,7 @@ Task 8 commit: `6aa4932`
 - [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
 - [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
 - [x] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
-- [x] Automated verification passes — TypeScript exited 0 with no diagnostics; focused tests passed 46/46; touched-file lint, Expo web export, and diff checks passed.
+- [ ] Automated verification passes — focused tests passed 46/46 and touched-file lint, Expo web export, and diff checks passed; TypeScript still reports only out-of-scope Gluestack/dashboard diagnostics after all Device Management diagnostics were cleared.
 - [x] iPhone 17 and Android visual QA results are recorded.
 - [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
 
