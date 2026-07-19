@@ -3,7 +3,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Pressable,
 } from "react-native";
 import { router } from "expo-router";
 import {
@@ -80,6 +79,7 @@ export default function Auth() {
                 variant="ghost"
                 size="sm"
                 onPress={goBack}
+                className="min-h-12"
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessibilityLabel="Go back"
               >
@@ -175,23 +175,17 @@ export default function Auth() {
 
               {/* Remember me + forgot password */}
               <HStack className="items-center justify-between">
-                <Pressable
-                  onPress={() => setRememberMe((v) => !v)}
-                  hitSlop={{ top: 8, bottom: 8, left: 0, right: 8 }}
-                  className="flex-row items-center gap-2"
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: rememberMe }}
-                  accessibilityLabel="Remember me"
-                >
+                <HStack space="sm" className="items-center">
                   <Switch
                     value={rememberMe}
                     onValueChange={setRememberMe}
                     size="sm"
+                    accessibilityLabel="Remember me"
                   />
                   <Text size="sm" className="text-foreground">
                     Remember me
                   </Text>
-                </Pressable>
+                </HStack>
                 <Text size="sm" className="text-muted-foreground">
                   Password reset unavailable
                 </Text>

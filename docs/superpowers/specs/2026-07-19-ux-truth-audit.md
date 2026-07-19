@@ -5,28 +5,50 @@ screens, role switching, modals, filters, and back navigation. The Mac was
 locked during this task, so the live VoiceOver, Dynamic Type, theme, safe-area,
 and 44/48 target matrix remains open for Task 9.
 
-## Control inventory
+## Per-control inventory
 
-| Area | Visible controls | Disposition |
+Identical repeated controls are grouped only when they share the same handler
+and disposition.
+
+| Route/area | Control(s) | Disposition and observable result |
 | --- | --- | --- |
-| Onboarding | Skip, page dots, Next, Get Started, Log in, horizontal paging | Functional navigation/local page state; reduced-motion path exists. |
-| Get started: role/type | Player/Coach and Individual/Organisation cards, Back | Functional local step navigation with button roles and labels. |
-| Organisation step | Select, Continue, modal close/Choose another | Functional local selection and explanatory invite-only modal. |
-| Personal/physical steps | Inputs, date picker, sport chips, Next | Functional local form state; selected/error state exposed. |
-| Preview access step | Inputs, password visibility, Open preview | Truthful local demo after copy fix; opens role dashboard and explicitly says no account is created/saved. |
-| Coach invitation | Email us | Functional `mailto:` action after fix; redundant inert Go back action removed (screen Back remains). |
-| Authentication | Back, form preview, Remember me, password visibility | Back and local state controls functional. Sign-in, OAuth, reset, registration, and profile sign-out are disabled/explanatory until auth exists. |
-| Native role tabs | Four labeled coach tabs; four labeled player tabs | Functional Expo Router native navigation. Live even-width/platform check deferred. |
-| Coach Home | Profile icon | Functional named navigation to Profile. Summary/session/goals are information. |
-| Player Home/Trainer | Dashboard summaries, plan, exercises, coach, goals | Intentionally non-interactive information. |
-| Analytics (both roles) | Day/Week/Month | Functional: range changes every chart dataset, labels, and metadata. |
-| Player feedback | Feed entries | Intentionally non-interactive dated information. |
-| Coach Squad | View Goals, demo session toggle, position filters, player rows, modal close | Functional local state. Goals are now explicitly read-only; filters/selection expose selected state. Session remains local demo, not persistence. |
-| Profiles | Device, Team, Organisation, developer role switch | Functional named navigation/local role change. Sign out disabled/explained. |
-| Device details | Back, units switch, sync/update rows | Back and units are functional local state. Sync/update converted from haptic-only controls to “Not connected” information. |
-| Team details | Back | Functional. Remaining content is information. |
-| Organisation details | Back, billing/members rows | Back functional. Backend-only rows converted from haptic-only controls to “Not connected” information. |
-| Modals | Invite modal and weekly-goals modal close actions | Functional close actions; no control claims an unimplemented save. |
+| Onboarding | Horizontal swipe; three page dots; Next | Functional local page selection; active dot/page changes and reduced-motion disables animated scrolling. |
+| Onboarding | Skip | Functional local navigation to the final onboarding page. |
+| Onboarding | Get Started; Log in | Functional named navigation to Get Started or Authentication; onboarding completion is persisted. |
+| Get Started header | Back | Functional: previous local step, then router back at the first step. |
+| Role step | Player; Coach cards | Functional local selection; Player opens Player Type, Coach opens invitation guidance. |
+| Player Type | Individual; Through an organisation | Functional local selection; route branches to Personal Details or Organisation. |
+| Organisation | Organisation select; Continue | Functional local state; Continue is disabled until selection, then advances or opens invite explanation. |
+| Invite-only modal | Close icon; Choose another | Functional close actions returning to organisation selection. |
+| Personal Details | Name, surname, date picker, location; Next | Functional validated local form state; Next remains disabled until required text is present and validates date before advancing. |
+| Physical Profile | Height, weight; ten sport chips; Next | Functional local form/selected state; Next disabled until at least one sport is selected. |
+| Preview Access | Username, email, password, password visibility; Open preview | Truthful local demo; validation changes visible error/disabled state, and Open preview persists only role then opens its dashboard. Copy states no account is created/saved. |
+| Coach invitation | Email us | Functional guarded `mailto:` action. Unsupported/rejected links display an Alert containing the address. Header Back remains the sole back action. |
+| Authentication | Back | Functional named back/fallback navigation and explicit 48-point minimum. |
+| Authentication | Email, password, password visibility; Remember me switch | Functional local preview state. Remember me exposes one labeled native Switch, not nested controls. |
+| Authentication | Sign in; Apple; Google | Explicitly disabled, labeled unavailable, and supported by visible preview explanation. |
+| Authentication | Password reset; account registration | Non-interactive explanatory text, not controls. |
+| Native coach tabs | Home; Analytics; Squad; Profile | Functional Expo Router native tab navigation. Live even-width/platform inspection deferred. |
+| Native player tabs | Home; Analytics; Trainer; Profile | Functional Expo Router native tab navigation. Live even-width/platform inspection deferred. |
+| Coach Home | Profile icon | Functional named navigation to Coach Profile. All summary/session/goal cards are information. |
+| Player Home | Summary, Today's Plan, weekly goals, metrics | Intentionally non-interactive information. |
+| Coach Analytics | Day; Week; Month | Functional selected range updates team chart datasets, axis labels, latest values, and metadata. |
+| Player Analytics | Day; Week; Month | Functional selected range updates player chart datasets, axis labels, latest values, and metadata. |
+| Player feedback | Dated feed entries | Intentionally non-interactive information, newest first. |
+| Coach Squad | View Goals | Functional modal open action; label and modal content are explicitly read-only. |
+| Weekly Goals modal | Header close; Close button | Functional close actions; no edit/save affordance. Close has explicit 48-point minimum. |
+| Coach Squad | Start/Stop Session | Truthful local demo state with visible label change and accessibility announcement; no persistence claim. |
+| Coach Squad | All/GK/DEF/MID/FWD filters | Functional local list filtering with accessible selected state. |
+| Coach Squad | Player rows | Functional local selection with accessible selected state; no drill-down claim. |
+| Coach Profile | Device; Team; Organisation | Functional named detail navigation. |
+| Player Profile | Device; Team; Organisation | Functional named detail navigation. |
+| Both Profiles | Developer role switch | Functional persisted local role change and named tab-root replacement. |
+| Both Profiles | Sign out | Explicitly disabled with accessibility label and visible auth explanation. |
+| Both Device details | Back; units switch | Functional router back and local km/mi label/state change. |
+| Both Device details | Sync now; Check for updates | Non-interactive `InfoRow` values reading “Not connected”; no chevron or press handler. |
+| Both Team details | Back | Functional router back; all team rows are information. |
+| Both Organisation details | Back | Functional router back. |
+| Both Organisation details | Manage billing; Members directory | Non-interactive `InfoRow` values reading “Not connected”; no chevron or press handler. |
 
 ## Exact fixes
 
@@ -37,9 +59,22 @@ and 44/48 target matrix remains open for Task 9.
   and profile sign-out actions.
 - Relabeled local onboarding completion from account creation to opening an app
   preview, with explicit no-account/no-save copy.
-- Wired coach invitation email to `mailto:` and removed its inert duplicate
-  back button.
-- Added a focused source contract test guarding these truth treatments.
+- Guarded coach invitation email with `canOpenURL`, awaited open, and a visible
+  fallback Alert containing the address; removed its inert duplicate back.
+- Removed nested checkbox/Pressable semantics around Remember me so the native
+  Switch is its single labeled control.
+- Applied explicit 48-point minimum height to enabled controls changed here.
+- Added focused source contract tests for exact control blocks and behaviors.
+
+## Commit scope note
+
+Before Task 8, several current implementation files were untracked in the
+shared dirty worktree. Editing and explicitly staging the Task 8 versions made
+Git record those whole files as newly added in `b641ec4`, even though most of
+their contents predated this audit. The commit used an explicit path list and
+did not stage unrelated deleted, generated, skill, asset, or configuration
+changes. Review of Task 8 should therefore use the exact-file behavior tests
+and commit history as well as raw added-line counts.
 
 ## Deferred backend behavior
 
@@ -59,4 +94,5 @@ and 44/48 target matrix remains open for Task 9.
   reduced-motion visual verification.
 - 44 pt iOS / 48 dp Android target measurement and native-tab safe-area
   clearance.
-- External mail composer availability/error behavior on a physical device.
+- Physical-device confirmation that a configured mail composer opens; the
+  unsupported/rejection fallback is covered by source contract checks.

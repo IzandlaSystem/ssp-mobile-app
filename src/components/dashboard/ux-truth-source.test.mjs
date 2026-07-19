@@ -2,43 +2,83 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+const read = (path) =>
+  readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 
-test("deferred backend actions are not presented as enabled controls", () => {
-  const files = [
-    "src/app/(coach)/device.tsx",
-    "src/app/(coach)/organisation.tsx",
-    "src/app/(player)/device.tsx",
-    "src/app/(player)/organisation.tsx",
-  ];
+test("coach mail action handles unsupported and rejected mail links visibly", () => {
+  const source = read("src/components/get-started/CoachContactStep.tsx");
+  assert.match(source, /await Linking\.canOpenURL\(mailUrl\)/);
+  assert.match(source, /await Linking\.openURL\(mailUrl\)/);
+  assert.match(source, /catch \{/);
+  assert.match(source, /setMailError\(true\)/);
+  assert.match(source, /<Alert[\s\S]*\{COACH_EMAIL\}[\s\S]*<\/Alert>/);
+  assert.match(source, /<Button[\s\S]*min-h-12[\s\S]*onPress=\{handleEmail\}/);
+});
 
-  for (const file of files) {
-    assert.doesNotMatch(read(file), /onPress=\{\(\) => void impactAsync/);
+test("remember-me has one labeled switch control and no wrapping pressable", () => {
+  const source = read("src/app/auth.tsx");
+  assert.doesNotMatch(source, /\bPressable\b/);
+  assert.match(
+    source,
+    /<Switch[\s\S]*value=\{rememberMe\}[\s\S]*onValueChange=\{setRememberMe\}[\s\S]*accessibilityLabel="Remember me"[\s\S]*\/>/,
+  );
+});
+
+test("authentication and sign-out placeholders are exactly disabled and explained", () => {
+  const auth = read("src/app/auth.tsx");
+  for (const label of [
+    "Sign in unavailable in preview",
+    "Apple sign in unavailable in preview",
+    "Google sign in unavailable in preview",
+  ]) {
+    assert.match(auth, new RegExp(`<Button[\\s\\S]*?isDisabled[\\s\\S]*?accessibilityLabel="${label}"`));
   }
+  assert.match(auth, /onPress=\{goBack\}[\s\S]*min-h-12/);
+  assert.match(auth, /Authentication is not connected in this preview/);
 
   for (const file of [
     "src/app/(coach)/(tabs)/profile.tsx",
     "src/app/(player)/(tabs)/profile.tsx",
   ]) {
-    assert.match(read(file), /isDisabled/);
-    assert.match(read(file), /Authentication is not connected in this preview/);
+    const profile = read(file);
+    assert.match(profile, /<Button[\s\S]*?isDisabled[\s\S]*?accessibilityLabel="Sign out unavailable in preview"/);
+    assert.match(profile, /Authentication is not connected in this preview/);
   }
 });
 
-test("read-only weekly goals do not claim to save", () => {
-  const squad = read("src/app/(coach)/(tabs)/squad.tsx");
-  assert.match(squad, /View Goals/);
-  assert.doesNotMatch(squad, /Save goals|<ButtonText>Save<\/ButtonText>/);
+test("device and organisation backend actions are exact informational rows", () => {
+  for (const file of ["src/app/(coach)/device.tsx", "src/app/(player)/device.tsx"]) {
+    const source = read(file);
+    for (const label of ["Sync now", "Check for updates"]) {
+      assert.match(source, new RegExp(`<InfoRow[\\s\\S]*?label="${label}"[\\s\\S]*?value="Not connected"`));
+    }
+    assert.doesNotMatch(source, /label="(?:Sync now|Check for updates)"[\s\S]*?onPress=/);
+  }
+
+  for (const file of [
+    "src/app/(coach)/organisation.tsx",
+    "src/app/(player)/organisation.tsx",
+  ]) {
+    const source = read(file);
+    for (const label of ["Manage billing", "Members directory"]) {
+      assert.match(source, new RegExp(`<InfoRow[\\s\\S]*?label="${label}"[\\s\\S]*?value="Not connected"`));
+    }
+    assert.doesNotMatch(source, /label="(?:Manage billing|Members directory)"[\s\S]*?onPress=/);
+  }
 });
 
-test("authentication placeholders are disabled and explained", () => {
-  const auth = read("src/app/auth.tsx");
-  assert.match(auth, /Authentication is not connected in this preview/);
-  assert.doesNotMatch(auth, /const handle(SignIn|OAuth|ForgotPassword|SignUp)/);
+test("weekly goals are read-only and use 48-point controls", () => {
+  const squad = read("src/app/(coach)/(tabs)/squad.tsx");
+  assert.match(squad, /accessibilityLabel="View weekly goals"[\s\S]*?<ButtonText>View Goals<\/ButtonText>/);
+  assert.match(squad, /accessibilityLabel="Close weekly goals"[\s\S]*?<ButtonText>Close<\/ButtonText>/);
+  assert.doesNotMatch(squad, /Save goals|<ButtonText>Save<\/ButtonText>|Set weekly goals/);
+  assert.match(squad, /View weekly goals[\s\S]*?min-h-12/);
+  assert.match(squad, /Close weekly goals[\s\S]*?min-h-12/);
 });
 
 test("local onboarding does not claim to create a backend account", () => {
   const step = read("src/components/get-started/AccountStep.tsx");
   assert.match(step, /No account is created or saved/);
   assert.doesNotMatch(step, /Create your account|<ButtonText>Create account/);
+  assert.match(step, /<Button[\s\S]*min-h-12[\s\S]*<ButtonText>Open preview<\/ButtonText>/);
 });

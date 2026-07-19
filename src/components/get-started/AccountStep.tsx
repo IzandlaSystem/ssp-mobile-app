@@ -164,7 +164,13 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
       <Box style={{ flex: 1 }} />
 
       <FadeIn delay={0.06}>
-        <Button variant="default" size="lg" onPress={handleSubmit} isDisabled={!canSubmit}>
+        <Button
+          variant="default"
+          size="lg"
+          className="min-h-12"
+          onPress={handleSubmit}
+          isDisabled={!canSubmit}
+        >
           <ButtonText>Open preview</ButtonText>
           <ButtonIcon as={Lock} />
         </Button>

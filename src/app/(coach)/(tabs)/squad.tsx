@@ -86,9 +86,9 @@ export default function CoachSquadScreen() {
           <HStack className="gap-3">
             <Button
               variant="outline"
-              className="h-11 flex-1"
               onPress={() => setGoalsOpen(true)}
               accessibilityLabel="View weekly goals"
+              className="min-h-12 flex-1"
             >
               <ButtonIcon as={Target} />
               <ButtonText>View Goals</ButtonText>
@@ -225,9 +225,9 @@ export default function CoachSquadScreen() {
           <ModalFooter>
             <Button
               variant="outline"
-              className="h-11 w-full"
               onPress={() => setGoalsOpen(false)}
               accessibilityLabel="Close weekly goals"
+              className="min-h-12 w-full"
             >
               <ButtonText>Close</ButtonText>
             </Button>
