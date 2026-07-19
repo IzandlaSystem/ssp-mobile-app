@@ -1057,7 +1057,7 @@ Task 5 commits: `c2090f3`, `e27f105` — review approved with no findings
 - Produces: `DeviceDetailsScreen({ role, deviceId, onBack, onMissingDevice })`.
 - Route wrappers extract a single string ID and provide a Device Hub fallback.
 
-- [ ] **Step 1: Add failing Detail contract tests**
+- [x] **Step 1: Add failing Detail contract tests**
 
 Append:
 
@@ -1096,13 +1096,13 @@ test("detail wrappers normalize IDs and provide fallback navigation", () => {
 });
 ```
 
-- [ ] **Step 2: Run the source test and confirm failure**
+- [x] **Step 2: Run the source test and confirm failure**
 
 Run `node --test src/features/devices/device-ui-source.test.mjs`.
 
 Expected: FAIL because Device Details and wrappers do not exist.
 
-- [ ] **Step 3: Implement the Detail shell and missing-device handling**
+- [x] **Step 3: Implement the Detail shell and missing-device handling**
 
 Use:
 
@@ -1126,7 +1126,7 @@ Use `DashboardScreen`, `ScreenHeader`, and compact `DemoModeBanner`. Group conte
 - Warranty: exact date plus Active, Expiring soon, or Expired text.
 - Recent activity: newest-first event feed with label and formatted timestamp.
 
-- [ ] **Step 4: Implement Connect, Sync, and Push update Demo actions**
+- [x] **Step 4: Implement Connect, Sync, and Push update Demo actions**
 
 Render full-width or two-column buttons without shrinking below the platform touch target. While an operation is active, disable conflicting actions and show `ButtonSpinner`. Button copy changes to **Disconnect** for a connected tracker. `Push update` is disabled with explanatory text **This tracker is up to date** when no update exists.
 
@@ -1136,15 +1136,15 @@ After each action, show the provider completion message exactly:
 
 Expose it to screen readers as a polite live-region announcement.
 
-- [ ] **Step 5: Implement Rename with Gluestack Modal**
+- [x] **Step 5: Implement Rename with Gluestack Modal**
 
 Use `Modal`, `ModalBackdrop`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, and `ModalCloseButton`. Seed the input from the current name. Validate through `validateDeviceName`. The save button is labelled **Save name**, is at least `min-h-12`, calls `renameDevice(device.id, trimmedName)`, then closes. Cancel leaves state unchanged.
 
-- [ ] **Step 6: Implement Coach-only assignment**
+- [x] **Step 6: Implement Coach-only assignment**
 
 Guard both the visible section and dialog trigger with `role === "coach"`. Use a Gluestack Modal containing a radio or select list with **Unassigned** and every provider player. The save button calls `assignDevice(device.id, selectedPlayerId)`; selecting Unassigned passes `undefined`. Player builds must have no assignment trigger in their rendered tree.
 
-- [ ] **Step 7: Implement destructive unlink confirmation**
+- [x] **Step 7: Implement destructive unlink confirmation**
 
 Use Gluestack `AlertDialog` compound components. The title is **Unlink {device.name}?**. Body copy says:
 
@@ -1153,7 +1153,7 @@ Use Gluestack `AlertDialog` compound components. The title is **Unlink {device.n
 
 The destructive button text is **Unlink device**. It calls `unlinkDevice(device.id)`, closes the dialog, and invokes `onMissingDevice()` to replace the route with Device Hub. The Cancel button is focused by default where supported.
 
-- [ ] **Step 8: Add robust Coach and Player detail wrappers**
+- [x] **Step 8: Add robust Coach and Player detail wrappers**
 
 Each `[id].tsx` must normalize Expo Router params:
 
@@ -1165,7 +1165,7 @@ const goToHub = () => router.replace("/(coach)/device");
 
 Use the corresponding Player path in the Player wrapper. When `deviceId` is absent, call the same Hub replacement. `onBack` uses `router.canGoBack() ? router.back() : goToHub()`; `onMissingDevice` always uses `goToHub()`.
 
-- [ ] **Step 9: Export and verify Details**
+- [x] **Step 9: Export and verify Details**
 
 Export `DeviceDetailsScreen`, then run:
 
@@ -1177,14 +1177,14 @@ npm run lint
 
 Expected: all device and truthfulness tests PASS, TypeScript exits 0, and lint reports no new errors.
 
-- [ ] **Step 10: Commit Task 6**
+- [x] **Step 10: Commit Task 6**
 
 ```bash
 git add src/features/devices/DeviceDetailsScreen.tsx src/features/devices/index.ts src/features/devices/device-ui-source.test.mjs 'src/app/(coach)/device/[id].tsx' 'src/app/(player)/device/[id].tsx'
 git commit -m "feat: add device details management UI"
 ```
 
-Task 6 commit: `________________`
+Task 6 commits: `f85f505`, `d369944`, `373b79d` — review approved with no findings
 
 ---
 
