@@ -37,7 +37,7 @@ export function CoachFeedbackFeed({ entries }: CoachFeedbackFeedProps) {
               {index > 0 ? <Divider /> : null}
               <HStack
                 accessible
-                accessibilityRole="listitem"
+                role="listitem"
                 accessibilityLabel={`${entry.coachName}. ${date}.${context} ${entry.body}`}
                 space="md"
                 className="items-start p-4"
