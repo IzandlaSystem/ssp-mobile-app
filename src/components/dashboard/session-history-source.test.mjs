@@ -22,3 +22,16 @@ test("session history exposes expansion and row accessibility", () => {
   assert.match(source, /Recorded sessions/);
   assert.match(source, /getSessionDurationMinutes/);
 });
+
+test("detail UI includes bounded navigation, heatmap legend, and role metrics", () => {
+  const detail = read("src/components/dashboard/SessionDetailScreen.tsx");
+  const heatmap = read("src/components/dashboard/FootballPitchHeatmap.tsx");
+  assert.match(detail, /Previous/);
+  assert.match(detail, /Next/);
+  assert.match(detail, /isDisabled=\{!previousId\}/);
+  assert.match(detail, /isDisabled=\{!nextId\}/);
+  assert.match(detail, /getSessionMetrics/);
+  assert.match(heatmap, /buildHeatmapAccessibilityLabel/);
+  assert.match(heatmap, /Low/);
+  assert.match(heatmap, /High/);
+});
