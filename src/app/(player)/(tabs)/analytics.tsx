@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { router } from "expo-router";
 
 import { VStack } from "@/components/ui/vstack";
 import {
@@ -19,6 +20,8 @@ import {
   BarChartMock,
   MOCK_PLAYER_ANALYTICS,
   MOCK_COACH_FEEDBACK,
+  MOCK_TRAINING_SESSIONS,
+  SessionHistorySection,
   type TimeRange,
 } from "../../../components/dashboard";
 
@@ -100,6 +103,15 @@ export default function PlayerAnalyticsScreen() {
         </FadeIn>
 
         <FadeIn delay={0.4}>
+          <SessionHistorySection
+            sessions={MOCK_TRAINING_SESSIONS}
+            onSelect={(id) =>
+              router.push({ pathname: "/(player)/session/[id]", params: { id } })
+            }
+          />
+        </FadeIn>
+
+        <FadeIn delay={0.48}>
           <CoachFeedbackFeed entries={MOCK_COACH_FEEDBACK} />
         </FadeIn>
       </VStack>

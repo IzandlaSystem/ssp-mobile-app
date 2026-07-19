@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { router } from "expo-router";
 
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
@@ -21,6 +22,8 @@ import {
   BarChartMock,
   MOCK_COACH_ANALYTICS,
   MOCK_LEADERBOARD,
+  MOCK_TRAINING_SESSIONS,
+  SessionHistorySection,
   type TimeRange,
 } from "../../../components/dashboard";
 
@@ -98,8 +101,17 @@ export default function CoachAnalyticsScreen() {
           </ChartCard>
         </FadeIn>
 
-        {/* 5. Top performers — grouped leaderboard */}
         <FadeIn delay={0.32}>
+          <SessionHistorySection
+            sessions={MOCK_TRAINING_SESSIONS}
+            onSelect={(id) =>
+              router.push({ pathname: "/(coach)/session/[id]", params: { id } })
+            }
+          />
+        </FadeIn>
+
+        {/* 5. Top performers — grouped leaderboard */}
+        <FadeIn delay={0.4}>
           <VStack className="gap-3">
             <SectionHeader title="Top performers" />
             <VStack className="gap-4">

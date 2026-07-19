@@ -22,6 +22,7 @@ export { SettingsRow } from "./SettingsRow";
 export { InfoRow } from "./InfoRow";
 export { RowLeading } from "./RowLeading";
 export { EmptyState } from "./EmptyState";
+export { SessionHistorySection } from "./SessionHistorySection";
 export { DevRoleSwitcher } from "./DevRoleSwitcher";
 export * from "./charts";
 export * from "./mock-data";

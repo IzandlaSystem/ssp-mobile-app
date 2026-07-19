@@ -1,0 +1,125 @@
+import React, { useState } from "react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  MapPin,
+} from "lucide-react-native";
+
+import { Badge, BadgeText } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Divider } from "@/components/ui/divider";
+import { HStack } from "@/components/ui/hstack";
+import { Icon } from "@/components/ui/icon";
+import { Pressable } from "@/components/ui/pressable";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+
+import {
+  formatSessionDate,
+  formatSessionTime,
+  getSessionDurationMinutes,
+  type MockTrainingSession,
+} from "./session-history";
+
+type SessionHistorySectionProps = {
+  sessions: MockTrainingSession[];
+  onSelect: (sessionId: string) => void;
+};
+
+export function SessionHistorySection({
+  sessions,
+  onSelect,
+}: SessionHistorySectionProps) {
+  const [expanded, setExpanded] = useState(false);
+  const rows = [...sessions].reverse();
+
+  return (
+    <Card className="overflow-hidden rounded-2xl p-0">
+      <Pressable
+        onPress={() => setExpanded((value) => !value)}
+        accessibilityRole="button"
+        accessibilityLabel="Recorded sessions"
+        accessibilityState={{ expanded }}
+        className="min-h-12 flex-row items-center justify-between px-4 py-3"
+      >
+        <VStack space="xs" className="flex-1">
+          <Text size="lg" bold className="text-foreground">
+            Sessions
+          </Text>
+          <Text size="sm" className="text-muted-foreground">
+            {sessions.length} recorded sessions
+          </Text>
+        </VStack>
+        <Icon
+          as={ChevronDown}
+          size="md"
+          className={
+            expanded
+              ? "rotate-180 text-muted-foreground"
+              : "text-muted-foreground"
+          }
+        />
+      </Pressable>
+
+      {expanded ? (
+        <VStack>
+          <Divider />
+          {rows.map((session, index) => {
+            const duration = Math.round(getSessionDurationMinutes(session));
+            const label = `${session.name}. ${formatSessionDate(session.startsAt)} at ${formatSessionTime(session.startsAt)}. ${duration} minutes. ${session.venue}. ${session.intensity} intensity.`;
+            return (
+              <VStack key={session.id}>
+                <Pressable
+                  onPress={() => onSelect(session.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  className="min-h-12 flex-row items-center px-4 py-4"
+                >
+                  <VStack space="sm" className="flex-1">
+                    <HStack space="sm" className="items-start justify-between">
+                      <Text size="md" bold className="flex-1 text-foreground">
+                        {session.name}
+                      </Text>
+                      <Badge size="sm" variant="outline" action="muted">
+                        <BadgeText>{session.intensity}</BadgeText>
+                      </Badge>
+                    </HStack>
+                    <HStack space="md" className="flex-wrap items-center">
+                      <HStack space="xs" className="items-center">
+                        <Icon
+                          as={CalendarDays}
+                          size="sm"
+                          className="text-muted-foreground"
+                        />
+                        <Text size="xs" className="text-muted-foreground">
+                          {formatSessionDate(session.startsAt)} · {formatSessionTime(session.startsAt)} · {duration} min
+                        </Text>
+                      </HStack>
+                      <HStack space="xs" className="items-center">
+                        <Icon
+                          as={MapPin}
+                          size="sm"
+                          className="text-muted-foreground"
+                        />
+                        <Text size="xs" className="text-muted-foreground">
+                          {session.venue}
+                        </Text>
+                      </HStack>
+                    </HStack>
+                  </VStack>
+                  <Icon
+                    as={ChevronRight}
+                    size="md"
+                    className="text-muted-foreground"
+                  />
+                </Pressable>
+                {index < rows.length - 1 ? <Divider /> : null}
+              </VStack>
+            );
+          })}
+        </VStack>
+      ) : null}
+    </Card>
+  );
+}
