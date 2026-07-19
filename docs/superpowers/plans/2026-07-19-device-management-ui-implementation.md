@@ -917,7 +917,7 @@ Task 4 commits: `0f5f416`, `dda2eda` — review approved with no findings
 - Produces: `AddDeviceScreen({ role, onCancel, onComplete })`.
 - Route wrappers supply a role-specific Device Hub fallback.
 
-- [ ] **Step 1: Add failing pairing-flow source tests**
+- [x] **Step 1: Add failing pairing-flow source tests**
 
 Append:
 
@@ -943,13 +943,13 @@ test("pairing routes fall back to the correct Device Hub", () => {
 });
 ```
 
-- [ ] **Step 2: Run the source test and confirm failure**
+- [x] **Step 2: Run the source test and confirm failure**
 
 Run `node --test src/features/devices/device-ui-source.test.mjs`.
 
 Expected: FAIL because the pairing screen and route wrappers do not exist.
 
-- [ ] **Step 3: Implement wizard state and back behaviour**
+- [x] **Step 3: Implement wizard state and back behaviour**
 
 Use this exact prop shape:
 
@@ -974,7 +974,7 @@ const [scanState, setScanState] = useState<"scanning" | "results" | "empty" | "f
 
 The header back action decrements the step when `step > 1`; otherwise it calls `onCancel`. Rescan sets `scanning`, waits 650 ms, then restores `results`. Keep **Show empty state** and **Show scan error** controls behind a small **Preview scan states** disclosure so the designed edge states are visually testable without affecting the main path.
 
-- [ ] **Step 4: Build Step 1 with native-sized controls**
+- [x] **Step 4: Build Step 1 with native-sized controls**
 
 Render:
 
@@ -987,13 +987,13 @@ Render:
 
 Do not automatically advance based on a timer.
 
-- [ ] **Step 5: Build Step 2 mock discovery states**
+- [x] **Step 5: Build Step 2 mock discovery states**
 
 Render heading **Choose a nearby tracker** and visible badge **Simulated scan**. For results, each discovery row must show model, serial suffix, human-readable signal, and registration state. Registered rows are disabled with text **Already registered**. Selecting an eligible row sets `selectedId`, seeds `deviceName` with `SSP-S1 ${lastFourSerialCharacters}`, and advances to Step 3.
 
 Scanning uses `Spinner` and a live-region label **Scanning simulated devices**. Empty and failed states use `EmptyState` plus `Rescan demo`.
 
-- [ ] **Step 6: Build Step 3 confirmation and role assignment**
+- [x] **Step 6: Build Step 3 confirmation and role assignment**
 
 Render selected model and full serial. Use Gluestack `FormControl`, `FormControlLabel`, `Input`, `InputField`, and error text for the optional custom name. For Coach, use Gluestack `Select` with **Unassigned** plus every mock player. For Player, show **This tracker will be registered to your account** as read-only copy.
 
@@ -1014,11 +1014,11 @@ onComplete(deviceId);
 
 Disable submission until a selected device exists. Use the exact visible confirmation sentence in a toast or alert before navigation.
 
-- [ ] **Step 7: Add Coach and Player route wrappers**
+- [x] **Step 7: Add Coach and Player route wrappers**
 
 Each wrapper renders `AddDeviceScreen` with its role. The Coach wrapper uses `router.canGoBack() ? router.back() : router.replace("/(coach)/device")` for `onCancel` and `router.replace("/(coach)/device")` for `onComplete`. The Player wrapper uses the corresponding explicit `/(player)/device` destinations. This makes the newly added row visible and prevents Detail from inheriting a fragile history chain.
 
-- [ ] **Step 8: Export and verify the pairing flow**
+- [x] **Step 8: Export and verify the pairing flow**
 
 Export `AddDeviceScreen` from `index.ts`, then run:
 
@@ -1030,14 +1030,14 @@ npm run lint
 
 Expected: focused tests PASS, TypeScript exits 0, and lint reports no new errors.
 
-- [ ] **Step 9: Commit Task 5**
+- [x] **Step 9: Commit Task 5**
 
 ```bash
 git add src/features/devices/AddDeviceScreen.tsx src/features/devices/index.ts src/features/devices/device-ui-source.test.mjs 'src/app/(coach)/device/add.tsx' 'src/app/(player)/device/add.tsx'
 git commit -m "feat: add simulated device pairing flow"
 ```
 
-Task 5 commit: `________________`
+Task 5 commits: `c2090f3`, `e27f105` — review approved with no findings
 
 ---
 
