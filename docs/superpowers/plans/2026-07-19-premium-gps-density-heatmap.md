@@ -23,11 +23,11 @@
 
 ## File map
 
-- `src/components/dashboard/heatmap-density.ts` — pure validation, density estimation, banding, dominant-third, and text-summary logic.
+- `src/components/dashboard/heatmap-density.ts` — pure validation, density estimation, banding, dominant-third, visible insight, and accessibility-summary logic.
 - `src/components/dashboard/heatmap-density.test.mjs` — focused behavioral tests using Node's built-in runner.
 - `src/components/dashboard/FootballPitchHeatmap.tsx` — memoized SVG density renderer, empty state, pitch markings, legend, and visible insight.
-- `src/components/dashboard/session-history.ts` — retain the existing session-based accessibility API while delegating density analysis to the helper.
-- `src/components/dashboard/session-history.test.mjs` — verify the updated accessibility label and preserve existing session behavior coverage.
+- `src/components/dashboard/session-history.ts` — remove the superseded raw-point accessibility calculation after its only runtime caller moves to the density helper.
+- `src/components/dashboard/session-history.test.mjs` — remove the superseded helper assertion while preserving session behavior coverage.
 - `src/components/dashboard/session-history-source.test.mjs` — assert the shared visual renderer contains clipping, radial gradients, exact legend endpoints, and empty-state copy.
 
 ### Task 1: Build and test the density model
@@ -38,7 +38,7 @@
 
 **Interfaces:**
 - Consumes: `readonly GpsHeatPoint[]` from `session-history.ts`.
-- Produces: `prepareDensityKernels(points): DensityKernel[]`, `getDominantPitchThird(kernels): PitchThird`, `buildDensityInsight(kernels): string`, and `getRelativePeakPercent(kernels): number`.
+- Produces: `prepareDensityKernels(points): DensityKernel[]`, `getDominantPitchThird(kernels): PitchThird`, `buildDensityInsight(kernels): string`, `getRelativePeakPercent(kernels): number`, and `buildHeatmapAccessibilityLabel(sessionName, kernels): string`.
 
 - [ ] **Step 1: Write the failing density tests**
 
@@ -109,6 +109,10 @@ test("dominant third, visible insight, and peak percentage use density output", 
   assert.ok(density.getRelativePeakPercent(kernels) >= 0);
   assert.ok(density.getRelativePeakPercent(kernels) <= 100);
   assert.equal(density.buildDensityInsight([]), "GPS density unavailable.");
+  assert.match(
+    density.buildHeatmapAccessibilityLabel("Evening conditioning", kernels),
+    /Evening conditioning.*right third.*relative peak intensity \d+ percent/i,
+  );
 });
 ```
 
@@ -225,6 +229,18 @@ export function getRelativePeakPercent(kernels: readonly DensityKernel[]) {
     Math.max(0, ...kernels.map((kernel) => kernel.visualStrength)) * 100,
   );
 }
+
+export function buildHeatmapAccessibilityLabel(
+  sessionName: string,
+  kernels: readonly DensityKernel[],
+) {
+  if (kernels.length === 0) {
+    return `GPS activity heatmap for ${sessionName}. GPS density unavailable.`;
+  }
+  const area = getDominantPitchThird(kernels);
+  const peak = getRelativePeakPercent(kernels);
+  return `GPS activity heatmap for ${sessionName}. Highest activity is concentrated in the ${area} third of the pitch. Relative peak intensity ${peak} percent.`;
+}
 ```
 
 - [ ] **Step 4: Run the focused test and type-check**
@@ -259,14 +275,9 @@ git commit -m "feat: model GPS movement density"
 
 - [ ] **Step 1: Extend behavioral and source tests before changing the renderer**
 
-In the existing `role selection and heatmap summaries are explicit` test in `src/components/dashboard/session-history.test.mjs`, replace the final assertion with:
+In `src/components/dashboard/session-history.test.mjs`, rename `role selection and heatmap summaries are explicit` to `role selection is explicit`, then delete only its final `buildHeatmapAccessibilityLabel` assertion block. Keep the existing metrics assertions unchanged.
 
-```js
-  const label = helpers.buildHeatmapAccessibilityLabel(session);
-  assert.match(label, /GPS activity heatmap/i);
-  assert.match(label, /left|right|central/i);
-  assert.match(label, /relative peak intensity \d+ percent/i);
-```
+This removes the test's only reference to the superseded session-history helper; accessibility behavior is covered directly by `heatmap-density.test.mjs`.
 
 In `src/components/dashboard/session-history-source.test.mjs`, replace the heatmap assertions in `detail UI includes bounded navigation, heatmap legend, and role metrics` with:
 
@@ -292,34 +303,17 @@ node --experimental-strip-types --test src/components/dashboard/session-history.
 
 Expected: the new radial-gradient, clipping, legend, empty-state, and peak-intensity assertions FAIL.
 
-- [ ] **Step 3: Delegate the session accessibility summary to the density model**
+- [ ] **Step 3: Remove the superseded raw-point accessibility calculation**
 
-Add these imports to `src/components/dashboard/session-history.ts`:
-
-```ts
-import {
-  getDominantPitchThird,
-  getRelativePeakPercent,
-  prepareDensityKernels,
-  type DensityKernel,
-} from "./heatmap-density";
-```
-
-Replace `buildHeatmapAccessibilityLabel` with:
+Delete this function from `src/components/dashboard/session-history.ts`; its only runtime caller moves to the density helper in Step 4:
 
 ```ts
-export function buildHeatmapAccessibilityLabel(
-  session: MockTrainingSession,
-  preparedKernels: readonly DensityKernel[] = prepareDensityKernels(
-    session.gpsPoints,
-  ),
-) {
-  if (preparedKernels.length === 0) {
-    return `GPS activity heatmap for ${session.name}. GPS density unavailable.`;
-  }
-  const area = getDominantPitchThird(preparedKernels);
-  const peak = getRelativePeakPercent(preparedKernels);
-  return `GPS activity heatmap for ${session.name}. Highest activity is concentrated in the ${area} third of the pitch. Relative peak intensity ${peak} percent.`;
+export function buildHeatmapAccessibilityLabel(session: MockTrainingSession) {
+  const averageX =
+    session.gpsPoints.reduce((sum, point) => sum + point.x * point.intensity, 0) /
+    Math.max(1, session.gpsPoints.reduce((sum, point) => sum + point.intensity, 0));
+  const area = averageX < 0.4 ? "left" : averageX > 0.6 ? "right" : "central";
+  return `GPS activity heatmap for ${session.name}. Highest activity is concentrated in the ${area} area of the pitch.`;
 }
 ```
 
@@ -349,14 +343,12 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 
 import {
+  buildHeatmapAccessibilityLabel,
   buildDensityInsight,
   prepareDensityKernels,
   type DensityBand,
 } from "./heatmap-density";
-import {
-  buildHeatmapAccessibilityLabel,
-  type MockTrainingSession,
-} from "./session-history";
+import type { MockTrainingSession } from "./session-history";
 
 const HEAT = {
   cyan: "#22D3EE",
@@ -418,8 +410,8 @@ export function FootballPitchHeatmap({
     [session.gpsPoints],
   );
   const accessibilityLabel = useMemo(
-    () => buildHeatmapAccessibilityLabel(session, kernels),
-    [kernels, session],
+    () => buildHeatmapAccessibilityLabel(session.name, kernels),
+    [kernels, session.name],
   );
 
   return (
@@ -518,7 +510,6 @@ export function FootballPitchHeatmap({
                   rx={kernel.radius}
                   ry={kernel.radius * 0.72}
                   fill={`url(#density-${index})`}
-                  opacity={kernel.opacity}
                 />
               ))}
             </G>
