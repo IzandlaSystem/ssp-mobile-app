@@ -7,6 +7,7 @@ import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 
+import { clampBatteryPercent } from "../device-state";
 import type { RegisteredDevice } from "../types";
 import { DeviceStatusBadge } from "./DeviceStatusBadge";
 
@@ -26,12 +27,13 @@ export function DeviceRow({
     device.availableFirmwareVersion !== device.firmwareVersion;
   const assignment = assignedPlayerName ? `, assigned to ${assignedPlayerName}` : "";
   const update = hasUpdate ? ", update available" : "";
+  const batteryPercent = clampBatteryPercent(device.batteryPercent);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${device.batteryPercent}% battery${assignment}${update}`}
+      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery${assignment}${update}`}
       className="min-h-12 active:opacity-70 flex-row items-center gap-3 px-4 py-3"
     >
       <HStack className="h-8 w-8 items-center justify-center rounded-lg bg-muted">
@@ -45,7 +47,7 @@ export function DeviceRow({
           <HStack space="xs" className="items-center">
             <Icon as={Battery} size="sm" className="text-muted-foreground" />
             <Text size="xs" className="text-muted-foreground">
-              {device.batteryPercent}%
+              {batteryPercent}%
             </Text>
           </HStack>
         </HStack>

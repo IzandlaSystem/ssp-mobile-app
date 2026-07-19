@@ -23,14 +23,26 @@ const assert48PointButtons = (source) => {
   assert.equal(sizedButtons.length, buttons.length);
 };
 
+const forbiddenDeviceImport =
+  /from\s+["'][^"']*(?:react-native-ble-plx|services\/(?:ble|dfu)[^"']*|(?:ble|dfu)[^"']*service|supabase|async-storage)[^"']*["']/i;
+
 test("device feature remains mock-only and keeps all action targets accessible", () => {
   for (const path of deviceSourcePaths) {
     const source = read(`src/features/devices/${path}`);
     assert.doesNotMatch(
       source,
-      /from\s+["'][^"']*(?:react-native-ble-plx|supabase|async-storage|(?:ble|dfu)[^"']*service)[^"']*["']/i,
+      forbiddenDeviceImport,
     );
   }
+  for (const specifier of [
+    "react-native-ble-plx",
+    "@/services/ble",
+    "../../services/ble",
+    "@/services/dfuService",
+    "../services/dfu-service",
+    "@supabase/supabase-js",
+    "@react-native-async-storage/async-storage",
+  ]) assert.match(`import value from "${specifier}"`, forbiddenDeviceImport);
   for (const path of [
     "src/features/devices/DeviceHubScreen.tsx",
     "src/features/devices/AddDeviceScreen.tsx",
@@ -62,32 +74,34 @@ test("Demo disclosures and role wrappers stay explicit", () => {
   assert.doesNotMatch(player, /role="coach"/);
 });
 
-test("device app routes use the Metro-compatible feature alias", () => {
-  for (const path of [
-    "src/app/(coach)/_layout.tsx",
-    "src/app/(coach)/device.tsx",
-    "src/app/(coach)/device/add.tsx",
-    "src/app/(coach)/device/[id].tsx",
-    "src/app/(player)/_layout.tsx",
-    "src/app/(player)/device.tsx",
-    "src/app/(player)/device/add.tsx",
-    "src/app/(player)/device/[id].tsx",
+test("device routes use checkout-relative feature imports", () => {
+  for (const [path, relativeImport] of [
+    ["src/app/(coach)/_layout.tsx", "../../features/devices"],
+    ["src/app/(coach)/device.tsx", "../../features/devices"],
+    ["src/app/(coach)/device/add.tsx", "../../../features/devices"],
+    ["src/app/(coach)/device/[id].tsx", "../../../features/devices"],
+    ["src/app/(player)/_layout.tsx", "../../features/devices"],
+    ["src/app/(player)/device.tsx", "../../features/devices"],
+    ["src/app/(player)/device/add.tsx", "../../../features/devices"],
+    ["src/app/(player)/device/[id].tsx", "../../../features/devices"],
   ]) {
     const source = read(path);
-    assert.match(source, /from "@\/src\/features\/devices"/);
+    assert.match(source, new RegExp(`from "${relativeImport}"`));
     assert.doesNotMatch(source, /from "@\/features\/devices"/);
+    assert.doesNotMatch(source, /from "@\/src\/features\/devices"/);
   }
 });
 
-test("device screens use the Metro-compatible dashboard alias", () => {
+test("device screens use checkout-relative dashboard imports", () => {
   for (const path of [
     "src/features/devices/DeviceHubScreen.tsx",
     "src/features/devices/AddDeviceScreen.tsx",
     "src/features/devices/DeviceDetailsScreen.tsx",
   ]) {
     const source = read(path);
-    assert.match(source, /from "@\/src\/components\/dashboard"/);
+    assert.match(source, /from "\.\.\/\.\.\/components\/dashboard"/);
     assert.doesNotMatch(source, /from "@\/components\/dashboard"/);
+    assert.doesNotMatch(source, /from "@\/src\/components\/dashboard"/);
   }
 });
 
@@ -118,6 +132,9 @@ test("Hub keeps non-mutating partial and failure bulk previews behind a disclosu
   assert.match(source, /Retry Demo/);
   assert.match(source, /Dismiss/);
   assert.match(source, /accessibilityLiveRegion="polite"/);
+  assert.match(source, /setPreviewBulkRevision\(\(revision\) => revision \+ 1\)/);
+  assert.match(source, /<Alert[\s\S]*?key=\{previewBulkRevision\}/);
+  assert.match(source, /onPress=\{retryPreviewBulk\}/);
   assert.doesNotMatch(source.split("Preview bulk states")[1], /syncAll\(|pushUpdates\(/);
 });
 
@@ -156,6 +173,8 @@ test("device row exposes exactly one labelled press target with assignment and u
   assert.equal((source.match(/<\/Pressable>/g) ?? []).length, 1);
   assert.match(source, /assigned to \$\{assignedPlayerName\}/);
   assert.match(source, /update available/);
+  assert.match(source, /clampBatteryPercent/);
+  assert.match(source, /\{batteryPercent\}%/);
 });
 
 test("Hub makes Coach assignment explicit while Player rows omit assignment", () => {
@@ -200,6 +219,19 @@ test("role route wrappers provide explicit navigation destinations", () => {
   assert.match(player, /role="player"/);
   assert.match(player, /\/\(player\)\/device\/add/);
   assert.match(player, /\/\(player\)\/device\/\[id\]/);
+});
+
+test("add and detail wrappers never cross role boundaries", () => {
+  for (const [role, path] of [["coach", "(coach)"], ["player", "(player)"]]) {
+    for (const suffix of ["device/add.tsx", "device/[id].tsx"]) {
+      const source = read(`src/app/${path}/${suffix}`);
+      assert.match(source, new RegExp(`role="${role}"`));
+      assert.doesNotMatch(
+        source,
+        new RegExp(`role="${role === "coach" ? "player" : "coach"}"`),
+      );
+    }
+  }
 });
 
 test("pairing preview contains all three truthful steps", () => {
@@ -307,6 +339,12 @@ test("management actions cannot race a running hardware operation", () => {
   );
   assert.match(details, /const confirmUnlink = \(\) => \{\s*if \(busy\) return;/);
   assert.ok((details.match(/isDisabled=\{busy\}/g) ?? []).length >= 5);
+  assert.equal((details.match(/unlinkDevice\(device\.id\)/g) ?? []).length, 1);
+  assert.match(
+    details,
+    /<AlertDialog[\s\S]*?<Button[\s\S]*?onPress=\{confirmUnlink\}/,
+  );
+  assert.doesNotMatch(details, /onPress=\{\(\) => unlinkDevice/);
 });
 
 test("management dialogs have device-specific names and supported initial focus", () => {

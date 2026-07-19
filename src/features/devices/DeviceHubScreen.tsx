@@ -14,7 +14,7 @@ import {
   EmptyState,
   ScreenHeader,
   SectionHeader,
-} from "@/src/components/dashboard";
+} from "../../components/dashboard";
 
 import { selectSyncEligibleIds, selectUpdateEligibleIds } from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
@@ -39,6 +39,7 @@ export function DeviceHubScreen({
 }: DeviceHubScreenProps) {
   const [previewBulkOutcome, setPreviewBulkOutcome] =
     useState<PreviewBulkOutcome>("none");
+  const [previewBulkRevision, setPreviewBulkRevision] = useState(0);
   const [previewBulkStatesOpen, setPreviewBulkStatesOpen] = useState(false);
   const {
     devices,
@@ -67,6 +68,13 @@ export function DeviceHubScreen({
     : updateEligibleIds.length === 0
       ? "No connected devices have updates available."
       : undefined;
+  const showPreviewBulkOutcome = (outcome: PreviewBulkOutcome) => {
+    setPreviewBulkOutcome(outcome);
+    setPreviewBulkRevision((revision) => revision + 1);
+  };
+  const retryPreviewBulk = () => {
+    setPreviewBulkRevision((revision) => revision + 1);
+  };
 
   return (
     <DashboardScreen
@@ -169,28 +177,32 @@ export function DeviceHubScreen({
               <Button
                 variant="outline"
                 className="min-h-12 w-full"
-                onPress={() => setPreviewBulkOutcome("partial")}
+                onPress={() => showPreviewBulkOutcome("partial")}
               >
                 <ButtonText>Show partial result</ButtonText>
               </Button>
               <Button
                 variant="outline"
                 className="min-h-12 w-full"
-                onPress={() => setPreviewBulkOutcome("failed")}
+                onPress={() => showPreviewBulkOutcome("failed")}
               >
                 <ButtonText>Show failure result</ButtonText>
               </Button>
             </VStack>
           ) : null}
           {previewBulkOutcome === "partial" ? (
-            <Alert accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <Alert
+              key={previewBulkRevision}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
               <AlertIcon as={CircleCheck} />
               <VStack space="sm" className="flex-1">
                 <AlertText>2 devices synced. 1 failed — try again.</AlertText>
                 <Button
                   variant="outline"
                   className="min-h-12"
-                  onPress={() => setPreviewBulkOutcome("partial")}
+                  onPress={retryPreviewBulk}
                 >
                   <ButtonText>Retry Demo</ButtonText>
                 </Button>
@@ -198,6 +210,7 @@ export function DeviceHubScreen({
             </Alert>
           ) : previewBulkOutcome === "failed" ? (
             <Alert
+              key={previewBulkRevision}
               variant="destructive"
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
@@ -209,7 +222,7 @@ export function DeviceHubScreen({
                   <Button
                     variant="outline"
                     className="min-h-12 flex-1"
-                    onPress={() => setPreviewBulkOutcome("partial")}
+                    onPress={() => showPreviewBulkOutcome("partial")}
                   >
                     <ButtonText>Retry Demo</ButtonText>
                   </Button>

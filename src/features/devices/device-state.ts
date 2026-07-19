@@ -86,8 +86,12 @@ export function getWarrantyStatus(expiresAt: string, now: Date): WarrantyStatus 
 }
 
 export function getRemainingSessionSlots(device: RegisteredDevice): number {
-  return Math.max(0, device.sessionSlotsTotal - device.sessionSlotsUsed);
+  const total = Math.max(0, device.sessionSlotsTotal);
+  return Math.max(0, Math.min(total, total - device.sessionSlotsUsed));
 }
+
+export const clampBatteryPercent = (percent: number) =>
+  Math.max(0, Math.min(100, percent));
 
 export type BatteryLevel = "healthy" | "warning" | "critical";
 

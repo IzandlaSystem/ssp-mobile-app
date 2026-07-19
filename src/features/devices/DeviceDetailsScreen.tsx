@@ -47,12 +47,13 @@ import {
   InfoRow,
   ScreenHeader,
   SectionHeader,
-} from "@/src/components/dashboard";
+} from "../../components/dashboard";
 
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
 import { SessionCapacity } from "./components/SessionCapacity";
 import {
+  clampBatteryPercent,
   getBatteryLevel,
   getWarrantyStatus,
   validateDeviceName,
@@ -148,7 +149,7 @@ export function DeviceDetailsScreen({
   const assignedPlayerName =
     players.find((player) => player.id === device.assignedPlayerId)?.name ??
     "Unassigned";
-  const batteryPercent = Math.max(0, Math.min(100, device.batteryPercent));
+  const batteryPercent = clampBatteryPercent(device.batteryPercent);
   const batteryLevel = getBatteryLevel(batteryPercent);
   const warrantyStatus = getWarrantyStatus(device.warrantyExpiresAt, new Date());
   const recentActivity = [...device.activity].sort(

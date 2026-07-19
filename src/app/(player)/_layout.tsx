@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { DeviceDemoProvider } from "@/src/features/devices";
+import { DeviceDemoProvider } from "../../features/devices";
 
 export default function PlayerLayout() {
   return (

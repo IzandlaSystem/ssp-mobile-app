@@ -165,6 +165,32 @@ test("capacity and battery thresholds clamp at user-facing boundaries", () => {
   };
 
   assert.equal(stateModule.getRemainingSessionSlots(overfull), 0);
+  assert.equal(
+    stateModule.getRemainingSessionSlots({
+      ...state.devices[0],
+      sessionSlotsUsed: -5,
+      sessionSlotsTotal: 20,
+    }),
+    20,
+  );
+  assert.equal(
+    stateModule.getRemainingSessionSlots({
+      ...state.devices[0],
+      sessionSlotsUsed: -1,
+      sessionSlotsTotal: 0,
+    }),
+    0,
+  );
+  assert.equal(
+    stateModule.getRemainingSessionSlots({
+      ...state.devices[0],
+      sessionSlotsUsed: 0,
+      sessionSlotsTotal: -1,
+    }),
+    0,
+  );
+  assert.equal(stateModule.clampBatteryPercent(-1), 0);
+  assert.equal(stateModule.clampBatteryPercent(101), 100);
   assert.equal(stateModule.getBatteryLevel(20), "warning");
   assert.equal(stateModule.getBatteryLevel(10), "critical");
 });
