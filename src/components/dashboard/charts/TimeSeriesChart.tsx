@@ -13,7 +13,7 @@ import {
 
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
-import { useTheme } from "@/theme";
+import { SEMANTIC_COLORS, useTheme } from "@/theme";
 
 import {
   buildTimeSeriesAccessibilityLabel,
@@ -29,22 +29,6 @@ type TimeSeriesChartProps = {
   formatter?: (value: number) => string;
 };
 
-const CHART_PALETTES = {
-  light: {
-    primary: "#22C55E",
-    stroke: "#16A34A",
-    axis: "#64748B",
-    grid: "#CBD5E1",
-    pointStroke: "#FFFFFF",
-  },
-  dark: {
-    primary: "#22C55E",
-    stroke: "#22C55E",
-    axis: "#94A3B8",
-    grid: "#475569",
-    pointStroke: "#1E293B",
-  },
-} as const;
 const defaultFormatter = (value: number) =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
 
@@ -58,7 +42,7 @@ export function TimeSeriesChart({
   const { width: screenWidth } = useWindowDimensions();
   const systemScheme = useColorScheme();
   const { mode } = useTheme();
-  const palette = CHART_PALETTES[
+  const colors = SEMANTIC_COLORS[
     mode === "system" ? (systemScheme ?? "light") : mode
   ];
   const width = Math.max(240, Math.min(600, screenWidth - 64));
@@ -96,8 +80,8 @@ export function TimeSeriesChart({
       >
         <Defs>
           <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0%" stopColor={palette.primary} stopOpacity={0.22} />
-            <Stop offset="100%" stopColor={palette.primary} stopOpacity={0.02} />
+            <Stop offset="0%" stopColor={colors.primary} stopOpacity={0.22} />
+            <Stop offset="100%" stopColor={colors.primary} stopOpacity={0.02} />
           </LinearGradient>
         </Defs>
 
@@ -108,14 +92,14 @@ export function TimeSeriesChart({
               y1={tick.y}
               x2={geometry.plot.right}
               y2={tick.y}
-              stroke={palette.grid}
+              stroke={colors.border}
               strokeWidth={1}
               opacity={0.3}
             />
             <SvgText
               x={geometry.plot.left - 6}
               y={tick.y + 3}
-              fill={palette.axis}
+              fill={colors.mutedForeground}
               fontSize={10}
               textAnchor="end"
             >
@@ -130,7 +114,7 @@ export function TimeSeriesChart({
         <Path
           d={geometry.path}
           fill="none"
-          stroke={palette.stroke}
+          stroke={colors.primary}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -141,8 +125,8 @@ export function TimeSeriesChart({
             cx={point.x}
             cy={point.y}
             r={3}
-            fill={palette.primary}
-            stroke={palette.pointStroke}
+            fill={colors.primary}
+            stroke={colors.card}
             strokeWidth={1.5}
           />
         ))}
@@ -151,7 +135,7 @@ export function TimeSeriesChart({
             key={point.label}
             x={point.x}
             y={height - 7}
-            fill={palette.axis}
+            fill={colors.mutedForeground}
             fontSize={10}
             textAnchor={index === 0 ? "start" : index === geometry.points.length - 1 ? "end" : "middle"}
           >
