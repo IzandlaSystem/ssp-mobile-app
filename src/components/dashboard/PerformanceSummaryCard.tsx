@@ -49,7 +49,13 @@ export function PerformanceSummaryCard(props: PerformanceSummaryCardProps) {
           </Text>
           <Text
             size="sm"
-            className={safeDelta < 0 ? "text-destructive" : "text-primary"}
+            className={
+              safeDelta < 0
+                ? "text-destructive"
+                : safeDelta > 0
+                  ? "text-primary"
+                  : "text-foreground"
+            }
           >
             {trend} vs last week
           </Text>

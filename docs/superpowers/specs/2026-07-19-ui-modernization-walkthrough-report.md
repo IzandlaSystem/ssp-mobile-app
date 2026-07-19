@@ -1,14 +1,14 @@
 # UI Modernization Walkthrough Report
 
-**Date:** 2026-07-19  
-**Branch:** `codex/phase0-contracts`  
+**Date:** 2026-07-19
+**Branch:** `codex/phase0-contracts`
 **Status:** **NO-GO for release; iOS implementation preview is usable.** Android, full TypeScript, and hands-on accessibility/navigation gates remain open.
 
 ## Verification matrix
 
 | Gate | Result | Fresh evidence |
 |---|---|---|
-| Focused dashboard tests | PASS | `node --test src/components/dashboard/*.test.mjs src/components/dashboard/charts/*.test.mjs`: 15 passed, 0 failed. Node emitted only the existing module-type performance warning. |
+| Focused dashboard tests | PASS | `node --test src/components/dashboard/*.test.mjs src/components/dashboard/charts/*.test.mjs`: 16 passed, 0 failed. Node emitted only the existing module-type performance warning. |
 | Touched-file ESLint | PARTIAL | One inherited, plan-recorded error remains in `src/app/index.tsx:23` (`react-hooks/set-state-in-effect`). A reproduced unused `Box` warning in player Trainer was fixed; the two Task 9 fix files pass with `--max-warnings 0`. |
 | Full lint baseline delta | PASS (not clean) | `npm run lint`: 74 errors, 78 warnings. Recorded baseline: 74 errors, 81 warnings. Delta: 0 errors, -3 warnings; generated Gluestack debt was not edited. |
 | Full TypeScript | BLOCKED | `npx tsc --noEmit --generateTrace ...` produced no diagnostics within 90 seconds and was stopped. Trace reached `components/ui/modal/index.tsx` and repeated `checkCrossProductUnion_DepthLimit` at sizes 104,263; 1,166,409; 225,509; and 1,079,809. This is not a pass. |
