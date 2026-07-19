@@ -165,3 +165,42 @@ test("bulk selectors include only eligible devices", () => {
     ["device-1"],
   );
 });
+
+test("disconnecting updates shared device state with truthful activity", () => {
+  let state = stateModule.createInitialDeviceState();
+  state = stateModule.deviceReducer(state, {
+    type: "connectionChanged",
+    deviceId: "device-1",
+    status: "disconnected",
+  });
+
+  const device = state.devices.find(({ id }) => id === "device-1");
+  assert.equal(device.connectionStatus, "disconnected");
+  assert.equal(
+    device.activity[0].label,
+    "Demo connection disconnected — no hardware contacted",
+  );
+});
+
+test("repeated rename and assignment activity keeps unique keys", () => {
+  let state = stateModule.createInitialDeviceState();
+  for (const name of ["First name", "Second name"]) {
+    state = stateModule.deviceReducer(state, {
+      type: "deviceRenamed",
+      deviceId: "device-1",
+      name,
+    });
+  }
+  for (const playerId of ["p2", "p3"]) {
+    state = stateModule.deviceReducer(state, {
+      type: "deviceAssigned",
+      deviceId: "device-1",
+      playerId,
+    });
+  }
+
+  const ids = state.devices
+    .find(({ id }) => id === "device-1")
+    .activity.map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+});

@@ -161,3 +161,55 @@ test("detail wrappers normalize IDs and provide fallback navigation", () => {
     assert.match(source, /router\.replace/);
   }
 });
+
+test("Details disconnects through shared provider state without a local timer", () => {
+  const provider = read("src/features/devices/DeviceDemoProvider.tsx");
+  const details = read("src/features/devices/DeviceDetailsScreen.tsx");
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+
+  assert.match(provider, /disconnectDevice: \(deviceId: string\) => Promise<void>/);
+  assert.match(
+    provider,
+    /disconnectDevice:[\s\S]*?runOperation\([\s\S]*?"disconnect"[\s\S]*?status: "disconnected"/,
+  );
+  assert.match(details, /disconnectDevice/);
+  assert.match(
+    details,
+    /device\.connectionStatus === "connected"[\s\S]*?disconnectDevice\(device\.id\)[\s\S]*?connectDevice\(device\.id\)/,
+  );
+  assert.match(hub, /device=\{device\}/);
+  assert.doesNotMatch(details, /connectionOverride|localConnection|setTimeout/);
+});
+
+test("management actions cannot race a running hardware operation", () => {
+  const provider = read("src/features/devices/DeviceDemoProvider.tsx");
+  const details = read("src/features/devices/DeviceDetailsScreen.tsx");
+
+  assert.match(
+    provider,
+    /unlinkDevice:[\s\S]*?!operationLocked\.current[\s\S]*?deviceUnlinked/,
+  );
+  assert.match(details, /const confirmUnlink = \(\) => \{\s*if \(busy\) return;/);
+  assert.ok((details.match(/isDisabled=\{busy\}/g) ?? []).length >= 5);
+});
+
+test("management dialogs have device-specific names and supported initial focus", () => {
+  const source = read("src/features/devices/DeviceDetailsScreen.tsx");
+
+  for (const id of [
+    "rename-dialog-title",
+    "assignment-dialog-title",
+    "unlink-dialog-title",
+  ]) {
+    assert.match(source, new RegExp(`nativeID="${id}"`));
+    assert.match(source, new RegExp(`accessibilityLabelledBy="${id}"`));
+  }
+  assert.match(source, /accessibilityLabel=\{`Rename \$\{device\.name\}`\}/);
+  assert.match(
+    source,
+    /accessibilityLabel=\{`Assign player for \$\{device\.name\}`\}/,
+  );
+  assert.match(source, /accessibilityLabel=\{`Unlink \$\{device\.name\}`\}/);
+  assert.match(source, /initialFocusRef=\{cancelUnlinkRef\}/);
+  assert.doesNotMatch(source, /leastDestructiveRef/);
+});

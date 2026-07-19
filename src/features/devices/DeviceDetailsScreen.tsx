@@ -54,9 +54,8 @@ import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
 import { SessionCapacity } from "./components/SessionCapacity";
 import { getWarrantyStatus, validateDeviceName } from "./device-state";
 import { useDeviceDemo } from "./DeviceDemoProvider";
-import type { ConnectionStatus, DeviceRole, WarrantyStatus } from "./types";
+import type { DeviceRole, WarrantyStatus } from "./types";
 
-const DEMO_COMPLETE = "Demo complete — no hardware was contacted.";
 const UNASSIGNED = "unassigned";
 const DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" });
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-ZA", {
@@ -95,6 +94,7 @@ export function DeviceDetailsScreen({
     assignDevice,
     unlinkDevice,
     connectDevice,
+    disconnectDevice,
     syncDevice,
     updateDevice,
   } = useDeviceDemo();
@@ -106,10 +106,6 @@ export function DeviceDetailsScreen({
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState(UNASSIGNED);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
-  const [connectionOverride, setConnectionOverride] =
-    useState<ConnectionStatus>();
-  const [localConnectionRunning, setLocalConnectionRunning] = useState(false);
-  const [localCompletionMessage, setLocalCompletionMessage] = useState<string>();
 
   useEffect(() => {
     if (!device) onMissingDevice();
@@ -129,16 +125,16 @@ export function DeviceDetailsScreen({
     );
   }
 
-  const connectionStatus = connectionOverride ?? device.connectionStatus;
+  const connectionStatus = device.connectionStatus;
   const hasUpdate =
     device.availableFirmwareVersion !== undefined &&
     device.availableFirmwareVersion !== device.firmwareVersion;
   const operationTargetsDevice = activeOperation?.deviceIds.includes(device.id);
   const operationRunning = activeOperation?.status === "running";
-  const busy = operationRunning || localConnectionRunning;
-  const operationMessage =
-    localCompletionMessage ??
-    (operationTargetsDevice ? activeOperation?.message : undefined);
+  const busy = operationRunning;
+  const operationMessage = operationTargetsDevice
+    ? activeOperation?.message
+    : undefined;
   const assignedPlayerName =
     players.find((player) => player.id === device.assignedPlayerId)?.name ??
     "Unassigned";
@@ -149,34 +145,20 @@ export function DeviceDetailsScreen({
       new Date(left.occurredAt).getTime(),
   );
 
-  const runConnectionAction = async () => {
-    setLocalCompletionMessage(undefined);
-    if (connectionStatus === "disconnected" && device.connectionStatus === "disconnected") {
-      await connectDevice(device.id);
-      return;
-    }
-
-    setLocalConnectionRunning(true);
-    await new Promise<void>((resolve) => setTimeout(resolve, 650));
-    setConnectionOverride(
-      connectionStatus === "connected" ? "disconnected" : undefined,
-    );
-    setLocalCompletionMessage(DEMO_COMPLETE);
-    setLocalConnectionRunning(false);
-  };
-
-  const runHardwareAction = async (action: () => Promise<void>) => {
-    setLocalCompletionMessage(undefined);
-    await action();
-  };
+  const runConnectionAction = () =>
+    device.connectionStatus === "connected"
+      ? disconnectDevice(device.id)
+      : connectDevice(device.id);
 
   const openRename = () => {
+    if (busy) return;
     setRenameValue(device.name);
     setRenameError(undefined);
     setRenameOpen(true);
   };
 
   const saveRename = () => {
+    if (busy) return;
     const error = validateDeviceName(renameValue);
     if (error) {
       setRenameError(error);
@@ -188,11 +170,13 @@ export function DeviceDetailsScreen({
   };
 
   const openAssignment = () => {
+    if (busy) return;
     setSelectedPlayerId(device.assignedPlayerId ?? UNASSIGNED);
     setAssignmentOpen(true);
   };
 
   const saveAssignment = () => {
+    if (busy) return;
     assignDevice(
       device.id,
       selectedPlayerId === UNASSIGNED ? undefined : selectedPlayerId,
@@ -201,6 +185,7 @@ export function DeviceDetailsScreen({
   };
 
   const confirmUnlink = () => {
+    if (busy) return;
     unlinkDevice(device.id);
     setUnlinkOpen(false);
     onMissingDevice();
@@ -282,6 +267,7 @@ export function DeviceDetailsScreen({
                 <Button
                   variant="outline"
                   className="min-h-12"
+                  isDisabled={busy}
                   onPress={openAssignment}
                 >
                   <ButtonText>Assign player</ButtonText>
@@ -314,10 +300,10 @@ export function DeviceDetailsScreen({
             accessibilityHint="Simulates changing the tracker connection; no hardware is contacted."
             onPress={() => void runConnectionAction()}
           >
-            {localConnectionRunning ||
-            (operationRunning &&
+            {operationRunning &&
               operationTargetsDevice &&
-              activeOperation?.kind === "connect") ? (
+              (activeOperation?.kind === "connect" ||
+                activeOperation?.kind === "disconnect") ? (
               <ButtonSpinner />
             ) : null}
             <ButtonText>
@@ -331,9 +317,7 @@ export function DeviceDetailsScreen({
                 className="min-h-12 w-full"
                 isDisabled={busy || connectionStatus !== "connected"}
                 accessibilityHint="Simulates syncing this tracker; no hardware is contacted."
-                onPress={() =>
-                  void runHardwareAction(() => syncDevice(device.id))
-                }
+                onPress={() => void syncDevice(device.id)}
               >
                 {operationRunning &&
                 operationTargetsDevice &&
@@ -354,9 +338,7 @@ export function DeviceDetailsScreen({
                 className="min-h-12 w-full"
                 isDisabled={busy || !hasUpdate || connectionStatus !== "connected"}
                 accessibilityHint="Simulates updating this tracker; no hardware is contacted."
-                onPress={() =>
-                  void runHardwareAction(() => updateDevice(device.id))
-                }
+                onPress={() => void updateDevice(device.id)}
               >
                 {operationRunning &&
                 operationTargetsDevice &&
@@ -412,12 +394,18 @@ export function DeviceDetailsScreen({
         </VStack>
 
         <VStack space="md" className="border-t border-border pt-4">
-          <Button variant="outline" className="min-h-12 w-full" onPress={openRename}>
+          <Button
+            variant="outline"
+            className="min-h-12 w-full"
+            isDisabled={busy}
+            onPress={openRename}
+          >
             <ButtonText>Rename</ButtonText>
           </Button>
           <Button
             variant="destructive"
             className="min-h-12 w-full"
+            isDisabled={busy}
             onPress={() => setUnlinkOpen(true)}
           >
             <ButtonText>Unlink device</ButtonText>
@@ -427,10 +415,17 @@ export function DeviceDetailsScreen({
 
       <Modal isOpen={renameOpen} onClose={() => setRenameOpen(false)}>
         <ModalBackdrop />
-        <ModalContent>
+        <ModalContent
+          accessibilityLabel={`Rename ${device.name}`}
+          accessibilityLabelledBy="rename-dialog-title"
+        >
           <ModalHeader>
-            <Heading size="lg" className="text-foreground">
-              Rename device
+            <Heading
+              nativeID="rename-dialog-title"
+              size="lg"
+              className="text-foreground"
+            >
+              Rename {device.name}
             </Heading>
             <ModalCloseButton
               accessibilityLabel="Close rename dialog"
@@ -479,7 +474,11 @@ export function DeviceDetailsScreen({
             >
               <ButtonText>Cancel</ButtonText>
             </Button>
-            <Button className="min-h-12" onPress={saveRename}>
+            <Button
+              className="min-h-12"
+              isDisabled={busy}
+              onPress={saveRename}
+            >
               <ButtonText>Save name</ButtonText>
             </Button>
           </ModalFooter>
@@ -489,10 +488,17 @@ export function DeviceDetailsScreen({
       {role === "coach" ? (
         <Modal isOpen={assignmentOpen} onClose={() => setAssignmentOpen(false)}>
           <ModalBackdrop />
-          <ModalContent>
+          <ModalContent
+            accessibilityLabel={`Assign player for ${device.name}`}
+            accessibilityLabelledBy="assignment-dialog-title"
+          >
             <ModalHeader>
-              <Heading size="lg" className="text-foreground">
-                Assign player
+              <Heading
+                nativeID="assignment-dialog-title"
+                size="lg"
+                className="text-foreground"
+              >
+                Assign player for {device.name}
               </Heading>
               <ModalCloseButton
                 accessibilityLabel="Close assignment dialog"
@@ -528,7 +534,11 @@ export function DeviceDetailsScreen({
               >
                 <ButtonText>Cancel</ButtonText>
               </Button>
-              <Button className="min-h-12" onPress={saveAssignment}>
+              <Button
+                className="min-h-12"
+                isDisabled={busy}
+                onPress={saveAssignment}
+              >
                 <ButtonText>Save assignment</ButtonText>
               </Button>
             </ModalFooter>
@@ -539,12 +549,19 @@ export function DeviceDetailsScreen({
       <AlertDialog
         isOpen={unlinkOpen}
         onClose={() => setUnlinkOpen(false)}
-        leastDestructiveRef={cancelUnlinkRef}
+        initialFocusRef={cancelUnlinkRef}
       >
         <AlertDialogBackdrop />
-        <AlertDialogContent>
+        <AlertDialogContent
+          accessibilityLabel={`Unlink ${device.name}`}
+          accessibilityLabelledBy="unlink-dialog-title"
+        >
           <AlertDialogHeader>
-            <Heading size="lg" className="text-foreground">
+            <Heading
+              nativeID="unlink-dialog-title"
+              size="lg"
+              className="text-foreground"
+            >
               Unlink {device.name}?
             </Heading>
           </AlertDialogHeader>
@@ -567,6 +584,7 @@ export function DeviceDetailsScreen({
             <Button
               variant="destructive"
               className="min-h-12"
+              isDisabled={busy}
               onPress={confirmUnlink}
             >
               <ButtonText>Unlink device</ButtonText>

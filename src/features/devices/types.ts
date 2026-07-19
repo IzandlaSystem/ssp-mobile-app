@@ -1,6 +1,6 @@
 export type DeviceRole = "coach" | "player";
 export type ConnectionStatus = "connected" | "disconnected" | "connecting";
-export type OperationKind = "connect" | "sync" | "update" | "sync-all" | "update-all";
+export type OperationKind = "connect" | "disconnect" | "sync" | "update" | "sync-all" | "update-all";
 export type WarrantyStatus = "active" | "expiring-soon" | "expired";
 
 export type DeviceActivity = {

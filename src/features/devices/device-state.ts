@@ -137,7 +137,11 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
       return updateDevice(state, action.deviceId, (device) =>
         addActivity(
           { ...device, assignedPlayerId: action.playerId },
-          activity(`${device.id}-assigned`, "assigned", "Player assignment updated"),
+          activity(
+            `${device.id}-assigned-${device.activity.length}`,
+            "assigned",
+            "Player assignment updated",
+          ),
         ),
       );
     case "deviceRenamed": {
@@ -146,7 +150,11 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
       return updateDevice(state, action.deviceId, (device) =>
         addActivity(
           { ...device, name },
-          activity(`${device.id}-renamed`, "renamed", `Renamed to ${name}`),
+          activity(
+            `${device.id}-renamed-${device.activity.length}`,
+            "renamed",
+            `Renamed to ${name}`,
+          ),
         ),
       );
     }

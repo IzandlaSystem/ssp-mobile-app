@@ -38,6 +38,7 @@ export type DeviceDemoContextValue = {
   assignDevice: (deviceId: string, playerId?: string) => void;
   unlinkDevice: (deviceId: string) => void;
   connectDevice: (deviceId: string) => Promise<void>;
+  disconnectDevice: (deviceId: string) => Promise<void>;
   syncDevice: (deviceId: string) => Promise<void>;
   updateDevice: (deviceId: string) => Promise<void>;
   syncAll: () => Promise<void>;
@@ -104,17 +105,17 @@ export function DeviceDemoProvider({
       return `registered-${discoveryId}`;
     },
     renameDevice: (deviceId, name) => {
-      if (getDevice(deviceId)) {
+      if (getDevice(deviceId) && !operationLocked.current) {
         dispatch({ type: "deviceRenamed", deviceId, name });
       }
     },
     assignDevice: (deviceId, playerId) => {
-      if (getDevice(deviceId)) {
+      if (getDevice(deviceId) && !operationLocked.current) {
         dispatch({ type: "deviceAssigned", deviceId, playerId });
       }
     },
     unlinkDevice: (deviceId) => {
-      if (getDevice(deviceId)) {
+      if (getDevice(deviceId) && !operationLocked.current) {
         dispatch({ type: "deviceUnlinked", deviceId });
       }
     },
@@ -124,6 +125,15 @@ export function DeviceDemoProvider({
         "connect",
         device?.connectionStatus === "disconnected" ? [deviceId] : [],
         () => dispatch({ type: "connectionChanged", deviceId, status: "connected" }),
+      );
+    },
+    disconnectDevice: async (deviceId) => {
+      const device = getDevice(deviceId);
+      await runOperation(
+        "disconnect",
+        device?.connectionStatus === "connected" ? [deviceId] : [],
+        () =>
+          dispatch({ type: "connectionChanged", deviceId, status: "disconnected" }),
       );
     },
     syncDevice: async (deviceId) => {
