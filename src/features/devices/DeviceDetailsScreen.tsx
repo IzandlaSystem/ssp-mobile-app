@@ -44,7 +44,6 @@ import { VStack } from "@/components/ui/vstack";
 import {
   DashboardScreen,
   EmptyState,
-  InfoRow,
   ScreenHeader,
   SectionHeader,
 } from "../../components/dashboard";
@@ -83,6 +82,33 @@ const BATTERY_LABEL = {
 const formatDate = (value: string) => DATE_FORMAT.format(new Date(value));
 const formatDateTime = (value?: string) =>
   value ? DATE_TIME_FORMAT.format(new Date(value)) : "Never";
+
+type DeviceInfoRowProps = {
+  label: string;
+  value: string;
+  valueSuffix?: string;
+};
+
+function DeviceInfoRow({ label, value, valueSuffix }: DeviceInfoRowProps) {
+  return (
+    <HStack
+      space="md"
+      className="min-h-12 flex-wrap items-center justify-between px-4 py-3"
+    >
+      <Text className="min-w-24 flex-1 text-muted-foreground">{label}</Text>
+      <HStack space="xs" className="flex-wrap items-baseline justify-end">
+        <Text size="md" bold className="text-foreground">
+          {value}
+        </Text>
+        {valueSuffix ? (
+          <Text size="xs" className="text-muted-foreground">
+            {valueSuffix}
+          </Text>
+        ) : null}
+      </HStack>
+    </HStack>
+  );
+}
 
 export type DeviceDetailsScreenProps = {
   role: DeviceRole;
@@ -220,17 +246,25 @@ export function DeviceDetailsScreen({
         <VStack space="sm">
           <SectionHeader title="Device health" />
           <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <InfoRow
+            <DeviceInfoRow
               label="Battery"
               value={`${batteryPercent}%`}
               valueSuffix={BATTERY_LABEL[batteryLevel]}
             />
-            <HStack className="min-h-12 items-center justify-between border-t border-border px-4 py-3">
-              <Text className="text-muted-foreground">Connection</Text>
+            <HStack
+              space="md"
+              className="min-h-12 flex-wrap items-center justify-between border-t border-border px-4 py-3"
+            >
+              <Text className="min-w-24 flex-1 text-muted-foreground">
+                Connection
+              </Text>
               <DeviceStatusBadge status={connectionStatus} hasUpdate={hasUpdate} />
             </HStack>
-            <InfoRow label="Last sync" value={formatDateTime(device.lastSyncedAt)} />
-            <InfoRow
+            <DeviceInfoRow
+              label="Last sync"
+              value={formatDateTime(device.lastSyncedAt)}
+            />
+            <DeviceInfoRow
               label="Firmware"
               value={
                 hasUpdate
@@ -244,11 +278,11 @@ export function DeviceDetailsScreen({
         <VStack space="sm">
           <SectionHeader title="Device statistics" />
           <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <InfoRow
+            <DeviceInfoRow
               label="Sessions recorded"
               value={String(device.lifetimeSessionsRecorded)}
             />
-            <InfoRow
+            <DeviceInfoRow
               label="Pending sync"
               value={String(device.pendingSessionUploads)}
               valueSuffix="Demo sessions"
@@ -266,8 +300,11 @@ export function DeviceDetailsScreen({
         <VStack space="sm">
           <SectionHeader title="Registration" />
           <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <InfoRow label="Registered" value={formatDate(device.registeredAt)} />
-            <InfoRow
+            <DeviceInfoRow
+              label="Registered"
+              value={formatDate(device.registeredAt)}
+            />
+            <DeviceInfoRow
               label="Organisation"
               value={
                 device.organisationId === "org-izandla"

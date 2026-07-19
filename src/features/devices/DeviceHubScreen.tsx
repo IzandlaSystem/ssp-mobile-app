@@ -166,7 +166,7 @@ export function DeviceHubScreen({
             onPress={() => setPreviewBulkStatesOpen((open) => !open)}
           >
             <HStack space="sm" className="items-center">
-              <Text bold className="flex-1 text-card-foreground">
+              <Text bold className="flex-1 text-foreground">
                 Preview bulk states
               </Text>
               <Icon as={ChevronDown} size="sm" className="text-muted-foreground" />

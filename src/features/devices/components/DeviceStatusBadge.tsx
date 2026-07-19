@@ -24,21 +24,21 @@ export function DeviceStatusBadge({
 }: DeviceStatusBadgeProps) {
   const statusBadge =
     status === "connected" ? (
-      <Badge className="bg-primary">
+      <Badge className="gap-1 bg-primary">
         <BadgeIcon as={CircleCheck} className="text-primary-foreground" />
         <BadgeText className="text-primary-foreground">
           {STATUS_LABELS[status]}
         </BadgeText>
       </Badge>
     ) : status === "connecting" ? (
-      <Badge className="bg-primary">
+      <Badge className="gap-1 bg-primary">
         <Spinner size="small" className="mr-1 text-primary-foreground" />
         <BadgeText className="text-primary-foreground">
           {STATUS_LABELS[status]}
         </BadgeText>
       </Badge>
     ) : (
-      <Badge variant="outline" className="border-border bg-muted">
+      <Badge variant="outline" className="gap-1 border-border bg-muted">
         <BadgeIcon as={WifiOff} className="text-muted-foreground" />
         <BadgeText className="text-muted-foreground">
           {STATUS_LABELS[status]}
@@ -55,7 +55,7 @@ export function DeviceStatusBadge({
     >
       {statusBadge}
       {hasUpdate ? (
-        <Badge variant="outline" className="border-border bg-muted">
+        <Badge variant="outline" className="gap-1 border-border bg-muted">
           <BadgeIcon as={Wifi} className="text-muted-foreground" />
           <BadgeText className="text-muted-foreground">Update available</BadgeText>
         </Badge>

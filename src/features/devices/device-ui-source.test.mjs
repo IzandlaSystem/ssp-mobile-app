@@ -138,6 +138,15 @@ test("Hub keeps non-mutating partial and failure bulk previews behind a disclosu
   assert.doesNotMatch(source.split("Preview bulk states")[1], /syncAll\(|pushUpdates\(/);
 });
 
+test("Hub bulk preview title keeps semantic foreground contrast in dark mode", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+
+  assert.match(
+    source,
+    /<Text bold className="flex-1 text-foreground">\s*Preview bulk states/,
+  );
+});
+
 test("Demo banner keeps the full Bluetooth disclosure readable with local Alert props", () => {
   const source = read("src/features/devices/components/DemoModeBanner.tsx");
   assert.match(
@@ -155,12 +164,18 @@ test("status badges map every connection state with supported semantic styling",
   assert.match(source, /connected:\s*"Connected"/);
   assert.match(source, /disconnected:\s*"Disconnected"/);
   assert.match(source, /connecting:\s*"Connecting"/);
-  assert.match(source, /<Badge className="bg-primary">/);
+  assert.match(source, /<Badge className="gap-1 bg-primary">/);
   assert.match(source, /text-primary-foreground/);
   assert.match(source, /variant="outline"/);
   assert.match(source, /<Spinner/);
   assert.match(source, /Update available/);
   assert.doesNotMatch(source, /\baction=/);
+});
+
+test("status badge icons keep readable spacing from their labels", () => {
+  const source = read("src/features/devices/components/DeviceStatusBadge.tsx");
+
+  assert.equal((source.match(/<Badge(?:\s|>)[^>]*className="[^"]*gap-1/g) ?? []).length, 4);
 });
 
 test("device row exposes exactly one labelled press target with assignment and update detail", () => {
@@ -298,6 +313,22 @@ test("Device Details exposes requested information and confirmed actions", () =>
   assert.match(source, /AlertDialog/);
   assert.match(source, /Assign player/);
   assert.match(source, /role === "coach"/);
+});
+
+test("Device Details rows wrap labels and values on narrow layouts", () => {
+  const source = read("src/features/devices/DeviceDetailsScreen.tsx");
+
+  assert.match(source, /type DeviceInfoRowProps/);
+  assert.match(
+    source,
+    /<HStack\s+space="md"\s+className="min-h-12 flex-wrap items-center justify-between px-4 py-3"/,
+  );
+  assert.match(source, /className="min-w-24 flex-1 text-muted-foreground"/);
+  assert.match(
+    source,
+    /<HStack space="xs" className="flex-wrap items-baseline justify-end">/,
+  );
+  assert.doesNotMatch(source, /<InfoRow/);
 });
 
 test("detail wrappers normalize IDs and provide fallback navigation", () => {

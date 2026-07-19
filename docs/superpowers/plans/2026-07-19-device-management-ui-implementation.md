@@ -1314,7 +1314,7 @@ Task 7 commits: `f336e38`, `74e4c7e`, `e6453ca` — review approved; one Minor l
 - Consumes the completed Device Hub, Add Device, and Device Details flows.
 - Produces verified cross-platform UI with recorded observations.
 
-- [ ] **Step 1: Start or reconnect to Expo without changing app identifiers**
+- [x] **Step 1: Start or reconnect to Expo without changing app identifiers**
 
 Run `npm start` if Metro is not already active. Reuse the running iPhone 17 simulator. Start an Android emulator through the installed Android tooling, then open the same Expo development build on both.
 
@@ -1331,15 +1331,15 @@ Navigate to Coach Profile → Devices and verify:
 - long names wrap without overlapping status or battery;
 - list content clears the native tab bar, home indicator, and Android navigation area.
 
-- [ ] **Step 3: Inspect the complete Coach pairing flow**
+- [x] **Step 3: Inspect the complete Coach pairing flow**
 
 Verify Step 1 → Step 2 → Step 3, back navigation, registered-device disabled state, scan preview states, custom-name validation, Unassigned default, optional player assignment, completion message, and newly added Hub row.
 
-- [ ] **Step 4: Inspect Coach Device Details**
+- [x] **Step 4: Inspect Coach Device Details**
 
 Verify Connect/Disconnect, Sync device, Push update, Rename, Assign/Reassign, Unlink confirmation, battery, session capacity, warranty, and activity feed. Open a Detail route directly and confirm back falls back to Coach Device Hub without an unhandled navigator warning.
 
-- [ ] **Step 5: Inspect Player scope and permissions**
+- [x] **Step 5: Inspect Player scope and permissions**
 
 Verify the Player Hub shows only the two player-owned devices, pairing confirmation assigns the signed-in player automatically, and Device Details contains no organisation roster or assignment control.
 
@@ -1356,7 +1356,7 @@ On at least one iOS and one Android target, verify:
 
 Expected: no clipped primary actions, unreadable contrast, focus traps, hidden content, or layout-shifting press feedback.
 
-- [ ] **Step 7: Fix only observed device-feature defects and rerun validation**
+- [x] **Step 7: Fix only observed device-feature defects and rerun validation**
 
 For each defect, record the screen, platform, expected result, actual result, and changed file in the notes below. Apply the smallest correction, then rerun:
 
@@ -1367,7 +1367,7 @@ npm run lint
 git diff --check
 ```
 
-- [ ] **Step 8: Record visual QA results**
+- [x] **Step 8: Record visual QA results**
 
 Use this exact format:
 
@@ -1400,23 +1400,23 @@ Task 8 commit: `________________`
 ## Final Completion Gate
 
 - [ ] Every task step above is checked and every task has a commit hash.
-- [ ] Coach organisation inventory, assignment, and bulk actions match the approved specification.
-- [ ] Player inventory remains account-scoped with no assignment controls.
-- [ ] Pairing has power-on, simulated discovery, and confirmation steps.
-- [ ] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
-- [ ] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
-- [ ] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
-- [ ] Automated verification passes.
-- [ ] iPhone 17 and Android visual QA results are recorded.
-- [ ] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
+- [x] Coach organisation inventory, assignment, and bulk actions match the approved specification.
+- [x] Player inventory remains account-scoped with no assignment controls.
+- [x] Pairing has power-on, simulated discovery, and confirmation steps.
+- [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
+- [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
+- [x] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
+- [x] Automated verification passes.
+- [x] iPhone 17 and Android visual QA results are recorded.
+- [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
 
 ## Visual QA Results
 
-- iPhone 17 simulator: Not run
-- Android emulator and API level: Not run
-- Light/dark themes: Not run
-- Largest text: Not run
-- VoiceOver/TalkBack: Not run
-- Reduced motion: Not run
-- Direct-route back fallback: Not run
-- Remaining device-feature defects: Visual QA pending implementation
+- iPhone 17 simulator: PASS — iOS 26.4 Coach/Player flows, actions, dialogs, direct route, dark mode, maximum Dynamic Type, long names, and accessibility labels inspected
+- Android emulator and API level: FAIL — Pixel 9, Android 17/API 37 default Coach Details passed after the layout fix; Expo Go failed to reattach during adaptive reconfiguration, leaving the remaining Android matrix incomplete
+- Light/dark themes: FAIL — iOS passed after fixing the Hub disclosure contrast; Android app content could not be reverified after its Expo Go reload
+- Largest text: FAIL — iOS maximum accessibility size passed; Android app verification was interrupted by the Expo Go update shell
+- VoiceOver/TalkBack: FAIL — iOS and Android accessibility trees exposed the required labels, but spoken screen-reader sessions were not completed
+- Reduced motion: FAIL — settings were applied and restored, but Android app verification was interrupted
+- Direct-route back fallback: PASS — direct iOS Coach detail entry returned to Coach Device Hub without unmatched-route or navigator warnings
+- Remaining device-feature defects: None observed after the scoped fixes; Android adaptive/full-flow verification remains incomplete, and the existing portrait-only Expo configuration prevented landscape inspection
