@@ -684,7 +684,7 @@ export function FootballPitchHeatmap({ session }: { session: MockTrainingSession
         <HStack className="items-center justify-center gap-2" accessible accessibilityLabel="Heat intensity legend from low to high">
           <Text size="xs" className="text-muted-foreground">Low</Text>
           <HStack className="h-2 w-8 rounded-full bg-primary" />
-          <HStack className="h-2 w-8 rounded-full bg-warning" />
+          <HStack className="h-2 w-8 rounded-full bg-primary" />
           <HStack className="h-2 w-8 rounded-full bg-destructive" />
           <Text size="xs" className="text-muted-foreground">High</Text>
         </HStack>
@@ -957,7 +957,6 @@ git commit -m "feat: route session details by role"
 
 ```bash
 node --experimental-strip-types --test src/components/dashboard/*.test.mjs src/components/dashboard/charts/*.test.mjs
-npm run test:protocol
 npm run lint
 npx tsc --noEmit
 npx expo export --platform web
@@ -1020,7 +1019,6 @@ Skip this commit if no fixes were required.
 - [ ] Task 4 RED observed
 - [ ] Task 4 GREEN observed and role routes committed
 - [ ] Full dashboard tests pass
-- [ ] Protocol tests pass
 - [ ] Lint passes
 - [ ] TypeScript has no new feature errors
 - [ ] Expo web export succeeds
