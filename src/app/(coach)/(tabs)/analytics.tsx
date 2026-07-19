@@ -80,7 +80,7 @@ export default function CoachAnalyticsScreen() {
 
         <FadeIn delay={0.2}>
           <ChartCard
-            title="Daily Distance"
+            title="Distance"
             subtitle={`${analytics.meta} · Latest ${latest(analytics.distance)} km`}
             rightMeta="km"
           >
@@ -93,7 +93,6 @@ export default function CoachAnalyticsScreen() {
           <ChartCard title="Workload distribution" subtitle={`Zone share · ${analytics.meta}`}>
             <BarChartMock
               data={analytics.workloadZones}
-              orientation="horizontal"
               sort="none"
             />
           </ChartCard>

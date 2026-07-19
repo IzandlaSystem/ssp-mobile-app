@@ -1,7 +1,9 @@
 import React from "react";
-import { View } from "react-native";
 
+import { Box } from "@/components/ui/box";
+import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
 
 // Flexbox horizontal bar chart — no SVG. Bars are `bg-primary` widths
 // proportional to value/max. By default rows are sorted descending (largest
@@ -9,8 +11,6 @@ import { Text } from "@/components/ui/text";
 // categories like workload zones Low → Med → High → Max).
 type BarChartMockProps = {
   data: { label: string; value: number }[];
-  /** Horizontal is all the spec requires for now; vertical is a later phase. */
-  orientation?: "horizontal";
   /** `"desc"` (default) sorts bars largest-first; `"none"` keeps input order. */
   sort?: "desc" | "none";
   unit?: string;
@@ -18,37 +18,41 @@ type BarChartMockProps = {
 
 export function BarChartMock({
   data,
-  orientation = "horizontal",
   sort = "desc",
   unit,
 }: BarChartMockProps) {
-  void orientation; // horizontal-only for now; param kept for API stability.
-
   const rows = sort === "none" ? data : [...data].sort((a, b) => b.value - a.value);
   const max = Math.max(...rows.map((d) => d.value), 1);
+  const suffix = unit ?? "%";
 
   return (
-    <View className="w-full gap-2">
+    <VStack space="md" className="w-full">
       {rows.map((d) => {
-        const pct = Math.round((d.value / max) * 100);
+        const pct = Math.max(0, Math.min(100, Math.round((d.value / max) * 100)));
         return (
-          <View key={d.label} className="flex-row items-center gap-3">
-            <Text size="sm" className="w-12 shrink-0 text-muted-foreground">
-              {d.label}
-            </Text>
-            <View className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-              <View
+          <VStack
+            key={d.label}
+            space="xs"
+            accessible
+            accessibilityLabel={`${d.label}: ${d.value}${suffix}`}
+          >
+            <HStack space="md" className="items-start justify-between">
+              <Text size="sm" className="flex-1 text-muted-foreground">
+                {d.label}
+              </Text>
+              <Text size="sm" className="font-medium text-foreground">
+                {d.value}{suffix}
+              </Text>
+            </HStack>
+            <Box className="h-3 overflow-hidden rounded-full bg-muted">
+              <Box
                 className="h-full rounded-full bg-primary"
                 style={{ width: `${pct}%` }}
               />
-            </View>
-            <Text size="sm" className="w-14 shrink-0 text-right font-medium text-foreground">
-              {d.value}
-              {unit ? unit : "%"}
-            </Text>
-          </View>
+            </Box>
+          </VStack>
         );
       })}
-    </View>
+    </VStack>
   );
 }

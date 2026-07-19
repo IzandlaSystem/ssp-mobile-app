@@ -115,5 +115,8 @@ test("both roles expose truthful day, week, and month chart datasets", () => {
 
     assert.notDeepEqual(roleData.day.trainingLoad, roleData.week.trainingLoad);
     assert.notDeepEqual(roleData.week.trainingLoad, roleData.month.trainingLoad);
+    assert.equal(roleData.month.meta, "This month · weekly");
+    assert.equal(roleData.month.trainingLoad.length, 4);
+    assert.equal(roleData.month.workloadZones.reduce((sum, zone) => sum + zone.value, 0), 100);
   }
 });

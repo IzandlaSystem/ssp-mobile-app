@@ -139,11 +139,11 @@ export const MOCK_COACH_ANALYTICS: Record<TimeRange, MockAnalyticsRange> = {
     MOCK_WORKLOAD_ZONES,
   ),
   month: analyticsRange(
-    ["W1", "W2", "W3", "W4", "W5", "W6"],
-    "Last 6 weeks · weekly",
-    [2260, 2440, 2580, 2710, 2930, 2840],
-    [71, 74, 76, 79, 81, 78],
-    [318, 347, 382, 401, 436, 412],
+    ["W1", "W2", "W3", "W4"],
+    "This month · weekly",
+    [2440, 2580, 2930, 2840],
+    [74, 76, 81, 78],
+    [347, 382, 436, 412],
     [{ label: "Low", value: 29 }, { label: "Med", value: 39 }, { label: "High", value: 23 }, { label: "Max", value: 9 }],
   ),
 };
@@ -306,11 +306,11 @@ export const MOCK_PLAYER_ANALYTICS: Record<TimeRange, MockAnalyticsRange> = {
     MOCK_PLAYER_WORKLOAD_ZONES,
   ),
   month: analyticsRange(
-    ["W1", "W2", "W3", "W4", "W5", "W6"],
-    "Last 6 weeks · weekly",
-    [1720, 1890, 2050, 2180, 2380, 2310],
-    [72, 74, 77, 79, 82, 80],
-    [27, 31, 34, 36, 41, 38],
+    ["W1", "W2", "W3", "W4"],
+    "This month · weekly",
+    [2050, 2180, 2380, 2310],
+    [77, 79, 82, 80],
+    [34, 36, 41, 38],
     [{ label: "Low", value: 26 }, { label: "Med", value: 43 }, { label: "High", value: 23 }, { label: "Max", value: 8 }],
   ),
 };
