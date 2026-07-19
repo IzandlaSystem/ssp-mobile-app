@@ -774,7 +774,7 @@ Task 3 commits: `61ec323`, `3342bcc` — review approved with no findings
 - Produces: `DeviceHubScreen({ role, onBack, onAdd, onOpenDevice })`.
 - Provides a `DeviceDemoProvider` above all Coach device routes and another above all Player device routes.
 
-- [ ] **Step 1: Add failing Hub and role-route contract tests**
+- [x] **Step 1: Add failing Hub and role-route contract tests**
 
 Append to `device-ui-source.test.mjs`:
 
@@ -802,7 +802,7 @@ test("role route wrappers provide explicit navigation destinations", () => {
 
 Update `ux-truth-source.test.mjs`: remove the obsolete test that requires `Sync now` and `Check for updates` to remain inert informational rows. Replace it with a test requiring the Demo banner and the exact completion sentence **Demo complete — no hardware was contacted.** in the new feature.
 
-- [ ] **Step 2: Run the relevant tests and confirm failure**
+- [x] **Step 2: Run the relevant tests and confirm failure**
 
 Run:
 
@@ -812,7 +812,7 @@ node --test src/features/devices/device-ui-source.test.mjs src/components/dashbo
 
 Expected: FAIL because `DeviceHubScreen.tsx` and the new role wrappers are not implemented.
 
-- [ ] **Step 3: Implement `DeviceHubScreen`**
+- [x] **Step 3: Implement `DeviceHubScreen`**
 
 Use this public prop contract:
 
@@ -838,7 +838,7 @@ Screen composition:
 
 Keep filtering out of the first implementation because four Coach records and two Player records do not justify persistent search controls.
 
-- [ ] **Step 4: Install role-scoped providers in both layouts**
+- [x] **Step 4: Install role-scoped providers in both layouts**
 
 Wrap each role stack with its provider:
 
@@ -852,7 +852,7 @@ Wrap each role stack with its provider:
 
 Use `role="player"` in the Player layout. Register `device/add` and `device/[id]` explicitly in each stack without removing existing screens.
 
-- [ ] **Step 5: Replace both `device.tsx` files with thin wrappers**
+- [x] **Step 5: Replace both `device.tsx` files with thin wrappers**
 
 Coach wrapper:
 
@@ -878,7 +878,7 @@ export default function CoachDeviceScreen() {
 
 Create the equivalent Player wrapper with `role="player"` and Player route destinations.
 
-- [ ] **Step 6: Export the Hub and verify**
+- [x] **Step 6: Export the Hub and verify**
 
 Export `DeviceHubScreen` from `src/features/devices/index.ts`, then run:
 
@@ -890,14 +890,14 @@ npm run lint
 
 Expected: all focused tests PASS, TypeScript exits 0, and lint reports no new errors in Task 4 files.
 
-- [ ] **Step 7: Commit Task 4**
+- [x] **Step 7: Commit Task 4**
 
 ```bash
 git add 'src/app/(coach)/_layout.tsx' 'src/app/(player)/_layout.tsx' 'src/app/(coach)/device.tsx' 'src/app/(player)/device.tsx' src/features/devices/DeviceHubScreen.tsx src/features/devices/index.ts src/features/devices/device-ui-source.test.mjs src/components/dashboard/ux-truth-source.test.mjs
 git commit -m "feat: add role aware device hub"
 ```
 
-Task 4 commit: `________________`
+Task 4 commits: `0f5f416`, `dda2eda` — review approved with no findings
 
 ---
 
