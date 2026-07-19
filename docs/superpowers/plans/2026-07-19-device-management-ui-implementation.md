@@ -94,7 +94,7 @@ If another model or engineer continues this plan:
 - Produces: `validateDeviceName(value): string | undefined`.
 - Consumes: no feature-local interfaces.
 
-- [ ] **Step 1: Write the failing reducer and selector tests**
+- [x] **Step 1: Write the failing reducer and selector tests**
 
 Create `src/features/devices/device-state.test.mjs`:
 
@@ -217,7 +217,7 @@ test("capacity, warranty, and name validation expose user-facing semantics", () 
 });
 ```
 
-- [ ] **Step 2: Run the focused test and confirm the red state**
+- [x] **Step 2: Run the focused test and confirm the red state**
 
 Run:
 
@@ -227,7 +227,7 @@ node --test src/features/devices/device-state.test.mjs
 
 Expected: FAIL because `device-state.ts` and `mock-devices.ts` do not exist.
 
-- [ ] **Step 3: Add the exact domain types**
+- [x] **Step 3: Add the exact domain types**
 
 Create `src/features/devices/types.ts` with these public shapes:
 
@@ -302,7 +302,7 @@ export type DeviceAction =
   | { type: "operationFinished"; operation: DeviceOperation };
 ```
 
-- [ ] **Step 4: Add representative mock inventory and discovery results**
+- [x] **Step 4: Add representative mock inventory and discovery results**
 
 Create `src/features/devices/mock-devices.ts`. Export exactly:
 
@@ -428,7 +428,7 @@ export const MOCK_DISCOVERED_DEVICES: DiscoveredDevice[] = [
 ];
 ```
 
-- [ ] **Step 5: Implement the pure state module**
+- [x] **Step 5: Implement the pure state module**
 
 Create `src/features/devices/device-state.ts`. It must:
 
@@ -466,7 +466,7 @@ const updateDevice = (
 });
 ```
 
-- [ ] **Step 6: Run the state tests and TypeScript check**
+- [x] **Step 6: Run the state tests and TypeScript check**
 
 Run:
 
@@ -477,14 +477,14 @@ npx tsc --noEmit
 
 Expected: all three device-state tests PASS and TypeScript exits 0.
 
-- [ ] **Step 7: Commit Task 1**
+- [x] **Step 7: Commit Task 1**
 
 ```bash
 git add src/features/devices/types.ts src/features/devices/mock-devices.ts src/features/devices/device-state.ts src/features/devices/device-state.test.mjs
 git commit -m "feat: add mock device management state"
 ```
 
-Task 1 commit: `________________`
+Task 1 commits: `842e368`, `3148f17`, `55f7b11` — review approved with no findings
 
 ---
 
