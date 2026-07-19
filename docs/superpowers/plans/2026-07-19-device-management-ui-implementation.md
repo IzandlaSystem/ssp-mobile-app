@@ -1204,7 +1204,7 @@ Task 6 commits: `f85f505`, `d369944`, `373b79d` — review approved with no find
 - Consumes all device feature interfaces from Tasks 1–6.
 - Produces the final UI contract for empty, disabled, running, success, partial-success, failure, battery, storage, warranty, and long-content states.
 
-- [ ] **Step 1: Add regression tests for boundary values and duplicate discovery**
+- [x] **Step 1: Add regression tests for boundary values and duplicate discovery**
 
 Add reducer tests proving:
 
@@ -1217,13 +1217,13 @@ Add reducer tests proving:
 
 Use fixed ISO timestamps in every assertion.
 
-- [ ] **Step 2: Run the device-state test and confirm the new assertions fail**
+- [x] **Step 2: Run the device-state test and confirm the new assertions fail**
 
 Run `node --test src/features/devices/device-state.test.mjs`.
 
 Expected: FAIL on the missing battery selector and any unimplemented boundary guards.
 
-- [ ] **Step 3: Implement only the missing guards and selectors**
+- [x] **Step 3: Implement only the missing guards and selectors**
 
 Export:
 
@@ -1236,7 +1236,7 @@ export const getBatteryLevel = (percent: number): BatteryLevel =>
 
 Make `deviceAdded` return the unchanged state when discovery is absent or registered. Clamp battery and session display calculations. Keep bulk operations scoped through the selectors from Task 2.
 
-- [ ] **Step 4: Extend source-contract checks for accessibility and truthfulness**
+- [x] **Step 4: Extend source-contract checks for accessibility and truthfulness**
 
 Add assertions that:
 
@@ -1248,7 +1248,7 @@ Add assertions that:
 - unlink uses `AlertDialog` and not a direct one-tap call;
 - player wrappers pass only `role="player"` and Coach wrappers only `role="coach"`.
 
-- [ ] **Step 5: Add visually reachable preview states**
+- [x] **Step 5: Add visually reachable preview states**
 
 Ensure the mock fixtures naturally show:
 
@@ -1271,7 +1271,7 @@ const [previewBulkOutcome, setPreviewBulkOutcome] =
 
 The partial alert says **2 devices synced. 1 failed — try again.** and includes **Retry Demo**. The failure alert says **Demo operation failed. No hardware was contacted.** and includes **Retry Demo** plus **Dismiss**. Both alerts use semantic icons, text, and accessibility live-region behaviour; neither mutates device state.
 
-- [ ] **Step 6: Run the complete automated verification set**
+- [x] **Step 6: Run the complete automated verification set**
 
 Run:
 
@@ -1291,14 +1291,14 @@ Expected:
 - Expo web export completes;
 - `git diff --check` prints nothing.
 
-- [ ] **Step 7: Commit Task 7**
+- [x] **Step 7: Commit Task 7**
 
 ```bash
 git add src/features/devices
 git commit -m "test: cover device management UI states"
 ```
 
-Task 7 commit: `________________`
+Task 7 commits: `f336e38`, `74e4c7e`, `e6453ca` — review approved; one Minor layout-provider role contract remains
 
 ---
 
