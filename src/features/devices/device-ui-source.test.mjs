@@ -85,3 +85,23 @@ test("role route wrappers provide explicit navigation destinations", () => {
   assert.match(player, /\/\(player\)\/device\/add/);
   assert.match(player, /\/\(player\)\/device\/\[id\]/);
 });
+
+test("pairing preview contains all three truthful steps", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+  assert.match(source, /Switch on your tracker/);
+  assert.match(source, /Choose a nearby tracker/);
+  assert.match(source, /Confirm device/);
+  assert.match(source, /Simulated scan/);
+  assert.match(source, /Step \{step\} of 3/);
+  assert.match(source, /Device added in Demo mode\. No Bluetooth connection was made\./);
+  assert.match(source, /validateDeviceName/);
+});
+
+test("pairing routes fall back to the correct Device Hub", () => {
+  for (const [role, path] of [["coach", "(coach)"], ["player", "(player)"]]) {
+    const source = read(`src/app/${path}/device/add.tsx`);
+    assert.match(source, new RegExp(`role="${role}"`));
+    assert.match(source, new RegExp(`/${path.replace(/[()]/g, "\\$&")}/device`));
+    assert.match(source, /router\.canGoBack\(\)/);
+  }
+});

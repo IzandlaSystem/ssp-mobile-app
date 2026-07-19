@@ -1,0 +1,483 @@
+import React, { useEffect, useState } from "react";
+import { AccessibilityInfo, Platform } from "react-native";
+import {
+  ChevronDown,
+  ChevronLeft,
+  CircleAlert,
+  CircleHelp,
+  Power,
+  RadioTower,
+} from "lucide-react-native";
+
+import { Badge, BadgeText } from "@/components/ui/badge";
+import { Box } from "@/components/ui/box";
+import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+  FormControlLabel,
+  FormControlLabelText,
+} from "@/components/ui/form-control";
+import { Heading } from "@/components/ui/heading";
+import { HStack } from "@/components/ui/hstack";
+import { Icon } from "@/components/ui/icon";
+import { Input, InputField } from "@/components/ui/input";
+import { KeyboardAvoidingView } from "@/components/ui/keyboard-avoiding-view";
+import { Pressable } from "@/components/ui/pressable";
+import {
+  Select,
+  SelectBackdrop,
+  SelectContent,
+  SelectDragIndicator,
+  SelectDragIndicatorWrapper,
+  SelectIcon,
+  SelectInput,
+  SelectItem,
+  SelectPortal,
+  SelectTrigger,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Text } from "@/components/ui/text";
+import {
+  Toast,
+  ToastDescription,
+  ToastTitle,
+  useToast,
+} from "@/components/ui/toast";
+import { VStack } from "@/components/ui/vstack";
+import { DashboardScreen, EmptyState } from "@/components/dashboard";
+
+import { validateDeviceName } from "./device-state";
+import { useDeviceDemo } from "./DeviceDemoProvider";
+import type { DeviceRole, DiscoveredDevice } from "./types";
+
+const SCAN_DELAY_MS = 650;
+const COMPLETION_MESSAGE =
+  "Device added in Demo mode. No Bluetooth connection was made.";
+
+const SIGNAL_LABEL: Record<DiscoveredDevice["signal"], string> = {
+  strong: "Strong signal",
+  nearby: "Nearby",
+  weak: "Weak signal",
+};
+
+type ScanState = "scanning" | "results" | "empty" | "failed";
+
+export type AddDeviceScreenProps = {
+  role: DeviceRole;
+  onCancel: () => void;
+  onComplete: (deviceId: string) => void;
+};
+
+type DiscoveryRowProps = {
+  device: DiscoveredDevice;
+  onSelect: (device: DiscoveredDevice) => void;
+};
+
+function DiscoveryRow({ device, onSelect }: DiscoveryRowProps) {
+  const serialSuffix = device.serialNumber.slice(-4);
+  const registrationLabel = device.registered
+    ? "Already registered"
+    : "Available";
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${device.model}, serial ending ${serialSuffix}, ${SIGNAL_LABEL[device.signal]}, ${registrationLabel}`}
+      accessibilityState={{ disabled: device.registered }}
+      disabled={device.registered}
+      onPress={() => onSelect(device)}
+      className="min-h-12 rounded-xl border border-border bg-card p-4"
+    >
+      <HStack space="md" className="items-center justify-between">
+        <VStack space="xs" className="flex-1">
+          <Text bold className="text-card-foreground">
+            {device.model}
+          </Text>
+          <Text size="sm" className="text-muted-foreground">
+            Serial •••• {serialSuffix} · {SIGNAL_LABEL[device.signal]}
+          </Text>
+        </VStack>
+        <Badge variant="outline">
+          <BadgeText>{registrationLabel}</BadgeText>
+        </Badge>
+      </HStack>
+    </Pressable>
+  );
+}
+
+export function AddDeviceScreen({
+  role,
+  onCancel,
+  onComplete,
+}: AddDeviceScreenProps) {
+  const { discoveredDevices, players, addDevice } = useDeviceDemo();
+  const toast = useToast();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [selectedId, setSelectedId] = useState<string>();
+  const [deviceName, setDeviceName] = useState("");
+  const [playerId, setPlayerId] = useState<string>();
+  const [nameError, setNameError] = useState<string>();
+  const [scanState, setScanState] = useState<ScanState>("scanning");
+  const [showTroubleshooting, setShowTroubleshooting] = useState(false);
+  const [showScanPreview, setShowScanPreview] = useState(false);
+
+  const selectedDevice = discoveredDevices.find(
+    (device) => device.id === selectedId,
+  );
+
+  useEffect(() => {
+    if (step !== 2 || scanState !== "scanning") return;
+
+    const timer = setTimeout(() => setScanState("results"), SCAN_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [scanState, step]);
+
+  const handleBack = () => {
+    if (step > 1) {
+      setStep(step === 3 ? 2 : 1);
+      return;
+    }
+    onCancel();
+  };
+
+  const handleStartScan = () => {
+    setScanState("scanning");
+    setStep(2);
+  };
+
+  const handleSelect = (device: DiscoveredDevice) => {
+    if (device.registered) return;
+    setSelectedId(device.id);
+    setDeviceName(`SSP-S1 ${device.serialNumber.slice(-4)}`);
+    setNameError(undefined);
+    setStep(3);
+  };
+
+  const handleAddDevice = () => {
+    if (!selectedId) return;
+    const error = validateDeviceName(deviceName);
+    if (error) {
+      setNameError(error);
+      return;
+    }
+
+    const deviceId = addDevice({
+      discoveryId: selectedId,
+      name: deviceName,
+      playerId,
+    });
+    toast.show({
+      placement: "top",
+      render: ({ id }) => (
+        <Toast nativeID={`device-added-${id}`} action="success">
+          <ToastTitle>Device added in Demo mode</ToastTitle>
+          <ToastDescription>{COMPLETION_MESSAGE}</ToastDescription>
+        </Toast>
+      ),
+    });
+    AccessibilityInfo.announceForAccessibility(
+      "Device added in Demo mode. No Bluetooth connection was made.",
+    );
+    onComplete(deviceId);
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      className="flex-1"
+    >
+      <DashboardScreen
+        header={
+          <HStack className="items-center pb-3 pt-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              accessibilityLabel={step > 1 ? "Previous pairing step" : "Cancel pairing"}
+              onPress={handleBack}
+              className="-ml-2 min-h-12 min-w-12"
+            >
+              <ButtonIcon as={ChevronLeft} />
+            </Button>
+            <Heading size="xl" className="flex-1 text-foreground">
+              Add device
+            </Heading>
+          </HStack>
+        }
+      >
+        <VStack space="xl" className="pt-2">
+          <Text size="sm" bold className="text-primary">
+            Step {step} of 3
+          </Text>
+
+          {step === 1 ? (
+            <VStack space="xl">
+              <VStack space="lg" className="items-center">
+                <Box className="h-24 w-24 items-center justify-center rounded-full bg-muted">
+                  <Icon as={Power} size="xl" className="h-12 w-12 text-primary" />
+                </Box>
+                <VStack space="sm" className="items-center">
+                  <Heading size="xl" className="text-center text-foreground">
+                    Switch on your tracker
+                  </Heading>
+                  <Text className="text-center text-muted-foreground">
+                    Hold the tracker power button until its status light turns on.
+                  </Text>
+                </VStack>
+              </VStack>
+
+              <VStack space="sm" className="rounded-xl border border-border bg-card p-4">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showTroubleshooting }}
+                  onPress={() => setShowTroubleshooting((visible) => !visible)}
+                  className="min-h-12 justify-center"
+                >
+                  <HStack space="sm" className="items-center">
+                    <Icon as={CircleHelp} size="md" className="text-muted-foreground" />
+                    <Text bold className="flex-1 text-card-foreground">
+                      Tracker not switching on?
+                    </Text>
+                    <Icon as={ChevronDown} size="md" className="text-muted-foreground" />
+                  </HStack>
+                </Pressable>
+                {showTroubleshooting ? (
+                  <Text size="sm" className="text-muted-foreground">
+                    Charge the tracker, then hold the power button again. This preview will not contact Bluetooth hardware.
+                  </Text>
+                ) : null}
+              </VStack>
+
+              <VStack space="md">
+                <Button className="min-h-12 w-full" onPress={handleStartScan}>
+                  <ButtonText>Next</ButtonText>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="min-h-12 w-full"
+                  onPress={onCancel}
+                >
+                  <ButtonText>Cancel</ButtonText>
+                </Button>
+              </VStack>
+            </VStack>
+          ) : null}
+
+          {step === 2 ? (
+            <VStack space="xl">
+              <VStack space="sm">
+                <HStack space="sm" className="flex-wrap items-center">
+                  <Heading size="xl" className="text-foreground">
+                    Choose a nearby tracker
+                  </Heading>
+                  <Badge variant="outline">
+                    <BadgeText>Simulated scan</BadgeText>
+                  </Badge>
+                </HStack>
+                <Text className="text-muted-foreground">
+                  These deterministic Demo results do not come from Bluetooth hardware.
+                </Text>
+              </VStack>
+
+              {scanState === "scanning" ? (
+                <VStack
+                  space="md"
+                  accessibilityLiveRegion="polite"
+                  className="items-center rounded-xl border border-border bg-card py-10"
+                >
+                  <Spinner
+                    size="large"
+                    accessibilityLabel="Scanning simulated devices"
+                    className="text-primary"
+                  />
+                  <Text className="text-muted-foreground">
+                    Scanning simulated devices
+                  </Text>
+                </VStack>
+              ) : null}
+
+              {scanState === "results" ? (
+                <VStack space="sm">
+                  {discoveredDevices.map((device) => (
+                    <DiscoveryRow
+                      key={device.id}
+                      device={device}
+                      onSelect={handleSelect}
+                    />
+                  ))}
+                </VStack>
+              ) : null}
+
+              {scanState === "empty" ? (
+                <VStack space="md">
+                  <EmptyState
+                    icon={RadioTower}
+                    title="No demo trackers found"
+                    subtitle="Move closer to a tracker, then try the simulated scan again."
+                  />
+                  <Button
+                    variant="outline"
+                    className="min-h-12 w-full"
+                    onPress={() => setScanState("scanning")}
+                  >
+                    <ButtonText>Rescan demo</ButtonText>
+                  </Button>
+                </VStack>
+              ) : null}
+
+              {scanState === "failed" ? (
+                <VStack space="md">
+                  <EmptyState
+                    icon={CircleAlert}
+                    title="Demo scan unavailable"
+                    subtitle="The simulated scan hit a preview error. No Bluetooth request was made."
+                  />
+                  <Button
+                    variant="outline"
+                    className="min-h-12 w-full"
+                    onPress={() => setScanState("scanning")}
+                  >
+                    <ButtonText>Rescan demo</ButtonText>
+                  </Button>
+                </VStack>
+              ) : null}
+
+              <VStack space="sm" className="border-t border-border pt-2">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showScanPreview }}
+                  onPress={() => setShowScanPreview((visible) => !visible)}
+                  className="min-h-12 justify-center"
+                >
+                  <HStack space="sm" className="items-center">
+                    <Text size="sm" bold className="flex-1 text-muted-foreground">
+                      Preview scan states
+                    </Text>
+                    <Icon as={ChevronDown} size="sm" className="text-muted-foreground" />
+                  </HStack>
+                </Pressable>
+                {showScanPreview ? (
+                  <HStack space="sm">
+                    <Button
+                      variant="ghost"
+                      className="min-h-12 flex-1"
+                      onPress={() => setScanState("empty")}
+                    >
+                      <ButtonText>Show empty state</ButtonText>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="min-h-12 flex-1"
+                      onPress={() => setScanState("failed")}
+                    >
+                      <ButtonText>Show scan error</ButtonText>
+                    </Button>
+                  </HStack>
+                ) : null}
+              </VStack>
+            </VStack>
+          ) : null}
+
+          {step === 3 ? (
+            <VStack space="xl">
+              <VStack space="sm">
+                <Heading size="xl" className="text-foreground">
+                  Confirm device
+                </Heading>
+                <Text className="text-muted-foreground">
+                  Review the simulated tracker details before adding it in Demo mode.
+                </Text>
+              </VStack>
+
+              <VStack space="xs" className="rounded-xl border border-border bg-card p-4">
+                <Text bold className="text-card-foreground">
+                  {selectedDevice?.model ?? "No tracker selected"}
+                </Text>
+                <Text size="sm" className="text-muted-foreground">
+                  {selectedDevice?.serialNumber ?? "Select a tracker to continue"}
+                </Text>
+              </VStack>
+
+              <FormControl isInvalid={nameError !== undefined}>
+                <FormControlLabel>
+                  <FormControlLabelText>Device name (optional)</FormControlLabelText>
+                </FormControlLabel>
+                <Input className="min-h-12" isInvalid={nameError !== undefined}>
+                  <InputField
+                    value={deviceName}
+                    accessibilityLabel="Device name"
+                    returnKeyType="done"
+                    onChangeText={(value) => {
+                      setDeviceName(value);
+                      setNameError(undefined);
+                    }}
+                    onSubmitEditing={handleAddDevice}
+                  />
+                </Input>
+                {nameError ? (
+                  <FormControlError>
+                    <FormControlErrorText>{nameError}</FormControlErrorText>
+                  </FormControlError>
+                ) : null}
+              </FormControl>
+
+              {role === "coach" ? (
+                <FormControl>
+                  <FormControlLabel>
+                    <FormControlLabelText>Assign to player (optional)</FormControlLabelText>
+                  </FormControlLabel>
+                  <Select
+                    selectedValue={playerId ?? "unassigned"}
+                    onValueChange={(value) =>
+                      setPlayerId(value === "unassigned" ? undefined : value)
+                    }
+                  >
+                    <SelectTrigger size="xl" variant="outline" className="w-full">
+                      <SelectInput placeholder="Unassigned" />
+                      <SelectIcon as={ChevronDown} className="mr-3" />
+                    </SelectTrigger>
+                    <SelectPortal>
+                      <SelectBackdrop />
+                      <SelectContent>
+                        <SelectDragIndicatorWrapper>
+                          <SelectDragIndicator />
+                        </SelectDragIndicatorWrapper>
+                        <SelectItem label="Unassigned" value="unassigned" />
+                        {players.map((player) => (
+                          <SelectItem
+                            key={player.id}
+                            label={player.name}
+                            value={player.id}
+                          />
+                        ))}
+                      </SelectContent>
+                    </SelectPortal>
+                  </Select>
+                </FormControl>
+              ) : (
+                <HStack
+                  space="sm"
+                  className="items-center rounded-xl border border-border bg-muted p-4"
+                >
+                  <Icon as={RadioTower} size="md" className="text-muted-foreground" />
+                  <Text className="flex-1 text-foreground">
+                    This tracker will be registered to your account
+                  </Text>
+                </HStack>
+              )}
+
+              <Button
+                className="min-h-12 w-full"
+                isDisabled={!selectedDevice}
+                onPress={handleAddDevice}
+              >
+                <ButtonText>Add device</ButtonText>
+              </Button>
+            </VStack>
+          ) : null}
+        </VStack>
+      </DashboardScreen>
+    </KeyboardAvoidingView>
+  );
+}
