@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   buildPerformanceSummaryAccessibilityLabel,
   getProgressPercentage,
+  usesLargeTextLayout,
 } from "./dashboard-helpers.ts";
 
 test("getProgressPercentage clamps invalid and out-of-range progress", () => {
@@ -11,6 +12,14 @@ test("getProgressPercentage clamps invalid and out-of-range progress", () => {
   assert.equal(getProgressPercentage(-1, 80), 0);
   assert.equal(getProgressPercentage(120, 80), 100);
   assert.equal(getProgressPercentage(10, 0), 0);
+});
+
+test("usesLargeTextLayout switches at 1.5 and rejects non-finite scales", () => {
+  assert.equal(usesLargeTextLayout(1.49), false);
+  assert.equal(usesLargeTextLayout(1.5), true);
+  assert.equal(usesLargeTextLayout(2), true);
+  assert.equal(usesLargeTextLayout(Number.NaN), false);
+  assert.equal(usesLargeTextLayout(Number.POSITIVE_INFINITY), false);
 });
 
 test("buildPerformanceSummaryAccessibilityLabel describes score, trend, status, and context", () => {

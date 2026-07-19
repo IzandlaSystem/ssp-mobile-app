@@ -10,6 +10,10 @@ export function finiteOrZero(value: number) {
   return Number.isFinite(value) ? value : 0;
 }
 
+export function usesLargeTextLayout(fontScale: number) {
+  return Number.isFinite(fontScale) && fontScale >= 1.5;
+}
+
 export function getProgressPercentage(value: number, target: number) {
   if (!Number.isFinite(value) || !Number.isFinite(target) || target <= 0) {
     return 0;
