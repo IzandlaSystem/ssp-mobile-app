@@ -1,54 +1,59 @@
 import React from "react";
 import { router } from "expo-router";
-import {
-  Settings,
-  Route,
-  Gauge,
-  Flame,
-  Zap,
-  TrendingUp,
-  Users,
-  CalendarClock,
-} from "lucide-react-native";
-import type { LucideIcon } from "lucide-react-native";
+import { CalendarClock, Flame, UserRound, Users } from "lucide-react-native";
 
 import { Box } from "@/components/ui/box";
 import { Card } from "@/components/ui/card";
-import { HStack } from "@/components/ui/hstack";
-import { VStack } from "@/components/ui/vstack";
-import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
+import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
 
 import { FadeIn } from "../../../components/get-started/motion";
 import {
   DashboardScreen,
-  ScreenHeader,
-  PowerScoreRing,
-  TargetProgressCard,
-  StatCard,
-  SectionHeader,
-  MOCK_TARGETS,
-  MOCK_TEAM_METRICS,
-  MOCK_NEXT_SESSION,
+  GoalProgressList,
+  MetricStrip,
   MOCK_COACH_POWER_SCORE,
+  MOCK_NEXT_SESSION,
   MOCK_PLAYERS,
+  MOCK_TARGETS,
+  PerformanceSummaryCard,
+  ScreenHeader,
 } from "../../../components/dashboard";
 
-// Lucide icons for the "Team metrics" grid — aligned with MOCK_TEAM_METRICS order.
-const TEAM_METRIC_ICONS: LucideIcon[] = [
-  Route, // Total Distance
-  Gauge, // Top Speed
-  Flame, // Sprints
-  Zap, // Max Acceleration
-  TrendingUp, // Training Load
-  Users, // Active Players
+const ACTIVE_PLAYERS = MOCK_PLAYERS.filter(
+  (player) => player.status === "active",
+).length;
+const ATTENTION_PLAYERS = MOCK_PLAYERS.length - ACTIVE_PLAYERS;
+const AVERAGE_WEEKLY_LOAD = Math.round(
+  MOCK_PLAYERS.reduce((total, player) => total + player.weeklyLoad, 0) /
+    MOCK_PLAYERS.length,
+);
+
+const TEAM_HEALTH = [
+  {
+    id: "average-load",
+    label: "Average weekly load",
+    value: AVERAGE_WEEKLY_LOAD.toLocaleString("en-US"),
+    unit: "AU",
+  },
+  {
+    id: "attention",
+    label: "Need attention",
+    value: String(ATTENTION_PLAYERS),
+    unit: ATTENTION_PLAYERS === 1 ? "player resting" : "players resting",
+  },
 ];
 
-// Active Players is derived from the roster, not hardcoded, so it stays
-// consistent with the Squad summary strip (Phase 8 data hygiene). Roster size
-// (16) lives on the Team detail screen; "active" = players not resting.
-const ACTIVE_PLAYERS = MOCK_PLAYERS.filter((p) => p.status === "active").length;
+const WEEKLY_GOALS = MOCK_TARGETS.map(({ label, value, target, unit }) => ({
+  id: label.toLowerCase().replaceAll(" ", "-"),
+  label,
+  value,
+  target,
+  unit,
+}));
 
 export default function CoachHomeScreen() {
   return (
@@ -58,138 +63,87 @@ export default function CoachHomeScreen() {
         <ScreenHeader
           title="Good morning, Coach"
           subtitle="Izandla Academy"
-          rightIcon={Settings}
+          rightIcon={UserRound}
           onRight={() => router.push("/(coach)/(tabs)/profile")}
-          rightAccessibilityLabel="Settings"
+          rightAccessibilityLabel="Open Profile"
         />
       }
     >
-      <VStack className="gap-6 pt-2">
-        {/* 1. Power Score */}
-        <FadeIn delay={0.0}>
-          <Box className="items-center">
-            <PowerScoreRing
-              score={MOCK_COACH_POWER_SCORE.score}
-              delta={MOCK_COACH_POWER_SCORE.delta}
-            />
-          </Box>
+      <VStack space="xl" className="pt-2">
+        <FadeIn>
+          <PerformanceSummaryCard
+            label="Team performance"
+            score={MOCK_COACH_POWER_SCORE.score}
+            delta={Number(MOCK_COACH_POWER_SCORE.delta)}
+            status="On track"
+            supportingMetric={{
+              label: "Available players",
+              value: `${ACTIVE_PLAYERS} of ${MOCK_PLAYERS.length}`,
+            }}
+          />
         </FadeIn>
 
-        {/* 2. Weekly targets — 2×2 grid */}
-        <FadeIn delay={0.08}>
-          <VStack className="gap-3">
-            <HStack className="gap-3">
-              <Box className="flex-1">
-                <TargetProgressCard
-                  label={MOCK_TARGETS[0].label}
-                  value={MOCK_TARGETS[0].value}
-                  target={MOCK_TARGETS[0].target}
-                  unit={MOCK_TARGETS[0].unit}
-                  delta={MOCK_TARGETS[0].delta}
-                />
-              </Box>
-              <Box className="flex-1">
-                <TargetProgressCard
-                  label={MOCK_TARGETS[1].label}
-                  value={MOCK_TARGETS[1].value}
-                  target={MOCK_TARGETS[1].target}
-                  unit={MOCK_TARGETS[1].unit}
-                  delta={MOCK_TARGETS[1].delta}
-                />
-              </Box>
-            </HStack>
-            <HStack className="gap-3">
-              <Box className="flex-1">
-                <TargetProgressCard
-                  label={MOCK_TARGETS[2].label}
-                  value={MOCK_TARGETS[2].value}
-                  target={MOCK_TARGETS[2].target}
-                  unit={MOCK_TARGETS[2].unit}
-                  delta={MOCK_TARGETS[2].delta}
-                />
-              </Box>
-              <Box className="flex-1">
-                <TargetProgressCard
-                  label={MOCK_TARGETS[3].label}
-                  value={MOCK_TARGETS[3].value}
-                  target={MOCK_TARGETS[3].target}
-                  unit={MOCK_TARGETS[3].unit}
-                  delta={MOCK_TARGETS[3].delta}
-                />
-              </Box>
-            </HStack>
-          </VStack>
-        </FadeIn>
-
-        {/* 3. Team metrics section header */}
-        <FadeIn delay={0.16}>
-          <SectionHeader title="Team metrics" />
-        </FadeIn>
-
-        {/* 4. Team metrics — 2-column grid of StatCards */}
-        <FadeIn delay={0.24}>
-          <VStack className="gap-3">
-            {Array.from({ length: Math.ceil(MOCK_TEAM_METRICS.length / 2) }).map(
-              (_, rowIndex) => (
-                <HStack key={rowIndex} className="gap-3">
-                  {[0, 1].map((colIndex) => {
-                    const i = rowIndex * 2 + colIndex;
-                    const stat = MOCK_TEAM_METRICS[i];
-                    if (!stat) return <Box key={colIndex} className="flex-1" />;
-                    // Active Players: derive from the roster instead of the
-                    // mock's static "16" (roster vs. currently-active split).
-                    const isPlayers = stat.label === "Active Players";
-                    return (
-                      <Box key={colIndex} className="flex-1">
-                        <StatCard
-                          label={stat.label}
-                          value={isPlayers ? String(ACTIVE_PLAYERS) : stat.value}
-                          unit={stat.unit}
-                          delta={stat.delta}
-                          deltaDirection={stat.deltaDirection}
-                          icon={TEAM_METRIC_ICONS[i] ?? TrendingUp}
-                        />
-                      </Box>
-                    );
-                  })}
-                </HStack>
-              ),
-            )}
-          </VStack>
-        </FadeIn>
-
-        {/* 5. Next session card */}
-        <FadeIn delay={0.32}>
-          <Card className="rounded-2xl p-4">
-            <VStack className="gap-3">
-              <HStack className="items-center justify-between">
-                <Heading size="sm" className="text-foreground">
-                  Next session
-                </Heading>
-                <Box className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                  <Icon as={CalendarClock} size="sm" className="text-primary" />
+        <FadeIn delay={0.04}>
+          <Card
+            accessible
+            accessibilityLabel={`Next session. ${MOCK_NEXT_SESSION.when}. ${MOCK_NEXT_SESSION.focus}. ${MOCK_NEXT_SESSION.squadCount} players expected.`}
+            accessibilityRole="summary"
+            className="rounded-2xl border-primary/30 bg-primary/5 p-5"
+          >
+            <VStack space="lg">
+              <HStack space="md" className="items-center">
+                <Box className="h-11 w-11 items-center justify-center rounded-xl bg-primary/15">
+                  <Icon as={CalendarClock} size="lg" className="text-primary" />
                 </Box>
+                <VStack space="xs" className="min-w-0 flex-1">
+                  <Text size="xs" bold className="text-primary">
+                    UP NEXT
+                  </Text>
+                  <Heading size="lg" className="text-foreground">
+                    Next session
+                  </Heading>
+                </VStack>
               </HStack>
-              <HStack className="items-center gap-3">
-                <Icon as={CalendarClock} size="sm" className="text-muted-foreground" />
-                <Text size="sm" className="text-foreground">
-                  {MOCK_NEXT_SESSION.when}
-                </Text>
-              </HStack>
-              <HStack className="items-center gap-3">
-                <Icon as={Flame} size="sm" className="text-muted-foreground" />
-                <Text size="sm" className="text-foreground">
-                  {MOCK_NEXT_SESSION.focus}
-                </Text>
-              </HStack>
-              <HStack className="items-center gap-3">
-                <Icon as={Users} size="sm" className="text-muted-foreground" />
-                <Text size="sm" className="text-foreground">
-                  {MOCK_NEXT_SESSION.squadCount} players
-                </Text>
-              </HStack>
+
+              <VStack space="md">
+                <HStack space="md" className="items-center">
+                  <Icon
+                    as={CalendarClock}
+                    size="sm"
+                    className="text-muted-foreground"
+                  />
+                  <Text size="md" bold className="text-foreground">
+                    {MOCK_NEXT_SESSION.when}
+                  </Text>
+                </HStack>
+                <HStack space="md" className="items-start">
+                  <Icon as={Flame} size="sm" className="mt-0.5 text-muted-foreground" />
+                  <Text size="sm" className="min-w-0 flex-1 text-foreground">
+                    {MOCK_NEXT_SESSION.focus}
+                  </Text>
+                </HStack>
+                <HStack space="md" className="items-center">
+                  <Icon as={Users} size="sm" className="text-muted-foreground" />
+                  <Text size="sm" className="text-foreground">
+                    Full squad · {MOCK_NEXT_SESSION.squadCount} players expected
+                  </Text>
+                </HStack>
+              </VStack>
             </VStack>
           </Card>
+        </FadeIn>
+
+        <FadeIn delay={0.08}>
+          <VStack space="sm">
+            <Heading size="md" className="text-foreground">
+              Team health
+            </Heading>
+            <MetricStrip items={TEAM_HEALTH} />
+          </VStack>
+        </FadeIn>
+
+        <FadeIn delay={0.12}>
+          <GoalProgressList items={WEEKLY_GOALS} />
         </FadeIn>
       </VStack>
     </DashboardScreen>
