@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+let stateModule;
+let fixtures;
+try {
+  stateModule = await import("./device-state.ts");
+  fixtures = await import("./mock-devices.ts");
+} catch {
+  // The first run is expected to fail until the modules exist.
+}
+
+test("coach sees organisation inventory while player sees owned devices", () => {
+  assert.ok(stateModule);
+  assert.ok(fixtures);
+  const state = stateModule.createInitialDeviceState();
+  assert.equal(stateModule.selectVisibleDevices(state, "coach").length, 4);
+  assert.equal(stateModule.selectVisibleDevices(state, "player").length, 2);
+  assert.ok(
+    stateModule
+      .selectVisibleDevices(state, "coach")
+      .every((device) => device.organisationId === "org-izandla"),
+  );
+  assert.ok(
+    stateModule
+      .selectVisibleDevices(state, "player")
+      .every((device) => device.ownerPlayerId === "p1"),
+  );
+});
+
+test("adding, assigning, renaming, syncing, updating, connecting, and unlinking are deterministic", () => {
+  assert.ok(stateModule);
+  let state = stateModule.createInitialDeviceState();
+  state = stateModule.deviceReducer(state, {
+    type: "deviceAdded",
+    discoveryId: "nearby-3",
+    name: "Right Wing Tracker",
+    role: "coach",
+    playerId: undefined,
+  });
+  const added = state.devices.at(-1);
+  assert.equal(added.name, "Right Wing Tracker");
+  assert.equal(added.assignedPlayerId, undefined);
+
+  state = stateModule.deviceReducer(state, {
+    type: "deviceAssigned",
+    deviceId: added.id,
+    playerId: "p2",
+  });
+  state = stateModule.deviceReducer(state, {
+    type: "deviceRenamed",
+    deviceId: added.id,
+    name: "Lebo Match Unit",
+  });
+  state = stateModule.deviceReducer(state, {
+    type: "connectionChanged",
+    deviceId: added.id,
+    status: "connected",
+  });
+  state = stateModule.deviceReducer(state, {
+    type: "deviceSynced",
+    deviceId: added.id,
+    at: "2026-07-19T12:00:00.000Z",
+  });
+  state = stateModule.deviceReducer(state, {
+    type: "deviceUpdated",
+    deviceId: added.id,
+    at: "2026-07-19T12:01:00.000Z",
+  });
+
+  const changed = state.devices.find((device) => device.id === added.id);
+  assert.equal(changed.assignedPlayerId, "p2");
+  assert.equal(changed.name, "Lebo Match Unit");
+  assert.equal(changed.connectionStatus, "connected");
+  assert.equal(changed.lastSyncedAt, "2026-07-19T12:00:00.000Z");
+  assert.equal(changed.firmwareVersion, changed.availableFirmwareVersion);
+
+  state = stateModule.deviceReducer(state, {
+    type: "deviceUnlinked",
+    deviceId: added.id,
+  });
+  assert.equal(state.devices.some((device) => device.id === added.id), false);
+});
+
+test("registered discoveries cannot be registered twice", () => {
+  const state = stateModule.createInitialDeviceState();
+  const nextState = stateModule.deviceReducer(state, {
+    type: "deviceAdded",
+    discoveryId: "nearby-1",
+    name: "Duplicate tracker",
+    role: "coach",
+  });
+
+  assert.equal(nextState, state);
+});
+
+test("capacity, warranty, and name validation expose user-facing semantics", () => {
+  assert.ok(stateModule);
+  const state = stateModule.createInitialDeviceState();
+  assert.equal(stateModule.getRemainingSessionSlots(state.devices[0]), 12);
+  assert.equal(
+    stateModule.getWarrantyStatus(
+      "2027-04-30T00:00:00.000Z",
+      new Date("2026-07-19T00:00:00.000Z"),
+    ),
+    "active",
+  );
+  assert.equal(
+    stateModule.getWarrantyStatus(
+      "2026-08-01T00:00:00.000Z",
+      new Date("2026-07-19T00:00:00.000Z"),
+    ),
+    "expiring-soon",
+  );
+  assert.equal(
+    stateModule.getWarrantyStatus(
+      "2026-01-01T00:00:00.000Z",
+      new Date("2026-07-19T00:00:00.000Z"),
+    ),
+    "expired",
+  );
+  assert.equal(stateModule.validateDeviceName("   "), "Enter a device name");
+  assert.equal(
+    stateModule.validateDeviceName("x".repeat(41)),
+    "Use 40 characters or fewer",
+  );
+  assert.equal(stateModule.validateDeviceName("Training Unit 4"), undefined);
+});

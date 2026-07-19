@@ -1,0 +1,173 @@
+import {
+  ACTIVE_ORGANISATION_ID,
+  ACTIVE_PLAYER_ID,
+  MOCK_DEVICE_PLAYERS,
+  MOCK_DISCOVERED_DEVICES,
+  MOCK_REGISTERED_DEVICES,
+} from "./mock-devices.ts";
+import type {
+  DeviceAction,
+  DeviceActivity,
+  DeviceRole,
+  DeviceState,
+  RegisteredDevice,
+  WarrantyStatus,
+} from "./types.ts";
+
+const DEMO_TIMESTAMP = "2026-07-19T09:00:00.000Z";
+
+const updateDevice = (
+  state: DeviceState,
+  deviceId: string,
+  update: (device: RegisteredDevice) => RegisteredDevice,
+): DeviceState => ({
+  ...state,
+  devices: state.devices.map((device) =>
+    device.id === deviceId ? update(device) : device,
+  ),
+});
+
+const addActivity = (
+  device: RegisteredDevice,
+  activity: DeviceActivity,
+): RegisteredDevice => ({
+  ...device,
+  activity: [activity, ...device.activity],
+});
+
+const activity = (
+  id: string,
+  kind: DeviceActivity["kind"],
+  label: string,
+  occurredAt = DEMO_TIMESTAMP,
+): DeviceActivity => ({ id, kind, label, occurredAt });
+
+export function createInitialDeviceState(): DeviceState {
+  return {
+    devices: MOCK_REGISTERED_DEVICES.map((device) => ({
+      ...device,
+      activity: device.activity.map((entry) => ({ ...entry })),
+    })),
+    discoveredDevices: MOCK_DISCOVERED_DEVICES.map((device) => ({ ...device })),
+    players: MOCK_DEVICE_PLAYERS.map((player) => ({ ...player })),
+  };
+}
+
+export function selectVisibleDevices(
+  state: DeviceState,
+  role: DeviceRole,
+): RegisteredDevice[] {
+  return state.devices.filter((device) =>
+    role === "coach"
+      ? device.organisationId === ACTIVE_ORGANISATION_ID
+      : device.ownerPlayerId === ACTIVE_PLAYER_ID,
+  );
+}
+
+export function getWarrantyStatus(expiresAt: string, now: Date): WarrantyStatus {
+  const remaining = new Date(expiresAt).getTime() - now.getTime();
+  if (remaining <= 0) return "expired";
+  return remaining <= 30 * 24 * 60 * 60 * 1000 ? "expiring-soon" : "active";
+}
+
+export function getRemainingSessionSlots(device: RegisteredDevice): number {
+  return Math.max(0, device.sessionSlotsTotal - device.sessionSlotsUsed);
+}
+
+export function validateDeviceName(value: string): string | undefined {
+  if (!value.trim()) return "Enter a device name";
+  return value.trim().length > 40 ? "Use 40 characters or fewer" : undefined;
+}
+
+export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceState {
+  switch (action.type) {
+    case "deviceAdded": {
+      const discovered = state.discoveredDevices.find(
+        (device) => device.id === action.discoveryId,
+      );
+      if (!discovered || discovered.registered || validateDeviceName(action.name)) {
+        return state;
+      }
+
+      const isPlayer = action.role === "player";
+      const deviceId = `registered-${action.discoveryId}`;
+      if (state.devices.some((device) => device.id === deviceId)) return state;
+
+      const name = action.name.trim();
+      const assignedPlayerId = isPlayer ? ACTIVE_PLAYER_ID : action.playerId;
+      const device: RegisteredDevice = {
+        id: deviceId,
+        name,
+        model: discovered.model,
+        serialNumber: discovered.serialNumber,
+        organisationId: ACTIVE_ORGANISATION_ID,
+        ...(isPlayer ? { ownerPlayerId: ACTIVE_PLAYER_ID } : {}),
+        ...(assignedPlayerId ? { assignedPlayerId } : {}),
+        connectionStatus: "disconnected",
+        batteryPercent: 100,
+        lifetimeSessionsRecorded: 0,
+        pendingSessionUploads: 0,
+        sessionSlotsUsed: 0,
+        sessionSlotsTotal: 20,
+        firmwareVersion: "v1.4.2",
+        availableFirmwareVersion: "v1.5.0",
+        registeredAt: DEMO_TIMESTAMP,
+        warrantyExpiresAt: "2027-07-19T00:00:00.000Z",
+        activity: [activity(`${deviceId}-registered`, "registered", `Registered ${name}`)],
+      };
+
+      return { ...state, devices: [...state.devices, device] };
+    }
+    case "deviceAssigned":
+      return updateDevice(state, action.deviceId, (device) =>
+        addActivity(
+          { ...device, assignedPlayerId: action.playerId },
+          activity(`${device.id}-assigned`, "assigned", "Player assignment updated"),
+        ),
+      );
+    case "deviceRenamed": {
+      if (validateDeviceName(action.name)) return state;
+      const name = action.name.trim();
+      return updateDevice(state, action.deviceId, (device) =>
+        addActivity(
+          { ...device, name },
+          activity(`${device.id}-renamed`, "renamed", `Renamed to ${name}`),
+        ),
+      );
+    }
+    case "connectionChanged":
+      return updateDevice(state, action.deviceId, (device) =>
+        addActivity(
+          { ...device, connectionStatus: action.status },
+          activity(`${device.id}-connected`, "connected", `Connection ${action.status}`),
+        ),
+      );
+    case "deviceSynced":
+      return updateDevice(state, action.deviceId, (device) =>
+        addActivity(
+          {
+            ...device,
+            lastSyncedAt: action.at,
+            pendingSessionUploads: 0,
+            sessionSlotsUsed: 0,
+          },
+          activity(`${device.id}-synced-${action.at}`, "synced", "Demo sync completed", action.at),
+        ),
+      );
+    case "deviceUpdated":
+      return updateDevice(state, action.deviceId, (device) =>
+        addActivity(
+          { ...device, firmwareVersion: device.availableFirmwareVersion ?? device.firmwareVersion },
+          activity(`${device.id}-updated-${action.at}`, "updated", "Firmware updated", action.at),
+        ),
+      );
+    case "deviceUnlinked":
+      return {
+        ...state,
+        devices: state.devices.filter((device) => device.id !== action.deviceId),
+      };
+    case "operationStarted":
+    case "operationFinished":
+      return { ...state, activeOperation: action.operation };
+  }
+}
