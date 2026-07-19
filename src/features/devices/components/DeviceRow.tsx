@@ -25,7 +25,6 @@ export function DeviceRow({
     device.availableFirmwareVersion !== undefined &&
     device.availableFirmwareVersion !== device.firmwareVersion;
   const assignment = assignedPlayerName ? `, assigned to ${assignedPlayerName}` : "";
-  const assignmentLabel = assignedPlayerName || "Unassigned";
   const update = hasUpdate ? ", update available" : "";
 
   return (
@@ -53,9 +52,11 @@ export function DeviceRow({
         <Text size="xs" className="text-muted-foreground">
           {device.serialNumber}
         </Text>
-        <Text size="xs" className="text-muted-foreground">
-          {assignmentLabel}
-        </Text>
+        {assignedPlayerName ? (
+          <Text size="xs" className="text-muted-foreground">
+            {assignedPlayerName}
+          </Text>
+        ) : null}
         <DeviceStatusBadge status={device.connectionStatus} hasUpdate={hasUpdate} />
       </VStack>
       <Icon

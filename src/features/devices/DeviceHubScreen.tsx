@@ -160,7 +160,7 @@ export function DeviceHubScreen({
                   assignedPlayerName={
                     role === "coach"
                       ? players.find((player) => player.id === device.assignedPlayerId)
-                          ?.name
+                          ?.name ?? "Unassigned"
                       : undefined
                   }
                   onPress={() => onOpenDevice(device.id)}

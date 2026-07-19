@@ -42,6 +42,20 @@ test("device row exposes exactly one labelled press target with assignment and u
   assert.match(source, /update available/);
 });
 
+test("Hub makes Coach assignment explicit while Player rows omit assignment", () => {
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+  const row = read("src/features/devices/components/DeviceRow.tsx");
+  assert.match(
+    hub,
+    /role === "coach"[\s\S]*?players\.find\([\s\S]*?\?\.name\s*\?\?\s*"Unassigned"[\s\S]*?: undefined/,
+  );
+  assert.match(
+    row,
+    /\{assignedPlayerName \? \([\s\S]*?\{assignedPlayerName\}[\s\S]*?\) : null\}/,
+  );
+  assert.doesNotMatch(row, /assignedPlayerName \|\| "Unassigned"/);
+});
+
 test("capacity guards zero totals and explains near-full or full storage", () => {
   const source = read("src/features/devices/components/SessionCapacity.tsx");
   assert.match(source, /session slots available/);
