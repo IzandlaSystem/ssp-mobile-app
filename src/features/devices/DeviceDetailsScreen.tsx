@@ -415,7 +415,7 @@ export function DeviceDetailsScreen({
           {operationMessage ? (
             <Text
               accessibilityLiveRegion="polite"
-              accessibilityRole="status"
+              accessibilityRole="text"
               className="rounded-xl border border-border bg-muted p-4 text-foreground"
             >
               {operationMessage}
@@ -506,7 +506,7 @@ export function DeviceDetailsScreen({
                   autoFocus
                   maxLength={41}
                   accessibilityLabelledBy="rename-device-label"
-                  accessibilityDescribedBy="rename-device-error"
+                  accessibilityHint={renameError}
                   returnKeyType="done"
                   onSubmitEditing={saveRename}
                 />

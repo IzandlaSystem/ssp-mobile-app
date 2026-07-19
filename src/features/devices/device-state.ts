@@ -1,3 +1,4 @@
+// @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension.
 import {
   ACTIVE_ORGANISATION_ID,
   ACTIVE_PLAYER_ID,
@@ -12,7 +13,7 @@ import type {
   DeviceState,
   RegisteredDevice,
   WarrantyStatus,
-} from "./types.ts";
+} from "./types";
 
 const DEMO_TIMESTAMP = "2026-07-19T09:00:00.000Z";
 

@@ -50,14 +50,38 @@ test("device feature remains mock-only and keeps all action targets accessible",
   ]) assert48PointButtons(read(path));
 });
 
-test("status and progress announce their meaning and values", () => {
+test("status, progress, and device native props stay accessible and supported", () => {
   const status = read("src/features/devices/components/DeviceStatusBadge.tsx");
+  const details = read("src/features/devices/DeviceDetailsScreen.tsx");
+  const row = read("src/features/devices/components/DeviceRow.tsx");
   const capacity = read("src/features/devices/components/SessionCapacity.tsx");
 
-  assert.match(status, /accessibilityRole="status"/);
+  assert.match(status, /accessibilityRole="text"/);
+  assert.match(status, /accessibilityLiveRegion="polite"/);
   assert.match(status, /accessibilityLabel=/);
+  assert.match(
+    details,
+    /accessibilityLiveRegion="polite"[\s\S]*?accessibilityRole="text"/,
+  );
+  assert.doesNotMatch(status + details, /accessibilityRole="status"/);
   assert.match(capacity, /accessibilityLabel="Session storage"/);
   assert.match(capacity, /accessibilityValue=/);
+
+  assert.doesNotMatch(row, /importantForAccessibility=/);
+  assert.doesNotMatch(row, /<Icon[\s\S]*?accessible=\{false\}/);
+  assert.doesNotMatch(details, /accessibilityDescribedBy=/);
+  assert.match(details, /accessibilityHint=\{renameError\}/);
+
+  const state = read("src/features/devices/device-state.ts");
+  assert.match(
+    state,
+    /@ts-expect-error -- Node's native TypeScript test runner requires the explicit extension\.[\s\S]*?from "\.\/mock-devices\.ts"/,
+  );
+  assert.doesNotMatch(state, /from "\.\/types\.ts"/);
+  assert.doesNotMatch(
+    read("src/features/devices/mock-devices.ts"),
+    /from "\.\/types\.ts"/,
+  );
 });
 
 test("Demo disclosures and role wrappers stay explicit", () => {

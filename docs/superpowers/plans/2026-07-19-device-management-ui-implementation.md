@@ -1320,7 +1320,7 @@ Run `npm start` if Metro is not already active. Reuse the running iPhone 17 simu
 
 Expected: both devices load the app without a red error overlay.
 
-- [ ] **Step 2: Inspect Coach Device Hub on both platforms**
+- [x] **Step 2: Inspect Coach Device Hub on both platforms**
 
 Navigate to Coach Profile → Devices and verify:
 
@@ -1406,17 +1406,18 @@ Task 8 commit: `6aa4932`
 - [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
 - [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
 - [x] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
-- [ ] Automated verification passes — the final committed-tree TypeScript gate exposed existing Gluestack/generated component and Device Management typing errors; focused tests passed 46/46.
+- [x] Automated verification passes — TypeScript exited 0 with no diagnostics; focused tests passed 46/46; touched-file lint, Expo web export, and diff checks passed.
 - [x] iPhone 17 and Android visual QA results are recorded.
 - [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
 
 ## Visual QA Results
 
-- iPhone 17 simulator: PASS — iOS 26.4 Coach/Player flows, actions, dialogs, direct route, dark mode, maximum Dynamic Type, long names, and accessibility labels inspected
-- Android emulator and API level: FAIL — Pixel 9, Android 17/API 37 default Coach Details passed after the layout fix; Expo Go failed to reattach during adaptive reconfiguration, leaving the remaining Android matrix incomplete
-- Light/dark themes: FAIL — iOS passed after fixing the Hub disclosure contrast; Android app content could not be reverified after its Expo Go reload
-- Largest text: FAIL — iOS maximum accessibility size passed; Android app verification was interrupted by the Expo Go update shell
-- VoiceOver/TalkBack: FAIL — iOS and Android accessibility trees exposed the required labels, but spoken screen-reader sessions were not completed
-- Reduced motion: FAIL — settings were applied and restored, but Android app verification was interrupted
-- Direct-route back fallback: PASS — direct iOS Coach detail entry returned to Coach Device Hub without unmatched-route or navigator warnings
-- Remaining device-feature defects: None observed after the scoped fixes; Android adaptive/full-flow verification remains incomplete, and the existing portrait-only Expo configuration prevented landscape inspection
+- iPhone 17 simulator: base flows PASS; adaptive/accessibility gate incomplete — iOS 26.4 Coach/Player flows, actions, dialogs, direct route, dark mode, maximum Dynamic Type, long names, keyboard layout, and Computer Use AX labels were inspected; spoken VoiceOver traversal was not captured
+- Android emulator and API level: PARTIAL — Pixel 9, Android 17/API 37 cleanly reattached and rendered the SSP app; Coach Hub, pairing Steps 1–3, Details, and the fixed Disconnect transition passed, while dialogs, direct back, Player scope, and the complete adaptive matrix remain incomplete
+- Light/dark themes: incomplete — iOS passed; Android night-mode app content was not captured reliably after reconfiguration
+- Largest text: incomplete — iOS maximum accessibility size passed; Android large-text app content was not captured reliably
+- VoiceOver/TalkBack: incomplete — Computer Use AX and UIAutomator exposed required labels, but no spoken screen-reader traversal was captured, so this is not called PASS
+- Reduced motion: incomplete — settings were applied and restored; stable Android app content was not captured in the reduced-motion state
+- Landscape: unavailable by app design — committed `app.json` locks orientation to portrait
+- Direct-route back fallback: PASS on iOS; incomplete on Android
+- Remaining device-feature defects: None reproduced after replacing the Android-invalid `status` accessibility role; remaining items are verification gaps

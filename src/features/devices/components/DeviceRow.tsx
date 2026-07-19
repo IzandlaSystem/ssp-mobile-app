@@ -64,8 +64,6 @@ export function DeviceRow({
       <Icon
         as={ChevronRight}
         size="md"
-        accessible={false}
-        importantForAccessibility="no"
         className="text-muted-foreground"
       />
     </Pressable>

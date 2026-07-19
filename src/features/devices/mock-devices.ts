@@ -1,4 +1,4 @@
-import type { DiscoveredDevice, MockPlayerOption, RegisteredDevice } from "./types.ts";
+import type { DiscoveredDevice, MockPlayerOption, RegisteredDevice } from "./types";
 
 export const ACTIVE_ORGANISATION_ID = "org-izandla";
 export const ACTIVE_PLAYER_ID = "p1";
