@@ -122,14 +122,15 @@ export default function PlayerProfileScreen() {
           <Button
             variant="ghost"
             className="h-11 self-start bg-destructive/10"
-            onPress={() => {
-              // TODO(supabase): sign out — out of scope this phase.
-            }}
-            accessibilityLabel="Sign out"
+            isDisabled
+            accessibilityLabel="Sign out unavailable in preview"
           >
             <ButtonIcon as={LogOut} className="text-destructive" />
             <ButtonText className="text-destructive">Sign out</ButtonText>
           </Button>
+          <Text size="xs" className="text-muted-foreground">
+            Authentication is not connected in this preview.
+          </Text>
         </FadeIn>
       </VStack>
     </DashboardScreen>

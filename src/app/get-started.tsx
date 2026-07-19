@@ -110,7 +110,7 @@ function getSteps(data: GetStartedData): StepConfig[] {
   steps.push(
     { id: "personal", title: "Personal Details" },
     { id: "physical", title: "Physical Profile" },
-    { id: "account", title: "Create Account" }
+    { id: "account", title: "Preview Access" }
   );
 
   return steps;
@@ -213,9 +213,7 @@ export default function GetStarted() {
 
   const handleAccountSubmit = (account: GetStartedData["account"]) => {
     updateData("account", account);
-    // TODO(supabase): create user account with collected profile data.
-    // For now, persist the selected role and send the user into the matching
-    // dashboard. Auth is parked until Supabase is wired.
+    // Local preview only: persist the selected role and open its dashboard.
     const role = data.role ?? "coach";
     void setUserRole(role);
     // Route groups are organizational in expo-router; address the first tab

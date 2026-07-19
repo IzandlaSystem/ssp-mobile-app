@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { Smartphone, Shield, Building2, LogOut, Mail, Phone, Users } from "lucide-react-native";
 
 import { VStack } from "@/components/ui/vstack";
-import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { Card } from "@/components/ui/card";
@@ -111,14 +110,15 @@ export default function CoachProfileScreen() {
           <Button
             variant="ghost"
             className="h-11 self-start bg-destructive/10"
-            onPress={() => {
-              // TODO(supabase): sign out — out of scope this phase.
-            }}
-            accessibilityLabel="Sign out"
+            isDisabled
+            accessibilityLabel="Sign out unavailable in preview"
           >
             <ButtonIcon as={LogOut} className="text-destructive" />
             <ButtonText className="text-destructive">Sign out</ButtonText>
           </Button>
+          <Text size="xs" className="text-muted-foreground">
+            Authentication is not connected in this preview.
+          </Text>
         </FadeIn>
       </VStack>
     </DashboardScreen>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { AccessibilityInfo } from "react-native";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
-import { Play, Square, Target, X, Users } from "lucide-react-native";
+import { Play, Target, X, Users } from "lucide-react-native";
 
 import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
@@ -81,17 +81,17 @@ export default function CoachSquadScreen() {
       }
     >
       <VStack className="gap-5 pt-2">
-        {/* 2. Action bar — Set Goals + Start/Stop Session */}
+        {/* 2. Action bar — read-only goals + local session demo */}
         <FadeIn delay={0.08}>
           <HStack className="gap-3">
             <Button
               variant="outline"
               className="h-11 flex-1"
               onPress={() => setGoalsOpen(true)}
-              accessibilityLabel="Set weekly goals"
+              accessibilityLabel="View weekly goals"
             >
               <ButtonIcon as={Target} />
-              <ButtonText>Set Goals</ButtonText>
+              <ButtonText>View Goals</ButtonText>
             </Button>
             {sessionActive ? (
               <Button
@@ -189,7 +189,7 @@ export default function CoachSquadScreen() {
         </FadeIn>
       </VStack>
 
-      {/* Set Goals modal — mock only, no persistence. */}
+      {/* Weekly goals are read-only until persistence is connected. */}
       <Modal isOpen={goalsOpen} onClose={() => setGoalsOpen(false)} size="sm">
         <ModalBackdrop />
         <ModalContent>
@@ -197,7 +197,7 @@ export default function CoachSquadScreen() {
             <HStack className="items-center gap-2">
               <Icon as={Target} size="sm" className="text-primary" />
               <Heading size="md" className="text-foreground">
-                Set weekly goals
+                Weekly goals
               </Heading>
             </HStack>
             <ModalCloseButton accessibilityLabel="Close">
@@ -223,21 +223,13 @@ export default function CoachSquadScreen() {
             </VStack>
           </ModalBody>
           <ModalFooter>
-            {/* TODO(goals): persist goal changes — out of scope this phase. */}
             <Button
-              variant="ghost"
-              className="h-11 flex-1"
+              variant="outline"
+              className="h-11 w-full"
               onPress={() => setGoalsOpen(false)}
-              accessibilityLabel="Cancel"
+              accessibilityLabel="Close weekly goals"
             >
-              <ButtonText>Cancel</ButtonText>
-            </Button>
-            <Button
-              className="h-11 flex-1"
-              onPress={() => setGoalsOpen(false)}
-              accessibilityLabel="Save goals"
-            >
-              <ButtonText>Save</ButtonText>
+              <ButtonText>Close</ButtonText>
             </Button>
           </ModalFooter>
         </ModalContent>
