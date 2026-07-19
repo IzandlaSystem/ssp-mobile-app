@@ -1,65 +1,73 @@
-// src/app/_layout.tsx
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import {
+  useFonts,
+  Figtree_400Regular,
+  Figtree_500Medium,
+  Figtree_600SemiBold,
+  Figtree_700Bold,
+} from "@expo-google-fonts/figtree";
+import { useEffect } from "react";
+import { useColorScheme } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { C } from '@/constants/theme';
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { BleProvider } from '../services/ble';
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { ThemeProvider, useTheme } from "../theme";
+import "@/global.css";
 
-export default function TabLayout() {
+// Keep the native splash visible while fonts load so there's no text flash.
+void SplashScreen.preventAutoHideAsync();
+
+function AppShell() {
+  const { mode } = useTheme();
+  const systemScheme = useColorScheme();
+
+  const [fontsLoaded, fontError] = useFonts({
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
+  const resolvedMode = mode === "system" ? systemScheme : mode;
+  const statusBarStyle = resolvedMode === "light" ? "dark" : "light";
+
   return (
-    <BleProvider>
-      <NativeTabs
-        backgroundColor={C.background}
-        indicatorColor={C.accent}
-        labelStyle={{ selected: { color: C.text } }}
-      >
-        <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>Pairing</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/home.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
+    <SafeAreaProvider>
+      <GluestackUIProvider mode={mode}>
+        <StatusBar style={statusBarStyle} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: "transparent" },
+            animation: "slide_from_right",
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="get-started" />
+          <Stack.Screen name="auth" />
+        </Stack>
+      </GluestackUIProvider>
+    </SafeAreaProvider>
+  );
+}
 
-        <NativeTabs.Trigger name="tracking">
-          <NativeTabs.Trigger.Label>Tracking</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/explore.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="history">
-          <NativeTabs.Trigger.Label>History</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/explore.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="diagnostics">
-          <NativeTabs.Trigger.Label>Diagnostics</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/explore.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="test-runner">
-          <NativeTabs.Trigger.Label>Tests</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/explore.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="maintenance">
-          <NativeTabs.Trigger.Label>Maintenance</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require('@/assets/images/tabIcons/explore.png')}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    </BleProvider>
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <AppShell />
+    </ThemeProvider>
   );
 }
