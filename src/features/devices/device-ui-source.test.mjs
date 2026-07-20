@@ -309,7 +309,7 @@ test("pairing uses one discriminated result and never announces a rejected dupli
 test("native and custom wizard back share step-first removal and supported discard confirmation", () => {
   const source = read("src/features/devices/AddDeviceScreen.tsx");
 
-  assert.match(source, /navigation\.addListener\("beforeRemove"/);
+  assert.match(source, /usePreventRemove\(!allowRemoval/);
   assert.match(source, /step === 3 \? 2 : 1/);
   assert.match(source, /pendingNavigationAction/);
   assert.match(source, /<AlertDialog/);
@@ -335,11 +335,17 @@ test("Keep pairing and successful completion cannot reuse a stale native removal
   assert.match(source, /<Button[\s\S]*?onPress=\{keepPairing\}[\s\S]*?>[\s\S]*?Keep pairing/);
 });
 
-test("wizard removal uses only public Expo Router navigation APIs", () => {
+test("wizard removal uses the supported public React Navigation guard", () => {
   const source = read("src/features/devices/AddDeviceScreen.tsx");
-  assert.match(source, /navigation\.addListener\("beforeRemove"/);
+
+  assert.match(
+    source,
+    /import \{[\s\S]*?usePreventRemove[\s\S]*?\} from "expo-router\/react-navigation"/,
+  );
+  assert.match(source, /usePreventRemove\(!allowRemoval/);
   assert.doesNotMatch(source, /expo-router\/build\//);
-  assert.doesNotMatch(source, /usePreventRemove/);
+  assert.doesNotMatch(source, /navigation\.addListener\("beforeRemove"/);
+  assert.doesNotMatch(source, /event\.preventDefault\(\)/);
 });
 
 test("pairing completion carries the new ID to a timed accessible Hub highlight", () => {

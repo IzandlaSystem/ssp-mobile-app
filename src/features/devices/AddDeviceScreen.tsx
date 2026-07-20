@@ -1,6 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { useNavigation } from "expo-router";
+import {
+  usePreventRemove,
+  type NavigationAction,
+} from "expo-router/react-navigation";
 import {
   ChevronDown,
   ChevronLeft,
@@ -145,7 +149,7 @@ export function AddDeviceScreen({
   const [exitIntent, setExitIntent] = useState<ExitIntent>("idle");
   const [completedDeviceId, setCompletedDeviceId] = useState<string>();
   const [pendingNavigationAction, setPendingNavigationAction] =
-    useState<Parameters<typeof navigation.dispatch>[0]>();
+    useState<NavigationAction>();
 
   const selectedDevice = discoveredDevices.find(
     (device) => device.id === selectedId,
@@ -160,33 +164,23 @@ export function AddDeviceScreen({
     return () => clearTimeout(timer);
   }, [scanState, step]);
 
-  const requestNavigationExit = useCallback(
-    (action?: Parameters<typeof navigation.dispatch>[0]) => {
-      setPendingNavigationAction(action);
-      setExitIntent(action ? "navigation" : "cancel");
-      if (confirmationDirty) {
-        setDiscardOpen(true);
-        return;
-      }
-      setAllowRemoval(true);
-    },
-    [confirmationDirty, navigation],
-  );
+  const requestNavigationExit = (action?: NavigationAction) => {
+    setPendingNavigationAction(action);
+    setExitIntent(action ? "navigation" : "cancel");
+    if (confirmationDirty) {
+      setDiscardOpen(true);
+      return;
+    }
+    setAllowRemoval(true);
+  };
 
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", (event) => {
-        if (allowRemoval) return;
-
-        event.preventDefault();
-        if (step > 1) {
-          setStep(step === 3 ? 2 : 1);
-          return;
-        }
-        requestNavigationExit(event.data.action);
-      }),
-    [allowRemoval, navigation, requestNavigationExit, step],
-  );
+  usePreventRemove(!allowRemoval, ({ data }) => {
+    if (step > 1) {
+      setStep(step === 3 ? 2 : 1);
+      return;
+    }
+    requestNavigationExit(data.action);
+  });
 
   useEffect(() => {
     if (!allowRemoval) return;
