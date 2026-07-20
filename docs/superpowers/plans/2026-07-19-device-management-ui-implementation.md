@@ -1395,7 +1395,7 @@ git commit -m "fix: polish device management across platforms"
 
 If inspection requires no source fixes, commit only the completed checklist and Visual QA Results with message `docs: record device management visual QA`.
 
-Task 8 commits: `6aa4932`, `fcb04de`, `3a0f652`, `e5a4fc7`, `3e4bf73`, `22a4cc8` — scoped code approved; verification gaps remain documented below
+Task 8 and final-review commits: `6aa4932`, `fcb04de`, `3a0f652`, `e5a4fc7`, `3e4bf73`, `22a4cc8`, `be85c47`, `e97ce07`, `e3beb36`, `812327b` — final scoped review found no Critical, Important, or Minor defects; verification and clean-checkout integration gaps remain documented below
 
 ## Final Completion Gate
 
@@ -1406,7 +1406,7 @@ Task 8 commits: `6aa4932`, `fcb04de`, `3a0f652`, `e5a4fc7`, `3e4bf73`, `22a4cc8`
 - [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
 - [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
 - [ ] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings — iOS passed; Android cold direct entry remained blank/splash in the final pass.
-- [ ] Automated verification passes — focused tests passed 46/46 and touched-file lint, Expo web export, and diff checks passed; TypeScript still reports only out-of-scope Gluestack/dashboard diagnostics after all Device Management diagnostics were cleared.
+- [ ] Automated verification passes — focused tests passed 64/64 and touched-file lint, Expo web export, and diff checks passed at `812327b`; TypeScript still reports only out-of-scope shared Gluestack/dashboard diagnostics after all Device Management diagnostics were cleared.
 - [x] iPhone 17 and Android visual QA results are recorded.
 - [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
 
@@ -1422,3 +1422,10 @@ Task 8 commits: `6aa4932`, `fcb04de`, `3a0f652`, `e5a4fc7`, `3e4bf73`, `22a4cc8`
 - Landscape: unavailable by app design — committed `app.json` locks orientation to portrait
 - Direct-route back fallback: PASS on iOS; incomplete on Android because cold detail entry stayed blank/splash and required an Expo root relaunch before role routes rendered
 - Remaining device-feature defects: None reproduced after replacing the Android-invalid `status` accessibility role; remaining items are verification gaps
+
+## Final Scoped Review
+
+- Result: PASS at `812327b` — no scoped Critical, Important, or Minor findings.
+- Native removal safety: the Add Device wizard uses the supported public `expo-router/react-navigation` `usePreventRemove` API; raw screen-level `beforeRemove` interception was removed.
+- Navigation/state recovery: stale discard actions are cleared, Add/Details collapse to one Hub route, rows expose last-sync/operation/attention state, and the Demo connection-failure preview is recoverable.
+- Integration caveat: the feature commits depend on existing untracked shared Gluestack/dashboard baseline files, so this commit range is not independently clean-checkout buildable until that baseline is committed or otherwise included in the integration chain.
