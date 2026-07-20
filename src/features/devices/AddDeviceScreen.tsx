@@ -1,10 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { useNavigation } from "expo-router";
-import {
-  usePreventRemove,
-  type NavigationAction,
-} from "expo-router/build/react-navigation/native";
 import {
   ChevronDown,
   ChevronLeft,
@@ -80,6 +76,7 @@ const SIGNAL_LABEL: Record<DiscoveredDevice["signal"], string> = {
 };
 
 type ScanState = "scanning" | "results" | "empty" | "failed";
+type ExitIntent = "idle" | "cancel" | "navigation" | "complete";
 
 export type AddDeviceScreenProps = {
   role: DeviceRole;
@@ -145,10 +142,10 @@ export function AddDeviceScreen({
   const [addError, setAddError] = useState<string>();
   const [discardOpen, setDiscardOpen] = useState(false);
   const [allowRemoval, setAllowRemoval] = useState(false);
-  const [exitConfirmed, setExitConfirmed] = useState(false);
+  const [exitIntent, setExitIntent] = useState<ExitIntent>("idle");
   const [completedDeviceId, setCompletedDeviceId] = useState<string>();
   const [pendingNavigationAction, setPendingNavigationAction] =
-    useState<NavigationAction>();
+    useState<Parameters<typeof navigation.dispatch>[0]>();
 
   const selectedDevice = discoveredDevices.find(
     (device) => device.id === selectedId,
@@ -163,43 +160,52 @@ export function AddDeviceScreen({
     return () => clearTimeout(timer);
   }, [scanState, step]);
 
+  const requestNavigationExit = useCallback(
+    (action?: Parameters<typeof navigation.dispatch>[0]) => {
+      setPendingNavigationAction(action);
+      setExitIntent(action ? "navigation" : "cancel");
+      if (confirmationDirty) {
+        setDiscardOpen(true);
+        return;
+      }
+      setAllowRemoval(true);
+    },
+    [confirmationDirty, navigation],
+  );
+
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (event) => {
+        if (allowRemoval) return;
+
+        event.preventDefault();
+        if (step > 1) {
+          setStep(step === 3 ? 2 : 1);
+          return;
+        }
+        requestNavigationExit(event.data.action);
+      }),
+    [allowRemoval, navigation, requestNavigationExit, step],
+  );
+
   useEffect(() => {
     if (!allowRemoval) return;
-    if (pendingNavigationAction) {
+    if (exitIntent === "navigation" && pendingNavigationAction) {
       navigation.dispatch(pendingNavigationAction);
-    } else if (completedDeviceId) {
+    } else if (exitIntent === "complete" && completedDeviceId) {
       onComplete(completedDeviceId);
-    } else if (exitConfirmed) {
+    } else if (exitIntent === "cancel") {
       onCancel();
     }
   }, [
     allowRemoval,
     completedDeviceId,
-    exitConfirmed,
+    exitIntent,
     navigation,
     onCancel,
     onComplete,
     pendingNavigationAction,
   ]);
-
-  const requestNavigationExit = (action?: NavigationAction) => {
-    if (confirmationDirty) {
-      setPendingNavigationAction(action);
-      setDiscardOpen(true);
-      return;
-    }
-    if (action) setPendingNavigationAction(action);
-    else setExitConfirmed(true);
-    setAllowRemoval(true);
-  };
-
-  usePreventRemove(!allowRemoval, ({ data }) => {
-    if (step > 1) {
-      setStep(step === 3 ? 2 : 1);
-      return;
-    }
-    requestNavigationExit(data.action);
-  });
 
   const requestExit = () => requestNavigationExit();
 
@@ -261,13 +267,20 @@ export function AddDeviceScreen({
     AccessibilityInfo.announceForAccessibility(
       COMPLETION_MESSAGE,
     );
-    setAllowRemoval(true);
+    setPendingNavigationAction(undefined);
+    setExitIntent("complete");
     setCompletedDeviceId(result.deviceId);
+    setAllowRemoval(true);
+  };
+
+  const keepPairing = () => {
+    setDiscardOpen(false);
+    setPendingNavigationAction(undefined);
+    setExitIntent("idle");
   };
 
   const confirmDiscard = () => {
     setDiscardOpen(false);
-    if (!pendingNavigationAction) setExitConfirmed(true);
     setAllowRemoval(true);
   };
 
@@ -632,7 +645,7 @@ export function AddDeviceScreen({
               ref={keepPairingRef}
               variant="outline"
               className="min-h-12"
-              onPress={() => setDiscardOpen(false)}
+              onPress={keepPairing}
             >
               <ButtonText>Keep pairing</ButtonText>
             </Button>

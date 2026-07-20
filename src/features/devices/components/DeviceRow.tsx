@@ -7,12 +7,25 @@ import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 
-import { clampBatteryPercent } from "../device-state";
-import type { RegisteredDevice } from "../types";
+import {
+  clampBatteryPercent,
+  getDeviceAttentionReason,
+  getDeviceOperationLabel,
+} from "../device-state";
+import type { DeviceOperation, RegisteredDevice } from "../types";
 import { DeviceStatusBadge } from "./DeviceStatusBadge";
+
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-ZA", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+const formatLastSync = (value?: string) =>
+  value ? DATE_TIME_FORMAT.format(new Date(value)) : "Never";
 
 type DeviceRowProps = {
   device: RegisteredDevice;
+  activeOperation?: DeviceOperation;
   assignedPlayerName?: string;
   isHighlighted?: boolean;
   onPress: () => void;
@@ -20,6 +33,7 @@ type DeviceRowProps = {
 
 export function DeviceRow({
   device,
+  activeOperation,
   assignedPlayerName,
   isHighlighted = false,
   onPress,
@@ -31,12 +45,19 @@ export function DeviceRow({
   const update = hasUpdate ? ", update available" : "";
   const highlight = isHighlighted ? ", newly added" : "";
   const batteryPercent = clampBatteryPercent(device.batteryPercent);
+  const lastSync = formatLastSync(device.lastSyncedAt);
+  const operationLabel = getDeviceOperationLabel(device.id, activeOperation);
+  const attentionReason = getDeviceAttentionReason(device);
+  const operation = operationLabel ? `, ${operationLabel}` : "";
+  const attention = attentionReason
+    ? `, Attention needed, ${attentionReason}`
+    : "";
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery${assignment}${update}${highlight}`}
+      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery, Last sync ${lastSync}${assignment}${update}${operation}${attention}${highlight}`}
       accessibilityState={{ selected: isHighlighted }}
       className={`min-h-12 flex-row items-center gap-3 px-4 py-3 data-[active=true]:bg-muted ${isHighlighted ? "border border-primary bg-primary/10" : ""}`}
     >
@@ -58,9 +79,22 @@ export function DeviceRow({
         <Text size="xs" className="text-muted-foreground">
           {device.serialNumber}
         </Text>
+        <Text size="xs" className="text-muted-foreground">
+          Last sync · {lastSync}
+        </Text>
         {assignedPlayerName ? (
           <Text size="xs" className="text-muted-foreground">
             {assignedPlayerName}
+          </Text>
+        ) : null}
+        {operationLabel ? (
+          <Text size="xs" bold className="text-primary">
+            {operationLabel}
+          </Text>
+        ) : null}
+        {attentionReason ? (
+          <Text size="xs" bold className="text-destructive">
+            Attention needed · {attentionReason}
           </Text>
         ) : null}
         <DeviceStatusBadge status={device.connectionStatus} hasUpdate={hasUpdate} />

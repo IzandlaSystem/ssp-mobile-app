@@ -6,7 +6,7 @@ import { DeviceDetailsScreen } from "../../../features/devices";
 export default function CoachDeviceDetailsRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const deviceId = Array.isArray(id) ? id[0] : id;
-  const goToHub = useCallback(() => router.replace("/(coach)/device"), []);
+  const goToHub = useCallback(() => router.dismissTo("/(coach)/device"), []);
 
   useEffect(() => {
     if (!deviceId) goToHub();
@@ -18,7 +18,7 @@ export default function CoachDeviceDetailsRoute() {
     <DeviceDetailsScreen
       role="coach"
       deviceId={deviceId}
-      onBack={() => (router.canGoBack() ? router.back() : goToHub())}
+      onBack={goToHub}
       onMissingDevice={goToHub}
     />
   );

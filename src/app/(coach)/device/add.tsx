@@ -7,13 +7,9 @@ export default function CoachAddDeviceRoute() {
   return (
     <AddDeviceScreen
       role="coach"
-      onCancel={() =>
-        router.canGoBack()
-          ? router.back()
-          : router.replace("/(coach)/device")
-      }
+      onCancel={() => router.dismissTo("/(coach)/device")}
       onComplete={(deviceId) =>
-        router.replace({
+        router.dismissTo({
           pathname: "/(coach)/device",
           params: { addedDeviceId: deviceId },
         } as Href)

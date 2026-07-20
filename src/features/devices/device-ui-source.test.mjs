@@ -289,7 +289,7 @@ test("pairing routes fall back to the correct Device Hub", () => {
     const source = read(`src/app/${path}/device/add.tsx`);
     assert.match(source, new RegExp(`role="${role}"`));
     assert.match(source, new RegExp(`/${path.replace(/[()]/g, "\\$&")}/device`));
-    assert.match(source, /router\.canGoBack\(\)/);
+    assert.match(source, /router\.dismissTo\(/);
   }
 });
 
@@ -309,7 +309,7 @@ test("pairing uses one discriminated result and never announces a rejected dupli
 test("native and custom wizard back share step-first removal and supported discard confirmation", () => {
   const source = read("src/features/devices/AddDeviceScreen.tsx");
 
-  assert.match(source, /usePreventRemove/);
+  assert.match(source, /navigation\.addListener\("beforeRemove"/);
   assert.match(source, /step === 3 \? 2 : 1/);
   assert.match(source, /pendingNavigationAction/);
   assert.match(source, /<AlertDialog/);
@@ -318,6 +318,28 @@ test("native and custom wizard back share step-first removal and supported disca
   assert.match(source, /Discard and exit/);
   assert.match(source, /onPress=\{handleBack\}/);
   assert.match(source, /onPress=\{requestExit\}/);
+});
+
+test("Keep pairing and successful completion cannot reuse a stale native removal action", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+
+  assert.match(source, /type ExitIntent = "idle" \| "cancel" \| "navigation" \| "complete"/);
+  assert.match(
+    source,
+    /const keepPairing = \(\) => \{[\s\S]*?setPendingNavigationAction\(undefined\);[\s\S]*?setExitIntent\("idle"\);[\s\S]*?\};/,
+  );
+  assert.match(
+    source,
+    /if \(!result\.ok\)[\s\S]*?setPendingNavigationAction\(undefined\);[\s\S]*?setExitIntent\("complete"\);[\s\S]*?setCompletedDeviceId\(result\.deviceId\);/,
+  );
+  assert.match(source, /<Button[\s\S]*?onPress=\{keepPairing\}[\s\S]*?>[\s\S]*?Keep pairing/);
+});
+
+test("wizard removal uses only public Expo Router navigation APIs", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+  assert.match(source, /navigation\.addListener\("beforeRemove"/);
+  assert.doesNotMatch(source, /expo-router\/build\//);
+  assert.doesNotMatch(source, /usePreventRemove/);
 });
 
 test("pairing completion carries the new ID to a timed accessible Hub highlight", () => {
@@ -338,6 +360,20 @@ test("pairing completion carries the new ID to a timed accessible Hub highlight"
   assert.match(hub, /isHighlighted=\{highlightedDeviceId === device\.id\}/);
   assert.match(row, /accessibilityState=\{\{ selected: isHighlighted \}\}/);
   assert.match(row, /bg-primary\/10/);
+});
+
+test("Add and Details routes collapse to one Hub with direct-entry fallback", () => {
+  for (const path of ["(coach)", "(player)"]) {
+    const addRoute = read(`src/app/${path}/device/add.tsx`);
+    const detailsRoute = read(`src/app/${path}/device/[id].tsx`);
+
+    assert.match(addRoute, /router\.dismissTo\(/);
+    assert.match(addRoute, /params: \{ addedDeviceId: deviceId \}/);
+    assert.doesNotMatch(addRoute, /router\.(?:replace|back|canGoBack)\(/);
+    assert.match(detailsRoute, /router\.dismissTo\(/);
+    assert.match(detailsRoute, /onBack=\{goToHub\}/);
+    assert.doesNotMatch(detailsRoute, /router\.(?:replace|back|canGoBack)\(/);
+  }
 });
 
 test("empty Hub action is a real 48-point button wired to add", () => {
@@ -378,6 +414,22 @@ test("long tracker and player names wrap without truncation contracts", () => {
     /isTruncated|numberOfLines|ellipsizeMode|line-clamp|\btruncate\b/,
   );
   assert.match(row, /className="flex-1 flex-wrap/);
+});
+
+test("device rows show last sync, active operation, attention, and connection text", () => {
+  const row = read("src/features/devices/components/DeviceRow.tsx");
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+  const state = read("src/features/devices/device-state.ts");
+
+  assert.match(row, /Last sync/);
+  assert.match(row, /getDeviceOperationLabel/);
+  assert.match(state, /Syncing/);
+  assert.match(state, /Updating/);
+  assert.match(row, /Attention needed/);
+  assert.match(row, /getDeviceAttentionReason/);
+  assert.match(row, /DeviceStatusBadge/);
+  assert.match(row, /accessibilityLabel=/);
+  assert.match(hub, /activeOperation=\{activeOperation\}/);
 });
 
 test("Device Details exposes requested information and confirmed actions", () => {
@@ -430,13 +482,28 @@ test("Details keeps ownership role copy and assignment result states truthful", 
   assert.match(source, /AccessibilityInfo\.announceForAccessibility\(ASSIGNMENT_MESSAGE\)/);
 });
 
+test("Details exposes a collapsed recoverable Demo connection failure preview", () => {
+  const source = read("src/features/devices/DeviceDetailsScreen.tsx");
+
+  assert.match(source, /useState\(false\)/);
+  assert.match(source, /Preview connection failure/);
+  assert.match(source, /accessibilityState=\{\{ expanded: connectionFailurePreviewOpen \}\}/);
+  assert.match(source, /Demo connection failed\. No hardware was contacted\./);
+  assert.match(source, /accessibilityLiveRegion="polite"/);
+  assert.match(source, /Retry Demo/);
+  assert.match(
+    source,
+    /const retryDemoConnection = \(\) => \{[\s\S]*?connectDevice\(device\.id\)/,
+  );
+  assert.match(source, /onPress=\{retryDemoConnection\}/);
+});
+
 test("detail wrappers normalize IDs and provide fallback navigation", () => {
   for (const path of ["(coach)", "(player)"]) {
     const source = read(`src/app/${path}/device/[id].tsx`);
     assert.match(source, /useLocalSearchParams/);
     assert.match(source, /Array\.isArray\(id\)/);
-    assert.match(source, /router\.canGoBack\(\)/);
-    assert.match(source, /router\.replace/);
+    assert.match(source, /router\.dismissTo\(/);
   }
 });
 
@@ -463,8 +530,14 @@ test("provider cancels its Demo timer and suppresses completion after unmount", 
   const source = read("src/features/devices/DeviceDemoProvider.tsx");
 
   assert.match(source, /mountedRef/);
-  assert.match(source, /pendingTimerRef/);
-  assert.match(source, /pendingResolveRef/);
+  assert.match(
+    source,
+    /useRef<ReturnType<typeof setTimeout> \| undefined>\(\s*undefined,\s*\)/,
+  );
+  assert.match(
+    source,
+    /useRef<\(\(\) => void\) \| undefined>\(undefined\)/,
+  );
   assert.match(source, /clearTimeout\(pendingTimerRef\.current\)/);
   assert.match(source, /if \(!mountedRef\.current\)/);
 });

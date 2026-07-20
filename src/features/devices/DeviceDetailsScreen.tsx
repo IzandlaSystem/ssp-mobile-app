@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { Circle, RadioTower, X } from "lucide-react-native";
+import { ChevronDown, Circle, RadioTower, X } from "lucide-react-native";
 
 import {
   Alert,
@@ -43,6 +43,7 @@ import {
   RadioIndicator,
   RadioLabel,
 } from "@/components/ui/radio";
+import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import {
@@ -151,6 +152,8 @@ export function DeviceDetailsScreen({
   const [selectedPlayerId, setSelectedPlayerId] = useState(UNASSIGNED);
   const [assignmentConfirmation, setAssignmentConfirmation] = useState(false);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
+  const [connectionFailurePreviewOpen, setConnectionFailurePreviewOpen] =
+    useState(false);
 
   useEffect(() => {
     if (!device) onMissingDevice();
@@ -194,6 +197,11 @@ export function DeviceDetailsScreen({
     device.connectionStatus === "connected"
       ? disconnectDevice(device.id)
       : connectDevice(device.id);
+
+  const retryDemoConnection = () => {
+    setConnectionFailurePreviewOpen(false);
+    void connectDevice(device.id);
+  };
 
   const openRename = () => {
     if (busy) return;
@@ -382,6 +390,53 @@ export function DeviceDetailsScreen({
               {connectionStatus === "connected" ? "Disconnect" : "Connect"}
             </ButtonText>
           </Button>
+          {connectionStatus === "disconnected" ? (
+            <VStack
+              space="sm"
+              className="rounded-xl border border-border bg-card p-4"
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: connectionFailurePreviewOpen }}
+                accessibilityLabel="Preview connection failure"
+                className="min-h-12 justify-center"
+                onPress={() =>
+                  setConnectionFailurePreviewOpen((open) => !open)
+                }
+              >
+                <HStack space="sm" className="items-center">
+                  <Text bold className="flex-1 text-card-foreground">
+                    Preview connection failure
+                  </Text>
+                  <Icon
+                    as={ChevronDown}
+                    size="sm"
+                    className="text-muted-foreground"
+                  />
+                </HStack>
+              </Pressable>
+              {connectionFailurePreviewOpen ? (
+                <Alert
+                  variant="destructive"
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  <VStack space="sm" className="flex-1">
+                    <AlertText>
+                      Demo connection failed. No hardware was contacted.
+                    </AlertText>
+                    <Button
+                      variant="outline"
+                      className="min-h-12"
+                      onPress={retryDemoConnection}
+                    >
+                      <ButtonText>Retry Demo</ButtonText>
+                    </Button>
+                  </VStack>
+                </Alert>
+              ) : null}
+            </VStack>
+          ) : null}
           <HStack space="md" className="items-start">
             <VStack space="xs" className="flex-1">
               <Button

@@ -278,6 +278,7 @@ export function DeviceHubScreen({
                 <DeviceRow
                   key={device.id}
                   device={device}
+                  activeOperation={activeOperation}
                   assignedPlayerName={
                     role === "coach"
                       ? getAssignmentLabel(device, players)

@@ -6,7 +6,7 @@ import { DeviceDetailsScreen } from "../../../features/devices";
 export default function PlayerDeviceDetailsRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const deviceId = Array.isArray(id) ? id[0] : id;
-  const goToHub = useCallback(() => router.replace("/(player)/device"), []);
+  const goToHub = useCallback(() => router.dismissTo("/(player)/device"), []);
 
   useEffect(() => {
     if (!deviceId) goToHub();
@@ -18,7 +18,7 @@ export default function PlayerDeviceDetailsRoute() {
     <DeviceDetailsScreen
       role="player"
       deviceId={deviceId}
-      onBack={() => (router.canGoBack() ? router.back() : goToHub())}
+      onBack={goToHub}
       onMissingDevice={goToHub}
     />
   );

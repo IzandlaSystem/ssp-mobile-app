@@ -61,8 +61,10 @@ export function DeviceDemoProvider({
   // ponytail: one Demo operation at a time; use per-device queues only for real hardware.
   const operationLocked = useRef(false);
   const mountedRef = useRef(true);
-  const pendingTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const pendingResolveRef = useRef<() => void>();
+  const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const pendingResolveRef = useRef<(() => void) | undefined>(undefined);
   const stateRef = useRef(state);
   const devices = selectVisibleDevices(state, role);
   const getDevice = (deviceId: string) =>

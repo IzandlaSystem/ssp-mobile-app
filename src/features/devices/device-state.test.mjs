@@ -323,6 +323,59 @@ test("assignment labels distinguish missing roster players from unassigned track
   );
 });
 
+test("row operation labels expose syncing and updating only for targeted running devices", () => {
+  const runningSync = {
+    kind: "sync-all",
+    deviceIds: ["device-1", "device-3"],
+    status: "running",
+    message: "Demo operation in progress",
+  };
+  const runningUpdate = {
+    ...runningSync,
+    kind: "update",
+    deviceIds: ["device-1"],
+  };
+
+  assert.equal(
+    stateModule.getDeviceOperationLabel("device-1", runningSync),
+    "Syncing",
+  );
+  assert.equal(
+    stateModule.getDeviceOperationLabel("device-1", runningUpdate),
+    "Updating",
+  );
+  assert.equal(
+    stateModule.getDeviceOperationLabel("device-2", runningSync),
+    undefined,
+  );
+  assert.equal(
+    stateModule.getDeviceOperationLabel("device-1", {
+      ...runningSync,
+      status: "succeeded",
+    }),
+    undefined,
+  );
+});
+
+test("row attention semantics distinguish critical battery and full storage", () => {
+  const state = stateModule.createInitialDeviceState();
+  const healthy = state.devices.find(({ id }) => id === "device-3");
+  const critical = state.devices.find(({ id }) => id === "device-4");
+
+  assert.equal(
+    stateModule.getDeviceAttentionReason(critical),
+    "Critical battery",
+  );
+  assert.equal(
+    stateModule.getDeviceAttentionReason({
+      ...healthy,
+      sessionSlotsUsed: healthy.sessionSlotsTotal,
+    }),
+    "Storage full",
+  );
+  assert.equal(stateModule.getDeviceAttentionReason(healthy), undefined);
+});
+
 test("disconnecting updates shared device state with truthful activity", () => {
   let state = stateModule.createInitialDeviceState();
   state = stateModule.deviceReducer(state, {

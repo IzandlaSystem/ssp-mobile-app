@@ -5,6 +5,7 @@ import type {
   AddDeviceResult,
   DeviceAction,
   DeviceActivity,
+  DeviceOperation,
   DeviceRole,
   DeviceState,
   DiscoveredDevice,
@@ -120,6 +121,34 @@ export type BatteryLevel = "healthy" | "warning" | "critical";
 
 export const getBatteryLevel = (percent: number): BatteryLevel =>
   percent <= 10 ? "critical" : percent <= 20 ? "warning" : "healthy";
+
+export const getDeviceOperationLabel = (
+  deviceId: string,
+  operation?: DeviceOperation,
+): "Syncing" | "Updating" | undefined => {
+  if (
+    operation?.status !== "running" ||
+    !operation.deviceIds.includes(deviceId)
+  ) {
+    return undefined;
+  }
+  if (operation.kind === "sync" || operation.kind === "sync-all") {
+    return "Syncing";
+  }
+  if (operation.kind === "update" || operation.kind === "update-all") {
+    return "Updating";
+  }
+  return undefined;
+};
+
+export const getDeviceAttentionReason = (
+  device: RegisteredDevice,
+): "Critical battery" | "Storage full" | undefined => {
+  if (getBatteryLevel(clampBatteryPercent(device.batteryPercent)) === "critical") {
+    return "Critical battery";
+  }
+  return getRemainingSessionSlots(device) === 0 ? "Storage full" : undefined;
+};
 
 export function validateDeviceName(value: string): string | undefined {
   if (!value.trim()) return "Enter a device name";
