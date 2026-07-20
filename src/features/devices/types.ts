@@ -42,6 +42,20 @@ export type DiscoveredDevice = {
 
 export type MockPlayerOption = { id: string; name: string };
 
+export type AddDeviceInput = {
+  discoveryId: string;
+  name: string;
+  role: DeviceRole;
+  playerId?: string;
+};
+
+export type AddDeviceResult =
+  | { ok: true; deviceId: string }
+  | {
+      ok: false;
+      reason: "already-registered" | "device-not-found" | "invalid-name";
+    };
+
 export type DeviceOperation = {
   kind: OperationKind;
   deviceIds: string[];
@@ -58,7 +72,7 @@ export type DeviceState = {
 
 export type DeviceAction =
   | { type: "deviceAdded"; discoveryId: string; name: string; role: DeviceRole; playerId?: string }
-  | { type: "deviceAssigned"; deviceId: string; playerId?: string }
+  | { type: "deviceAssigned"; deviceId: string; playerId?: string; role: DeviceRole }
   | { type: "deviceRenamed"; deviceId: string; name: string }
   | { type: "connectionChanged"; deviceId: string; status: ConnectionStatus; at: string }
   | { type: "deviceSynced"; deviceId: string; at: string }

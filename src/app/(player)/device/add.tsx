@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import type { Href } from "expo-router";
 
 import { AddDeviceScreen } from "../../../features/devices";
 
@@ -11,7 +12,12 @@ export default function PlayerAddDeviceRoute() {
           ? router.back()
           : router.replace("/(player)/device")
       }
-      onComplete={() => router.replace("/(player)/device")}
+      onComplete={(deviceId) =>
+        router.replace({
+          pathname: "/(player)/device",
+          params: { addedDeviceId: deviceId },
+        } as Href)
+      }
     />
   );
 }

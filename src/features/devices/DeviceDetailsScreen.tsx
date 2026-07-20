@@ -3,6 +3,10 @@ import { AccessibilityInfo } from "react-native";
 import { Circle, RadioTower, X } from "lucide-react-native";
 
 import {
+  Alert,
+  AlertText,
+} from "@/components/ui/alert";
+import {
   AlertDialog,
   AlertDialogBackdrop,
   AlertDialogBody,
@@ -53,6 +57,7 @@ import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
 import { SessionCapacity } from "./components/SessionCapacity";
 import {
   clampBatteryPercent,
+  getAssignmentLabel,
   getBatteryLevel,
   getWarrantyStatus,
   validateDeviceName,
@@ -61,6 +66,8 @@ import { useDeviceDemo } from "./DeviceDemoProvider";
 import type { DeviceRole, WarrantyStatus } from "./types";
 
 const UNASSIGNED = "unassigned";
+const ASSIGNMENT_MESSAGE =
+  "Demo assignment saved. No hardware was contacted.";
 const DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" });
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-ZA", {
   dateStyle: "medium",
@@ -142,6 +149,7 @@ export function DeviceDetailsScreen({
   const [renameError, setRenameError] = useState<string>();
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState(UNASSIGNED);
+  const [assignmentConfirmation, setAssignmentConfirmation] = useState(false);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
 
   useEffect(() => {
@@ -172,9 +180,7 @@ export function DeviceDetailsScreen({
   const operationMessage = operationTargetsDevice
     ? activeOperation?.message
     : undefined;
-  const assignedPlayerName =
-    players.find((player) => player.id === device.assignedPlayerId)?.name ??
-    "Unassigned";
+  const assignedPlayerName = getAssignmentLabel(device, players);
   const batteryPercent = clampBatteryPercent(device.batteryPercent);
   const batteryLevel = getBatteryLevel(batteryPercent);
   const warrantyStatus = getWarrantyStatus(device.warrantyExpiresAt, new Date());
@@ -211,6 +217,7 @@ export function DeviceDetailsScreen({
   const openAssignment = () => {
     if (busy) return;
     setSelectedPlayerId(device.assignedPlayerId ?? UNASSIGNED);
+    setAssignmentConfirmation(false);
     setAssignmentOpen(true);
   };
 
@@ -221,6 +228,8 @@ export function DeviceDetailsScreen({
       selectedPlayerId === UNASSIGNED ? undefined : selectedPlayerId,
     );
     setAssignmentOpen(false);
+    setAssignmentConfirmation(true);
+    AccessibilityInfo.announceForAccessibility(ASSIGNMENT_MESSAGE);
   };
 
   const confirmUnlink = () => {
@@ -305,18 +314,19 @@ export function DeviceDetailsScreen({
               value={formatDate(device.registeredAt)}
             />
             <DeviceInfoRow
-              label="Organisation"
-              value={
-                device.organisationId === "org-izandla"
-                  ? "Izandla Academy"
-                  : "Personal account"
-              }
+              label={role === "player" ? "Account" : "Organisation"}
+              value={role === "player" ? "Personal account" : "Izandla Academy"}
             />
             {role === "coach" ? (
               <HStack className="min-h-12 items-center justify-between border-t border-border px-4 py-3">
                 <VStack space="xs" className="flex-1">
                   <Text className="text-muted-foreground">Assigned player</Text>
                   <Text className="text-foreground">{assignedPlayerName}</Text>
+                  {assignedPlayerName === "Player unavailable" ? (
+                    <Text size="xs" className="text-muted-foreground">
+                      This player is no longer available in the roster.
+                    </Text>
+                  ) : null}
                 </VStack>
                 <Button
                   variant="outline"
@@ -327,6 +337,14 @@ export function DeviceDetailsScreen({
                   <ButtonText>Assign player</ButtonText>
                 </Button>
               </HStack>
+            ) : null}
+            {assignmentConfirmation ? (
+              <Alert
+                accessibilityLiveRegion="polite"
+                className="border-t border-border"
+              >
+                <AlertText>{ASSIGNMENT_MESSAGE}</AlertText>
+              </Alert>
             ) : null}
           </VStack>
         </VStack>

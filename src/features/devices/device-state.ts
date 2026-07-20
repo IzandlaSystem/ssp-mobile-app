@@ -1,10 +1,14 @@
 // @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension.
-import { ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES } from "./mock-devices.ts";
+import { ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES, PERSONAL_ACCOUNT_ID } from "./mock-devices.ts";
 import type {
+  AddDeviceInput,
+  AddDeviceResult,
   DeviceAction,
   DeviceActivity,
   DeviceRole,
   DeviceState,
+  DiscoveredDevice,
+  MockPlayerOption,
   RegisteredDevice,
   WarrantyStatus,
 } from "./types";
@@ -59,6 +63,30 @@ export function selectVisibleDevices(
   );
 }
 
+export const selectDiscoveredDevices = (
+  state: DeviceState,
+): DiscoveredDevice[] =>
+  state.discoveredDevices.map((discovered) => ({
+    ...discovered,
+    registered: state.devices.some(
+      (device) => device.serialNumber === discovered.serialNumber,
+    ),
+  }));
+
+export const selectRolePlayers = (state: DeviceState, role: DeviceRole) =>
+  role === "coach" ? state.players : [];
+
+export const getAssignmentLabel = (
+  device: RegisteredDevice,
+  players: MockPlayerOption[],
+) => {
+  if (!device.assignedPlayerId) return "Unassigned";
+  return (
+    players.find((player) => player.id === device.assignedPlayerId)?.name ??
+    "Player unavailable"
+  );
+};
+
 export const selectSyncEligibleIds = (state: DeviceState, role: DeviceRole) =>
   selectVisibleDevices(state, role)
     .filter((device) => device.connectionStatus === "connected")
@@ -98,19 +126,40 @@ export function validateDeviceName(value: string): string | undefined {
   return value.trim().length > 40 ? "Use 40 characters or fewer" : undefined;
 }
 
+export function getDeviceAddResult(
+  state: DeviceState,
+  input: AddDeviceInput,
+): AddDeviceResult {
+  const discovered = state.discoveredDevices.find(
+    (device) => device.id === input.discoveryId,
+  );
+  if (!discovered) return { ok: false, reason: "device-not-found" };
+  if (
+    state.devices.some(
+      (device) => device.serialNumber === discovered.serialNumber,
+    )
+  ) {
+    return { ok: false, reason: "already-registered" };
+  }
+  if (validateDeviceName(input.name)) {
+    return { ok: false, reason: "invalid-name" };
+  }
+  return { ok: true, deviceId: `registered-${input.discoveryId}` };
+}
+
 export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceState {
   switch (action.type) {
     case "deviceAdded": {
       const discovered = state.discoveredDevices.find(
         (device) => device.id === action.discoveryId,
       );
-      if (!discovered || discovered.registered || validateDeviceName(action.name)) {
+      const result = getDeviceAddResult(state, action);
+      if (!discovered || !result.ok) {
         return state;
       }
 
       const isPlayer = action.role === "player";
-      const deviceId = `registered-${action.discoveryId}`;
-      if (state.devices.some((device) => device.id === deviceId)) return state;
+      const deviceId = result.deviceId;
 
       const name = action.name.trim();
       const assignedPlayerId = isPlayer ? ACTIVE_PLAYER_ID : action.playerId;
@@ -119,7 +168,9 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
         name,
         model: discovered.model,
         serialNumber: discovered.serialNumber,
-        organisationId: ACTIVE_ORGANISATION_ID,
+        organisationId: isPlayer
+          ? PERSONAL_ACCOUNT_ID
+          : ACTIVE_ORGANISATION_ID,
         ...(isPlayer ? { ownerPlayerId: ACTIVE_PLAYER_ID } : {}),
         ...(assignedPlayerId ? { assignedPlayerId } : {}),
         connectionStatus: "disconnected",
@@ -138,6 +189,7 @@ export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceS
       return { ...state, devices: [...state.devices, device] };
     }
     case "deviceAssigned":
+      if (action.role !== "coach") return state;
       return updateDevice(state, action.deviceId, (device) =>
         addActivity(
           { ...device, assignedPlayerId: action.playerId },

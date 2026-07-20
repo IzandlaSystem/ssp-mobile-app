@@ -14,12 +14,14 @@ import { DeviceStatusBadge } from "./DeviceStatusBadge";
 type DeviceRowProps = {
   device: RegisteredDevice;
   assignedPlayerName?: string;
+  isHighlighted?: boolean;
   onPress: () => void;
 };
 
 export function DeviceRow({
   device,
   assignedPlayerName,
+  isHighlighted = false,
   onPress,
 }: DeviceRowProps) {
   const hasUpdate =
@@ -27,21 +29,23 @@ export function DeviceRow({
     device.availableFirmwareVersion !== device.firmwareVersion;
   const assignment = assignedPlayerName ? `, assigned to ${assignedPlayerName}` : "";
   const update = hasUpdate ? ", update available" : "";
+  const highlight = isHighlighted ? ", newly added" : "";
   const batteryPercent = clampBatteryPercent(device.batteryPercent);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery${assignment}${update}`}
-      className="min-h-12 active:opacity-70 flex-row items-center gap-3 px-4 py-3"
+      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery${assignment}${update}${highlight}`}
+      accessibilityState={{ selected: isHighlighted }}
+      className={`min-h-12 flex-row items-center gap-3 px-4 py-3 data-[active=true]:bg-muted ${isHighlighted ? "border border-primary bg-primary/10" : ""}`}
     >
       <HStack className="h-8 w-8 items-center justify-center rounded-lg bg-muted">
         <Icon as={Smartphone} size="sm" className="text-muted-foreground" />
       </HStack>
       <VStack space="xs" className="min-w-0 flex-1">
-        <HStack space="sm" className="items-center justify-between">
-          <Text size="md" bold isTruncated className="flex-1 text-foreground">
+        <HStack space="sm" className="flex-1 flex-wrap items-start justify-between">
+          <Text size="md" bold className="min-w-0 flex-1 text-foreground">
             {device.name}
           </Text>
           <HStack space="xs" className="items-center">

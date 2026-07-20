@@ -1,5 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
+import { useNavigation } from "expo-router";
+import {
+  usePreventRemove,
+  type NavigationAction,
+} from "expo-router/build/react-navigation/native";
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,6 +15,15 @@ import {
 } from "lucide-react-native";
 
 import { Badge, BadgeText } from "@/components/ui/badge";
+import { Alert, AlertText } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from "@/components/ui/alert-dialog";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
@@ -56,6 +70,8 @@ import type { DeviceRole, DiscoveredDevice } from "./types";
 const SCAN_DELAY_MS = 650;
 const COMPLETION_MESSAGE =
   "Device added in Demo mode. No Bluetooth connection was made.";
+const ADD_FAILURE_MESSAGE =
+  "Already registered. Choose another tracker before adding.";
 
 const SIGNAL_LABEL: Record<DiscoveredDevice["signal"], string> = {
   strong: "Strong signal",
@@ -114,7 +130,9 @@ export function AddDeviceScreen({
   onComplete,
 }: AddDeviceScreenProps) {
   const { discoveredDevices, players, addDevice } = useDeviceDemo();
+  const navigation = useNavigation();
   const toast = useToast();
+  const keepPairingRef = useRef<React.ElementRef<typeof Button>>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedId, setSelectedId] = useState<string>();
   const [deviceName, setDeviceName] = useState("");
@@ -123,6 +141,14 @@ export function AddDeviceScreen({
   const [scanState, setScanState] = useState<ScanState>("scanning");
   const [showTroubleshooting, setShowTroubleshooting] = useState(false);
   const [showScanPreview, setShowScanPreview] = useState(false);
+  const [confirmationDirty, setConfirmationDirty] = useState(false);
+  const [addError, setAddError] = useState<string>();
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [allowRemoval, setAllowRemoval] = useState(false);
+  const [exitConfirmed, setExitConfirmed] = useState(false);
+  const [completedDeviceId, setCompletedDeviceId] = useState<string>();
+  const [pendingNavigationAction, setPendingNavigationAction] =
+    useState<NavigationAction>();
 
   const selectedDevice = discoveredDevices.find(
     (device) => device.id === selectedId,
@@ -137,12 +163,52 @@ export function AddDeviceScreen({
     return () => clearTimeout(timer);
   }, [scanState, step]);
 
+  useEffect(() => {
+    if (!allowRemoval) return;
+    if (pendingNavigationAction) {
+      navigation.dispatch(pendingNavigationAction);
+    } else if (completedDeviceId) {
+      onComplete(completedDeviceId);
+    } else if (exitConfirmed) {
+      onCancel();
+    }
+  }, [
+    allowRemoval,
+    completedDeviceId,
+    exitConfirmed,
+    navigation,
+    onCancel,
+    onComplete,
+    pendingNavigationAction,
+  ]);
+
+  const requestNavigationExit = (action?: NavigationAction) => {
+    if (confirmationDirty) {
+      setPendingNavigationAction(action);
+      setDiscardOpen(true);
+      return;
+    }
+    if (action) setPendingNavigationAction(action);
+    else setExitConfirmed(true);
+    setAllowRemoval(true);
+  };
+
+  usePreventRemove(!allowRemoval, ({ data }) => {
+    if (step > 1) {
+      setStep(step === 3 ? 2 : 1);
+      return;
+    }
+    requestNavigationExit(data.action);
+  });
+
+  const requestExit = () => requestNavigationExit();
+
   const handleBack = () => {
     if (step > 1) {
       setStep(step === 3 ? 2 : 1);
       return;
     }
-    onCancel();
+    requestExit();
   };
 
   const handleStartScan = () => {
@@ -155,6 +221,8 @@ export function AddDeviceScreen({
     setSelectedId(device.id);
     setDeviceName(`SSP-S1 ${device.serialNumber.slice(-4)}`);
     setNameError(undefined);
+    setAddError(undefined);
+    setConfirmationDirty(true);
     setStep(3);
   };
 
@@ -167,11 +235,20 @@ export function AddDeviceScreen({
       return;
     }
 
-    const deviceId = addDevice({
+    const result = addDevice({
       discoveryId: selectedId,
       name: deviceName,
       playerId,
     });
+    if (!result.ok) {
+      const message =
+        result.reason === "already-registered"
+          ? ADD_FAILURE_MESSAGE
+          : "Device could not be added in Demo mode. Try the simulated scan again.";
+      setAddError(message);
+      AccessibilityInfo.announceForAccessibility(message);
+      return;
+    }
     toast.show({
       placement: "top",
       render: ({ id }) => (
@@ -182,9 +259,16 @@ export function AddDeviceScreen({
       ),
     });
     AccessibilityInfo.announceForAccessibility(
-      "Device added in Demo mode. No Bluetooth connection was made.",
+      COMPLETION_MESSAGE,
     );
-    onComplete(deviceId);
+    setAllowRemoval(true);
+    setCompletedDeviceId(result.deviceId);
+  };
+
+  const confirmDiscard = () => {
+    setDiscardOpen(false);
+    if (!pendingNavigationAction) setExitConfirmed(true);
+    setAllowRemoval(true);
   };
 
   return (
@@ -262,7 +346,7 @@ export function AddDeviceScreen({
                 <Button
                   variant="outline"
                   className="min-h-12 w-full"
-                  onPress={onCancel}
+                  onPress={requestExit}
                 >
                   <ButtonText>Cancel</ButtonText>
                 </Button>
@@ -432,6 +516,8 @@ export function AddDeviceScreen({
                     onChangeText={(value) => {
                       setDeviceName(value);
                       setNameError(undefined);
+                      setAddError(undefined);
+                      setConfirmationDirty(true);
                     }}
                     onSubmitEditing={handleAddDevice}
                   />
@@ -453,9 +539,11 @@ export function AddDeviceScreen({
                   <Select
                     selectedValue={playerId ?? "unassigned"}
                     initialLabel="Unassigned"
-                    onValueChange={(value) =>
-                      setPlayerId(value === "unassigned" ? undefined : value)
-                    }
+                    onValueChange={(value) => {
+                      setPlayerId(value === "unassigned" ? undefined : value);
+                      setAddError(undefined);
+                      setConfirmationDirty(true);
+                    }}
                   >
                     <SelectTrigger
                       size="xl"
@@ -496,6 +584,16 @@ export function AddDeviceScreen({
                 </HStack>
               )}
 
+              {addError ? (
+                <Alert
+                  variant="destructive"
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  <AlertText>{addError}</AlertText>
+                </Alert>
+              ) : null}
+
               <Button
                 className="min-h-12 w-full"
                 isDisabled={!selectedDevice}
@@ -507,6 +605,47 @@ export function AddDeviceScreen({
           ) : null}
         </VStack>
       </DashboardScreen>
+
+      <AlertDialog
+        isOpen={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        initialFocusRef={keepPairingRef}
+      >
+        <AlertDialogBackdrop />
+        <AlertDialogContent accessibilityLabelledBy="discard-pairing-title">
+          <AlertDialogHeader>
+            <Heading
+              nativeID="discard-pairing-title"
+              size="lg"
+              className="text-foreground"
+            >
+              Discard pairing changes?
+            </Heading>
+          </AlertDialogHeader>
+          <AlertDialogBody className="py-4">
+            <Text className="text-muted-foreground">
+              Your selected tracker and confirmation details will be lost.
+            </Text>
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <Button
+              ref={keepPairingRef}
+              variant="outline"
+              className="min-h-12"
+              onPress={() => setDiscardOpen(false)}
+            >
+              <ButtonText>Keep pairing</ButtonText>
+            </Button>
+            <Button
+              variant="destructive"
+              className="min-h-12"
+              onPress={confirmDiscard}
+            >
+              <ButtonText>Discard and exit</ButtonText>
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </KeyboardAvoidingView>
   );
 }

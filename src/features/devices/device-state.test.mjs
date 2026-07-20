@@ -61,6 +61,7 @@ test("adding, assigning, renaming, syncing, updating, connecting, and unlinking 
     type: "deviceAssigned",
     deviceId: added.id,
     playerId: "p2",
+    role: "coach",
   });
   state = stateModule.deviceReducer(state, {
     type: "deviceRenamed",
@@ -120,6 +121,33 @@ test("registered discoveries cannot be registered twice", () => {
   });
 
   assert.equal(nextState, state);
+});
+
+test("first pairing registers the current serial and repeated pairing returns an explicit failure", () => {
+  let state = stateModule.createInitialDeviceState();
+  const input = {
+    discoveryId: "nearby-2",
+    name: "Training tracker",
+    role: "coach",
+  };
+
+  const firstResult = stateModule.getDeviceAddResult(state, input);
+  assert.deepEqual(firstResult, {
+    ok: true,
+    deviceId: "registered-nearby-2",
+  });
+
+  state = stateModule.deviceReducer(state, { type: "deviceAdded", ...input });
+  assert.equal(
+    stateModule
+      .selectDiscoveredDevices(state)
+      .find(({ id }) => id === input.discoveryId).registered,
+    true,
+  );
+  assert.deepEqual(stateModule.getDeviceAddResult(state, input), {
+    ok: false,
+    reason: "already-registered",
+  });
 });
 
 test("capacity, warranty, and name validation expose user-facing semantics", () => {
@@ -236,7 +264,7 @@ test("bulk updates change only connected update-eligible visible devices", () =>
   );
 });
 
-test("player additions always use the active player and unknown unlinks preserve state", () => {
+test("player additions use personal account ownership and unknown unlinks preserve state", () => {
   const registeredAt = "2026-07-19T09:00:00.000Z";
   const state = stateModule.createInitialDeviceState();
   const addedState = stateModule.deviceReducer(state, {
@@ -254,8 +282,45 @@ test("player additions always use the active player and unknown unlinks preserve
 
   assert.equal(added.ownerPlayerId, fixtures.ACTIVE_PLAYER_ID);
   assert.equal(added.assignedPlayerId, fixtures.ACTIVE_PLAYER_ID);
+  assert.equal(added.organisationId, fixtures.PERSONAL_ACCOUNT_ID);
   assert.equal(added.registeredAt, registeredAt);
   assert.equal(unlinkedState, addedState);
+});
+
+test("player context exposes no roster and cannot assign even an owned tracker", () => {
+  const state = stateModule.createInitialDeviceState();
+  assert.equal(stateModule.selectRolePlayers(state, "coach").length, 4);
+  assert.deepEqual(stateModule.selectRolePlayers(state, "player"), []);
+
+  const nextState = stateModule.deviceReducer(state, {
+    type: "deviceAssigned",
+    deviceId: "device-1",
+    playerId: "p3",
+    role: "player",
+  });
+  assert.equal(nextState, state);
+});
+
+test("assignment labels distinguish missing roster players from unassigned trackers", () => {
+  const state = stateModule.createInitialDeviceState();
+  const assigned = state.devices.find(({ id }) => id === "device-2");
+  const unassigned = state.devices.find(({ id }) => id === "device-4");
+
+  assert.equal(
+    stateModule.getAssignmentLabel(assigned, state.players),
+    "L. Adams",
+  );
+  assert.equal(
+    stateModule.getAssignmentLabel(
+      { ...assigned, assignedPlayerId: "missing-player" },
+      state.players,
+    ),
+    "Player unavailable",
+  );
+  assert.equal(
+    stateModule.getAssignmentLabel(unassigned, state.players),
+    "Unassigned",
+  );
 });
 
 test("disconnecting updates shared device state with truthful activity", () => {
@@ -317,6 +382,7 @@ test("repeated rename and assignment activity keeps unique keys", () => {
       type: "deviceAssigned",
       deviceId: "device-1",
       playerId,
+      role: "coach",
     });
   }
 

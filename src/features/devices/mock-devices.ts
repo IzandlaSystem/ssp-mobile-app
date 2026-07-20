@@ -2,6 +2,7 @@ import type { DiscoveredDevice, MockPlayerOption, RegisteredDevice } from "./typ
 
 export const ACTIVE_ORGANISATION_ID = "org-izandla";
 export const ACTIVE_PLAYER_ID = "p1";
+export const PERSONAL_ACCOUNT_ID = "account-personal";
 
 export const MOCK_DEVICE_PLAYERS: MockPlayerOption[] = [
   { id: "p1", name: "S. Mokoena" },
@@ -96,7 +97,7 @@ export const MOCK_REGISTERED_DEVICES: RegisteredDevice[] = [
     name: "Personal Training Unit",
     model: "SSP-S1",
     serialNumber: "SSP-S1-0062",
-    organisationId: "org-personal",
+    organisationId: PERSONAL_ACCOUNT_ID,
     ownerPlayerId: ACTIVE_PLAYER_ID,
     connectionStatus: "disconnected",
     batteryPercent: 66,

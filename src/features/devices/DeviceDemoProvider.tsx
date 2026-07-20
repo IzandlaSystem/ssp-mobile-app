@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useReducer,
   useRef,
   type ReactNode,
@@ -9,11 +10,16 @@ import {
 import {
   createInitialDeviceState,
   deviceReducer,
+  getDeviceAddResult,
+  selectDiscoveredDevices,
+  selectRolePlayers,
   selectSyncEligibleIds,
   selectUpdateEligibleIds,
   selectVisibleDevices,
 } from "./device-state";
 import type {
+  AddDeviceInput,
+  AddDeviceResult,
   DeviceOperation,
   DeviceRole,
   DiscoveredDevice,
@@ -23,9 +29,6 @@ import type {
 
 const DEMO_DELAY_MS = 650;
 
-const wait = () =>
-  new Promise<void>((resolve) => setTimeout(resolve, DEMO_DELAY_MS));
-
 export type DeviceDemoContextValue = {
   role: DeviceRole;
   devices: RegisteredDevice[];
@@ -33,7 +36,7 @@ export type DeviceDemoContextValue = {
   players: MockPlayerOption[];
   activeOperation?: DeviceOperation;
   getDevice: (deviceId: string) => RegisteredDevice | undefined;
-  addDevice: (input: { discoveryId: string; name: string; playerId?: string }) => string;
+  addDevice: (input: Omit<AddDeviceInput, "role">) => AddDeviceResult;
   renameDevice: (deviceId: string, name: string) => void;
   assignDevice: (deviceId: string, playerId?: string) => void;
   unlinkDevice: (deviceId: string) => void;
@@ -57,9 +60,41 @@ export function DeviceDemoProvider({
   const [state, dispatch] = useReducer(deviceReducer, undefined, createInitialDeviceState);
   // ponytail: one Demo operation at a time; use per-device queues only for real hardware.
   const operationLocked = useRef(false);
+  const mountedRef = useRef(true);
+  const pendingTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const pendingResolveRef = useRef<() => void>();
+  const stateRef = useRef(state);
   const devices = selectVisibleDevices(state, role);
   const getDevice = (deviceId: string) =>
     devices.find((device) => device.id === deviceId);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (pendingTimerRef.current) {
+        clearTimeout(pendingTimerRef.current);
+        pendingTimerRef.current = undefined;
+      }
+      pendingResolveRef.current?.();
+      pendingResolveRef.current = undefined;
+      operationLocked.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  const wait = () =>
+    new Promise<void>((resolve) => {
+      pendingResolveRef.current = resolve;
+      pendingTimerRef.current = setTimeout(() => {
+        pendingTimerRef.current = undefined;
+        pendingResolveRef.current = undefined;
+        resolve();
+      }, DEMO_DELAY_MS);
+    });
 
   const runOperation = async (
     kind: DeviceOperation["kind"],
@@ -79,6 +114,10 @@ export function DeviceDemoProvider({
       },
     });
     await wait();
+    if (!mountedRef.current) {
+      operationLocked.current = false;
+      return;
+    }
     const at = new Date().toISOString();
     onSuccess(at);
     dispatch({
@@ -96,13 +135,17 @@ export function DeviceDemoProvider({
   const value: DeviceDemoContextValue = {
     role,
     devices,
-    discoveredDevices: state.discoveredDevices,
-    players: state.players,
+    discoveredDevices: selectDiscoveredDevices(state),
+    players: selectRolePlayers(state, role),
     activeOperation: state.activeOperation,
     getDevice,
     addDevice: ({ discoveryId, name, playerId }) => {
-      dispatch({ type: "deviceAdded", discoveryId, name, playerId, role });
-      return `registered-${discoveryId}`;
+      const action = { type: "deviceAdded", discoveryId, name, playerId, role } as const;
+      const result = getDeviceAddResult(stateRef.current, action);
+      if (!result.ok) return result;
+      stateRef.current = deviceReducer(stateRef.current, action);
+      dispatch(action);
+      return result;
     },
     renameDevice: (deviceId, name) => {
       if (getDevice(deviceId) && !operationLocked.current) {
@@ -110,8 +153,14 @@ export function DeviceDemoProvider({
       }
     },
     assignDevice: (deviceId, playerId) => {
+      if (role !== "coach") return;
       if (getDevice(deviceId) && !operationLocked.current) {
-        dispatch({ type: "deviceAssigned", deviceId, playerId });
+        dispatch({
+          type: "deviceAssigned",
+          deviceId,
+          playerId,
+          role,
+        });
       }
     },
     unlinkDevice: (deviceId) => {

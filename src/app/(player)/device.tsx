@@ -1,9 +1,14 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import type { Href } from "expo-router";
 
 import { DeviceHubScreen } from "../../features/devices";
 
 export default function PlayerDeviceScreen() {
+  const params = useLocalSearchParams<{ addedDeviceId?: string | string[] }>();
+  const addedDeviceId = Array.isArray(params.addedDeviceId)
+    ? params.addedDeviceId[0]
+    : params.addedDeviceId;
+
   return (
     <DeviceHubScreen
       role="player"
@@ -13,6 +18,7 @@ export default function PlayerDeviceScreen() {
           : router.replace("/(player)/(tabs)/profile")
       }
       onAdd={() => router.push("/(player)/device/add" as Href)}
+      highlightedDeviceId={addedDeviceId}
       onOpenDevice={(id) =>
         router.push({
           pathname: "/(player)/device/[id]",

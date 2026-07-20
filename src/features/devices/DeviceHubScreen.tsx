@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Plus, RadioTower } from "lucide-react-native";
 
 import { Alert, AlertIcon, AlertText } from "@/components/ui/alert";
@@ -16,7 +16,11 @@ import {
   SectionHeader,
 } from "../../components/dashboard";
 
-import { selectSyncEligibleIds, selectUpdateEligibleIds } from "./device-state";
+import {
+  getAssignmentLabel,
+  selectSyncEligibleIds,
+  selectUpdateEligibleIds,
+} from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { DeviceRow } from "./components/DeviceRow";
 import { useDeviceDemo } from "./DeviceDemoProvider";
@@ -27,6 +31,7 @@ export type DeviceHubScreenProps = {
   onBack: () => void;
   onAdd: () => void;
   onOpenDevice: (deviceId: string) => void;
+  highlightedDeviceId?: string;
 };
 
 type PreviewBulkOutcome = "none" | "partial" | "failed";
@@ -36,11 +41,15 @@ export function DeviceHubScreen({
   onBack,
   onAdd,
   onOpenDevice,
+  highlightedDeviceId: initialHighlightedDeviceId,
 }: DeviceHubScreenProps) {
   const [previewBulkOutcome, setPreviewBulkOutcome] =
     useState<PreviewBulkOutcome>("none");
   const [previewBulkRevision, setPreviewBulkRevision] = useState(0);
   const [previewBulkStatesOpen, setPreviewBulkStatesOpen] = useState(false);
+  const [highlightedDeviceId, setHighlightedDeviceId] = useState(
+    initialHighlightedDeviceId,
+  );
   const {
     devices,
     discoveredDevices,
@@ -75,6 +84,12 @@ export function DeviceHubScreen({
   const retryPreviewBulk = () => {
     setPreviewBulkRevision((revision) => revision + 1);
   };
+
+  useEffect(() => {
+    if (!highlightedDeviceId) return;
+    const timer = setTimeout(() => setHighlightedDeviceId(undefined), 1800);
+    return () => clearTimeout(timer);
+  }, [highlightedDeviceId]);
 
   return (
     <DashboardScreen
@@ -244,11 +259,19 @@ export function DeviceHubScreen({
             title={role === "coach" ? "Organisation devices" : "My trackers"}
           />
           {devices.length === 0 ? (
-            <EmptyState
-              icon={RadioTower}
-              title="Add your first device"
-              subtitle="Add an SSP tracker to see it here."
-            />
+            <VStack space="md">
+              <EmptyState
+                icon={RadioTower}
+                title="No devices yet"
+                subtitle="Add an SSP tracker to see it here."
+              />
+              <Button
+                className="min-h-12 w-full"
+                onPress={onAdd}
+              >
+                <ButtonText>Add your first device</ButtonText>
+              </Button>
+            </VStack>
           ) : (
             <VStack className="overflow-hidden rounded-xl border border-border bg-card">
               {devices.map((device) => (
@@ -257,10 +280,10 @@ export function DeviceHubScreen({
                   device={device}
                   assignedPlayerName={
                     role === "coach"
-                      ? players.find((player) => player.id === device.assignedPlayerId)
-                          ?.name ?? "Unassigned"
+                      ? getAssignmentLabel(device, players)
                       : undefined
                   }
+                  isHighlighted={highlightedDeviceId === device.id}
                   onPress={() => onOpenDevice(device.id)}
                 />
               ))}

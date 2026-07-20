@@ -75,7 +75,7 @@ test("status, progress, and device native props stay accessible and supported", 
   const state = read("src/features/devices/device-state.ts");
   assert.match(
     state,
-    /^\/\/ @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension\.\nimport \{ ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES \} from "\.\/mock-devices\.ts";$/m,
+    /^\/\/ @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension\.\nimport \{ ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES, PERSONAL_ACCOUNT_ID \} from "\.\/mock-devices\.ts";$/m,
   );
   assert.doesNotMatch(state, /from "\.\/types\.ts"/);
   assert.doesNotMatch(
@@ -221,7 +221,7 @@ test("Hub makes Coach assignment explicit while Player rows omit assignment", ()
   const row = read("src/features/devices/components/DeviceRow.tsx");
   assert.match(
     hub,
-    /role === "coach"[\s\S]*?players\.find\([\s\S]*?\?\.name\s*\?\?\s*"Unassigned"[\s\S]*?: undefined/,
+    /role === "coach"[\s\S]*?getAssignmentLabel\(device, players\)[\s\S]*?: undefined/,
   );
   assert.match(
     row,
@@ -293,6 +293,61 @@ test("pairing routes fall back to the correct Device Hub", () => {
   }
 });
 
+test("pairing uses one discriminated result and never announces a rejected duplicate", () => {
+  const provider = read("src/features/devices/DeviceDemoProvider.tsx");
+  const add = read("src/features/devices/AddDeviceScreen.tsx");
+
+  assert.match(provider, /addDevice: \(input:[\s\S]*?\) => AddDeviceResult/);
+  assert.match(provider, /getDeviceAddResult/);
+  assert.match(add, /const result = addDevice\(/);
+  assert.match(add, /if \(!result\.ok\)/);
+  assert.match(add, /Already registered/);
+  assert.ok(add.indexOf("if (!result.ok)") < add.indexOf("toast.show"));
+  assert.ok(add.indexOf("if (!result.ok)") < add.indexOf("announceForAccessibility(\n      COMPLETION_MESSAGE"));
+});
+
+test("native and custom wizard back share step-first removal and supported discard confirmation", () => {
+  const source = read("src/features/devices/AddDeviceScreen.tsx");
+
+  assert.match(source, /usePreventRemove/);
+  assert.match(source, /step === 3 \? 2 : 1/);
+  assert.match(source, /pendingNavigationAction/);
+  assert.match(source, /<AlertDialog/);
+  assert.match(source, /Discard pairing changes\?/);
+  assert.match(source, /Keep pairing/);
+  assert.match(source, /Discard and exit/);
+  assert.match(source, /onPress=\{handleBack\}/);
+  assert.match(source, /onPress=\{requestExit\}/);
+});
+
+test("pairing completion carries the new ID to a timed accessible Hub highlight", () => {
+  const hub = read("src/features/devices/DeviceHubScreen.tsx");
+  const row = read("src/features/devices/components/DeviceRow.tsx");
+
+  for (const path of ["(coach)", "(player)"]) {
+    const addRoute = read(`src/app/${path}/device/add.tsx`);
+    const hubRoute = read(`src/app/${path}/device.tsx`);
+    assert.match(addRoute, /onComplete=\{\(deviceId\) =>/);
+    assert.match(addRoute, /params: \{ addedDeviceId: deviceId \}/);
+    assert.match(hubRoute, /useLocalSearchParams/);
+    assert.match(hubRoute, /highlightedDeviceId=\{addedDeviceId\}/);
+  }
+  assert.match(hub, /highlightedDeviceId\?: string/);
+  assert.match(hub, /setTimeout/);
+  assert.match(hub, /clearTimeout/);
+  assert.match(hub, /isHighlighted=\{highlightedDeviceId === device\.id\}/);
+  assert.match(row, /accessibilityState=\{\{ selected: isHighlighted \}\}/);
+  assert.match(row, /bg-primary\/10/);
+});
+
+test("empty Hub action is a real 48-point button wired to add", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+  assert.match(
+    source,
+    /<EmptyState[\s\S]*?<Button[\s\S]*?className="[^"]*min-h-12[^"]*"[\s\S]*?onPress=\{onAdd\}[\s\S]*?<ButtonText>Add your first device<\/ButtonText>/,
+  );
+});
+
 test("pairing name errors are announced and associated with the input", () => {
   const source = read("src/features/devices/AddDeviceScreen.tsx");
   assert.match(source, /AccessibilityInfo\.announceForAccessibility\(error\)/);
@@ -314,6 +369,15 @@ test("pairing assignment announces its visible selection and name is required", 
   );
   assert.match(source, />\s*Device name\s*<\/FormControlLabelText>/);
   assert.doesNotMatch(source, /Device name \(optional\)/);
+});
+
+test("long tracker and player names wrap without truncation contracts", () => {
+  const row = read("src/features/devices/components/DeviceRow.tsx");
+  assert.doesNotMatch(
+    row,
+    /isTruncated|numberOfLines|ellipsizeMode|line-clamp|\btruncate\b/,
+  );
+  assert.match(row, /className="flex-1 flex-wrap/);
 });
 
 test("Device Details exposes requested information and confirmed actions", () => {
@@ -355,6 +419,17 @@ test("Device Details rows wrap labels and values on narrow layouts", () => {
   assert.doesNotMatch(source, /<InfoRow/);
 });
 
+test("Details keeps ownership role copy and assignment result states truthful", () => {
+  const source = read("src/features/devices/DeviceDetailsScreen.tsx");
+
+  assert.match(source, /role === "player"[\s\S]*?"Personal account"/);
+  assert.match(source, /getAssignmentLabel/);
+  assert.match(source, /Player unavailable/);
+  assert.match(source, /Demo assignment saved\. No hardware was contacted\./);
+  assert.match(source, /accessibilityLiveRegion="polite"/);
+  assert.match(source, /AccessibilityInfo\.announceForAccessibility\(ASSIGNMENT_MESSAGE\)/);
+});
+
 test("detail wrappers normalize IDs and provide fallback navigation", () => {
   for (const path of ["(coach)", "(player)"]) {
     const source = read(`src/app/${path}/device/[id].tsx`);
@@ -382,6 +457,24 @@ test("Details disconnects through shared provider state without a local timer", 
   );
   assert.match(hub, /device=\{device\}/);
   assert.doesNotMatch(details, /connectionOverride|localConnection|setTimeout/);
+});
+
+test("provider cancels its Demo timer and suppresses completion after unmount", () => {
+  const source = read("src/features/devices/DeviceDemoProvider.tsx");
+
+  assert.match(source, /mountedRef/);
+  assert.match(source, /pendingTimerRef/);
+  assert.match(source, /pendingResolveRef/);
+  assert.match(source, /clearTimeout\(pendingTimerRef\.current\)/);
+  assert.match(source, /if \(!mountedRef\.current\)/);
+});
+
+test("Player provider exposes no roster and assignment remains Coach-only", () => {
+  const source = read("src/features/devices/DeviceDemoProvider.tsx");
+
+  assert.match(source, /players: selectRolePlayers\(state, role\)/);
+  assert.match(source, /assignDevice:[\s\S]*?if \(role !== "coach"\) return;/);
+  assert.match(source, /role,\s*\}\);/);
 });
 
 test("management actions cannot race a running hardware operation", () => {
