@@ -1,11 +1,5 @@
 // @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension.
-import {
-  ACTIVE_ORGANISATION_ID,
-  ACTIVE_PLAYER_ID,
-  MOCK_DEVICE_PLAYERS,
-  MOCK_DISCOVERED_DEVICES,
-  MOCK_REGISTERED_DEVICES,
-} from "./mock-devices.ts";
+import { ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES } from "./mock-devices.ts";
 import type {
   DeviceAction,
   DeviceActivity,

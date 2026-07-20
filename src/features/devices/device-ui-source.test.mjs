@@ -75,7 +75,7 @@ test("status, progress, and device native props stay accessible and supported", 
   const state = read("src/features/devices/device-state.ts");
   assert.match(
     state,
-    /@ts-expect-error -- Node's native TypeScript test runner requires the explicit extension\.[\s\S]*?from "\.\/mock-devices\.ts"/,
+    /^\/\/ @ts-expect-error -- Node's native TypeScript test runner requires the explicit extension\.\nimport \{ ACTIVE_ORGANISATION_ID, ACTIVE_PLAYER_ID, MOCK_DEVICE_PLAYERS, MOCK_DISCOVERED_DEVICES, MOCK_REGISTERED_DEVICES \} from "\.\/mock-devices\.ts";$/m,
   );
   assert.doesNotMatch(state, /from "\.\/types\.ts"/);
   assert.doesNotMatch(
