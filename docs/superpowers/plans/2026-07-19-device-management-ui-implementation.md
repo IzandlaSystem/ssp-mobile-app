@@ -1395,7 +1395,7 @@ git commit -m "fix: polish device management across platforms"
 
 If inspection requires no source fixes, commit only the completed checklist and Visual QA Results with message `docs: record device management visual QA`.
 
-Task 8 commit: `6aa4932`
+Task 8 commits: `6aa4932`, `fcb04de`, `3a0f652`, `e5a4fc7`, `3e4bf73`, `22a4cc8` — scoped code approved; verification gaps remain documented below
 
 ## Final Completion Gate
 
