@@ -1405,7 +1405,7 @@ Task 8 commit: `6aa4932`
 - [x] Pairing has power-on, simulated discovery, and confirmation steps.
 - [x] Device Details contains all requested stats, capacity, warranty, activity, and management actions.
 - [x] Every hardware-dependent operation is visibly and audibly identified as Demo behaviour.
-- [x] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings.
+- [ ] Direct route entry and back navigation work without unmatched routes or unhandled navigator warnings — iOS passed; Android cold direct entry remained blank/splash in the final pass.
 - [ ] Automated verification passes — focused tests passed 46/46 and touched-file lint, Expo web export, and diff checks passed; TypeScript still reports only out-of-scope Gluestack/dashboard diagnostics after all Device Management diagnostics were cleared.
 - [x] iPhone 17 and Android visual QA results are recorded.
 - [x] No BLE, backend, persistence, firmware, app-identifier, or unrelated UI changes were introduced.
@@ -1413,11 +1413,12 @@ Task 8 commit: `6aa4932`
 ## Visual QA Results
 
 - iPhone 17 simulator: base flows PASS; adaptive/accessibility gate incomplete — iOS 26.4 Coach/Player flows, actions, dialogs, direct route, dark mode, maximum Dynamic Type, long names, keyboard layout, and Computer Use AX labels were inspected; spoken VoiceOver traversal was not captured
-- Android emulator and API level: PARTIAL — Pixel 9, Android 17/API 37 cleanly reattached and rendered the SSP app; Coach Hub, pairing Steps 1–3, Details, and the fixed Disconnect transition passed, while dialogs, direct back, Player scope, and the complete adaptive matrix remain incomplete
-- Light/dark themes: incomplete — iOS passed; Android night-mode app content was not captured reliably after reconfiguration
+- Android emulator and API level: base flows PASS except cold direct-entry back fallback — Coach pairing completed with a new Hub row; assignment/unlink dialogs were inspected and cancelled; Player Hub showed exactly two device rows with no assignment control, and Player Details had no assignment control
+- Light/dark themes: PASS — stable Android dark content was captured and night mode restored to `no`
 - Largest text: incomplete — iOS maximum accessibility size passed; Android large-text app content was not captured reliably
-- VoiceOver/TalkBack: incomplete — Computer Use AX and UIAutomator exposed required labels, but no spoken screen-reader traversal was captured, so this is not called PASS
-- Reduced motion: incomplete — settings were applied and restored; stable Android app content was not captured in the reduced-motion state
+- VoiceOver/TalkBack: incomplete — TalkBack was bound and representative Details/Hub focus traversal reached the Expo accessibility window; UIAutomator exposed required labels, but spoken audio was not captured, so this is not called PASS
+- Reduced motion: PASS — stable Android Player Hub content was captured at animation scales `0/0/0`, then restored to `null/1.0/1.0`
+- Keyboard behavior: PASS — Android rename kept its field and actions visible above the emulator keyboard surface
 - Landscape: unavailable by app design — committed `app.json` locks orientation to portrait
-- Direct-route back fallback: PASS on iOS; incomplete on Android
+- Direct-route back fallback: PASS on iOS; incomplete on Android because cold detail entry stayed blank/splash and required an Expo root relaunch before role routes rendered
 - Remaining device-feature defects: None reproduced after replacing the Android-invalid `status` accessibility role; remaining items are verification gaps
