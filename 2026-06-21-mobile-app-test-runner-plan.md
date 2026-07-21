@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- All new files in `src/types/`, `src/services/`, `src/context/`, `src/app/` within `/Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App/`
+- All new files in `src/types/`, `src/services/`, `src/context/`, `src/app/` within `/Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App/`
 - Only `src/app/_layout.tsx` is modified (to add 5th tab); all other existing files are untouched
 - Test only implemented firmware features: Device Status, Session Control (START/STOP), A-GPS Inject, DFU Control
 - Follow "Dark Sporty Performance" design system: `#0A0A0B` background, `#14171F` containers, `#00E5FF` accents, `#A3FF00` success, `#FF3B30` errors, 4px border-radius, Inter font
@@ -130,13 +130,13 @@ export const GNSS_STATE_NAMES: Record<number, string> = {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/types/test.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/types/test.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/types/test.ts
 git commit -m "feat: add test runner type definitions"
 ```
@@ -363,13 +363,13 @@ export class TestRunner {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/testRunner.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/testRunner.ts`
 Expected: No TypeScript errors (may show warnings about `any` types for bleManager — acceptable for now).
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/testRunner.ts
 git commit -m "feat: add TestRunner service core class"
 ```
@@ -997,13 +997,13 @@ export function createDeviceStatusTests(bleManager: any): TestCase[] {
 
 - [ ] **Step 3: Verify both files compile**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/testCases/connectionTests.ts src/services/testCases/deviceStatusTests.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/testCases/connectionTests.ts src/services/testCases/deviceStatusTests.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/testCases/connectionTests.ts src/services/testCases/deviceStatusTests.ts
 git commit -m "feat: add connection and device status test cases"
 ```
@@ -1501,13 +1501,13 @@ export function createDfuControlTests(bleManager: any): TestCase[] {
 
 - [ ] **Step 4: Verify all three files compile**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/testCases/sessionControlTests.ts src/services/testCases/agpsInjectTests.ts src/services/testCases/dfuControlTests.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/testCases/sessionControlTests.ts src/services/testCases/agpsInjectTests.ts src/services/testCases/dfuControlTests.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/testCases/sessionControlTests.ts src/services/testCases/agpsInjectTests.ts src/services/testCases/dfuControlTests.ts
 git commit -m "feat: add session control, A-GPS inject, and DFU control test cases"
 ```
@@ -1687,13 +1687,13 @@ export function useTestRunner(): TestRunnerContextValue {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/context/TestRunnerContext.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/context/TestRunnerContext.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/context/TestRunnerContext.tsx
 git commit -m "feat: add TestRunnerContext for test state management"
 ```
@@ -2238,13 +2238,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/test-runner.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/test-runner.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/test-runner.tsx
 git commit -m "feat: add test runner screen UI"
 ```
@@ -2294,13 +2294,13 @@ import { TestRunnerProvider } from '../context/TestRunnerContext';
 
 - [ ] **Step 3: Verify the app builds**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx expo export --platform web --dump-sourcemap 2>&1 | head -30`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx expo export --platform web --dump-sourcemap 2>&1 | head -30`
 Expected: Build succeeds without errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/_layout.tsx
 git commit -m "feat: wire up test runner tab and provider in layout"
 ```
@@ -2314,7 +2314,7 @@ git commit -m "feat: wire up test runner tab and provider in layout"
 
 - [ ] **Step 1: Start the Expo dev server**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx expo start`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx expo start`
 Expected: Dev server starts, QR code displayed.
 
 - [ ] **Step 2: Verify Test Runner tab appears**
@@ -2351,7 +2351,7 @@ Tap "Run DFU Control Tests" — verify Alert dialog appears with warning text. T
 - [ ] **Step 7: Commit verification notes**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add -A
 git commit -m "docs: add test runner verification notes"
 ```

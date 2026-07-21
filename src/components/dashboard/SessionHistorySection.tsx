@@ -7,6 +7,7 @@ import {
 } from "lucide-react-native";
 
 import { Badge, BadgeText } from "@/components/ui/badge";
+import { Box } from "@/components/ui/box";
 import { Card } from "@/components/ui/card";
 import { Divider } from "@/components/ui/divider";
 import { HStack } from "@/components/ui/hstack";
@@ -51,15 +52,13 @@ export function SessionHistorySection({
             {sessions.length} recorded sessions
           </Text>
         </VStack>
-        <Icon
-          as={ChevronDown}
-          size="md"
-          className={
-            expanded
-              ? "rotate-180 text-muted-foreground"
-              : "text-muted-foreground"
-          }
-        />
+        <Box style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }] }}>
+          <Icon
+            as={ChevronDown}
+            size="md"
+            className="text-muted-foreground"
+          />
+        </Box>
       </Pressable>
 
       {expanded ? (

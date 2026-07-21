@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- All new files in `src/types/`, `src/services/`, `src/components/ui/`, `src/app/`, `src/constants/` within `/Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App/`
+- All new files in `src/types/`, `src/services/`, `src/components/ui/`, `src/app/`, `src/constants/` within `/Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App/`
 - Only `src/app/_layout.tsx` is modified (add 4 tabs + BleProvider); all other existing files are untouched
 - Dark-only design system — no light theme support
 - No per-feature React contexts — single BleContext for BLE state, useTestRunner hook for test state
@@ -143,13 +143,13 @@ export interface BleState {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/types.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/types.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/types.ts
 git commit -m "feat: add shared type definitions"
 ```
@@ -217,13 +217,13 @@ export const STATUS_COLORS: Record<string, string> = {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/constants/theme.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/constants/theme.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/constants/theme.ts
 git commit -m "feat: add Kinetic Technical design tokens"
 ```
@@ -451,13 +451,13 @@ export function useBle() {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/ble.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/ble.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/ble.ts
 git commit -m "feat: add BLE foundation (bleManager + BleProvider + useBle)"
 ```
@@ -532,13 +532,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 3: Verify both files compile**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/components/ui/status-badge.tsx src/components/ui/technical-chip.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/components/ui/status-badge.tsx src/components/ui/technical-chip.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/components/ui/status-badge.tsx src/components/ui/technical-chip.tsx
 git commit -m "feat: add StatusBadge and TechnicalChip shared components"
 ```
@@ -669,13 +669,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 3: Verify both files compile**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/components/ui/glow-button.tsx src/components/ui/data-card.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/components/ui/glow-button.tsx src/components/ui/data-card.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/components/ui/glow-button.tsx src/components/ui/data-card.tsx
 git commit -m "feat: add GlowButton and DataCard shared components"
 ```
@@ -783,13 +783,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 3: Verify both files compile**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/components/ui/accordion-section.tsx src/components/ui/connection-bar.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/components/ui/accordion-section.tsx src/components/ui/connection-bar.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/components/ui/accordion-section.tsx src/components/ui/connection-bar.tsx
 git commit -m "feat: add AccordionSection and ConnectionBar shared components"
 ```
@@ -957,13 +957,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 3: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/index.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/index.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/index.tsx
 git commit -m "feat: add Device Pairing screen"
 ```
@@ -1090,13 +1090,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/tracking.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/tracking.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/tracking.tsx
 git commit -m "feat: add Live Tracking screen"
 ```
@@ -1224,13 +1224,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/history.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/history.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/history.tsx
 git commit -m "feat: add Session History screen"
 ```
@@ -1332,13 +1332,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/diagnostics.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/diagnostics.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/diagnostics.tsx
 git commit -m "feat: add Maintenance Diagnostics screen"
 ```
@@ -1528,13 +1528,13 @@ export function useTestRunner(bleManager: any): TestRunnerState {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/testRunner.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/testRunner.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/testRunner.ts
 git commit -m "feat: add TestRunner service and useTestRunner hook"
 ```
@@ -2007,13 +2007,13 @@ export function createDfuControlTests(bleManager: any): TestCase[] {
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/services/testCases.ts`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/services/testCases.ts`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/services/testCases.ts
 git commit -m "feat: add all 26 test cases"
 ```
@@ -2218,13 +2218,13 @@ const styles = StyleSheet.create({
 
 - [ ] **Step 2: Verify the file compiles**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit src/app/test-runner.tsx`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit src/app/test-runner.tsx`
 Expected: No TypeScript errors.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/test-runner.tsx
 git commit -m "feat: add Test Runner screen"
 ```
@@ -2318,13 +2318,13 @@ export default function TabLayout() {
 
 - [ ] **Step 3: Verify the app builds**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx tsc --noEmit`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx tsc --noEmit`
 Expected: No TypeScript errors.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add src/app/_layout.tsx
 git commit -m "feat: wire up 5-tab layout with BleProvider"
 ```
@@ -2338,7 +2338,7 @@ git commit -m "feat: wire up 5-tab layout with BleProvider"
 
 - [ ] **Step 1: Start Expo dev server**
 
-Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App && npx expo start`
+Run: `cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App && npx expo start`
 Expected: Dev server starts, QR code displayed.
 
 - [ ] **Step 2: Verify all 5 tabs appear**
@@ -2368,7 +2368,7 @@ Navigate to Tests tab. Verify category sections render. Verify Run All button re
 - [ ] **Step 8: Commit verification**
 
 ```bash
-cd /Users/nduzi/Documents/IzandlaSystems/SSP-Hardware-Expo-App
+cd /Users/nduzi/Documents/IzandlaSystems/SSP-Mobile-App
 git add -A
 git commit -m "chore: end-to-end verification complete"
 ```

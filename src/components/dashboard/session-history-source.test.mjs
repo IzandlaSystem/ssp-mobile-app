@@ -23,6 +23,12 @@ test("session history exposes expansion and row accessibility", () => {
   assert.match(source, /getSessionDurationMinutes/);
 });
 
+test("session history rotates a wrapper instead of the Android SVG icon", () => {
+  const source = read("src/components/dashboard/SessionHistorySection.tsx");
+  assert.match(source, /rotate: expanded \? "180deg" : "0deg"/);
+  assert.doesNotMatch(source, /rotate-180/);
+});
+
 test("detail UI includes bounded navigation, heatmap legend, and role metrics", () => {
   const detail = read("src/components/dashboard/SessionDetailScreen.tsx");
   const heatmap = read("src/components/dashboard/FootballPitchHeatmap.tsx");
@@ -58,6 +64,26 @@ test("heatmap SVG definitions are instance scoped and keep markings on top", () 
     heatmap.indexOf("<PitchMarkings />") >
       heatmap.indexOf("key={`kernel-${session.id}-${index}`}"),
   );
+});
+
+test("role routes supply stable role and replace adjacent session IDs", () => {
+  const coachPath = "src/app/(coach)/session/[id].tsx";
+  const playerPath = "src/app/(player)/session/[id].tsx";
+  assert.ok(fs.existsSync(coachPath), `Missing route: ${coachPath}`);
+  assert.ok(fs.existsSync(playerPath), `Missing route: ${playerPath}`);
+
+  const coach = read(coachPath);
+  const player = read(playerPath);
+  assert.match(coach, /role="coach"/);
+  assert.match(coach, /\/\(coach\)\/\(tabs\)\/analytics/);
+  assert.match(player, /role="player"/);
+  assert.match(player, /\/\(player\)\/\(tabs\)\/analytics/);
+  for (const source of [coach, player]) {
+    assert.match(source, /\.\.\/\.\.\/\.\.\/components\/dashboard/);
+    assert.match(source, /useLocalSearchParams/);
+    assert.match(source, /router\.replace/);
+    assert.doesNotMatch(source, /router\.back/);
+  }
 });
 
 test("heatmap matches the approved charcoal reference treatment", () => {

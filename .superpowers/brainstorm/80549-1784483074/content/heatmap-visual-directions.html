@@ -1,0 +1,97 @@
+<style>
+  .heat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:24px; }
+  .heat-card { border:1px solid var(--border); border-radius:18px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+  .heat-card:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(15,23,42,.12); }
+  .heat-card.selected { border-color:#22c55e; box-shadow:0 0 0 2px rgba(34,197,94,.2),0 14px 34px rgba(15,23,42,.12); }
+  .pitch-shell { padding:14px; background:linear-gradient(145deg,#071711,#102a20); }
+  .pitch-shell svg { width:100%; height:auto; display:block; border-radius:12px; }
+  .heat-copy { padding:16px 16px 18px; }
+  .heat-copy h3 { margin:0 0 7px; display:flex; align-items:center; gap:8px; }
+  .heat-copy p { margin:0; color:var(--muted); line-height:1.45; font-size:14px; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.04em; color:#086d35; background:#dcfce7; border-radius:999px; padding:4px 8px; }
+  .legend { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:var(--muted); }
+  .legend-bar { width:92px; height:7px; border-radius:999px; background:linear-gradient(90deg,#22d3ee,#22c55e,#fde047,#f97316,#ef4444); }
+  .decision-note { margin-top:20px; padding:14px 16px; border-radius:14px; background:rgba(34,197,94,.08); color:var(--text); font-size:14px; }
+  @media (max-width: 900px) { .heat-grid { grid-template-columns:1fr; } }
+</style>
+
+<h2>Which heatmap should define SSP sessions?</h2>
+<p class="subtitle">All three use the same mock GPS points. Select the direction that feels most credible, premium, and useful.</p>
+
+<div class="heat-grid">
+  <div class="heat-card card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="pitch-shell">
+      <svg viewBox="0 0 360 224" role="img" aria-label="Smooth sports science density heatmap">
+        <defs>
+          <linearGradient id="fieldA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#115c3f"/><stop offset="1" stop-color="#0a3f2d"/></linearGradient>
+          <radialGradient id="lowA"><stop stop-color="#22d3ee" stop-opacity=".78"/><stop offset=".48" stop-color="#22c55e" stop-opacity=".48"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="midA"><stop stop-color="#fde047" stop-opacity=".92"/><stop offset=".42" stop-color="#f59e0b" stop-opacity=".64"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hotA"><stop stop-color="#fff7b2"/><stop offset=".18" stop-color="#ef4444" stop-opacity=".98"/><stop offset=".58" stop-color="#f97316" stop-opacity=".62"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>
+          <clipPath id="clipA"><rect x="10" y="10" width="340" height="204" rx="10"/></clipPath>
+        </defs>
+        <rect x="10" y="10" width="340" height="204" rx="10" fill="url(#fieldA)"/>
+        <g opacity=".12"><rect x="10" y="10" width="42.5" height="204" fill="#fff"/><rect x="95" y="10" width="42.5" height="204" fill="#fff"/><rect x="180" y="10" width="42.5" height="204" fill="#fff"/><rect x="265" y="10" width="42.5" height="204" fill="#fff"/></g>
+        <g clip-path="url(#clipA)" style="mix-blend-mode:screen">
+          <ellipse cx="88" cy="76" rx="72" ry="58" fill="url(#lowA)"/>
+          <ellipse cx="137" cy="139" rx="68" ry="62" fill="url(#midA)"/>
+          <ellipse cx="189" cy="102" rx="74" ry="64" fill="url(#hotA)"/>
+          <ellipse cx="240" cy="138" rx="68" ry="56" fill="url(#hotA)" opacity=".85"/>
+          <ellipse cx="286" cy="72" rx="62" ry="54" fill="url(#midA)"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="2">
+          <rect x="10" y="10" width="340" height="204" rx="10"/><path d="M180 10v204"/><circle cx="180" cy="112" r="31"/><circle cx="180" cy="112" r="2" fill="#fff"/>
+          <path d="M10 57h55v110H10M350 57h-55v110h55M10 82h22v60H10M350 82h-22v60h22"/>
+        </g>
+      </svg>
+    </div>
+    <div class="heat-copy">
+      <h3>A · Smooth density <span class="tag">Recommended</span></h3>
+      <p>Gaussian-style fields blend into continuous activity zones. Pitch lines stay readable above the heat, giving a professional sports-science feel.</p>
+      <div class="legend"><span>Low</span><span class="legend-bar"></span><span>High</span></div>
+    </div>
+  </div>
+
+  <div class="heat-card card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="pitch-shell">
+      <svg viewBox="0 0 360 224" role="img" aria-label="Contour zone heatmap">
+        <defs><linearGradient id="fieldB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#155d42"/><stop offset="1" stop-color="#093c2c"/></linearGradient></defs>
+        <rect x="10" y="10" width="340" height="204" rx="10" fill="url(#fieldB)"/>
+        <g fill="none" stroke-linejoin="round">
+          <path d="M70 45C112 28 155 50 167 79s-8 55-37 65-70 5-89-26 0-59 29-73Z" stroke="#22d3ee" stroke-width="22" opacity=".2"/>
+          <path d="M98 59c30-11 58 6 63 28s-12 41-37 44-52-9-54-31 8-34 28-41Z" stroke="#fde047" stroke-width="18" opacity=".46"/>
+          <path d="M211 74c38-22 89-5 98 33s-24 67-64 65-71-29-60-61 9-23 26-37Z" stroke="#f97316" stroke-width="26" opacity=".36"/>
+          <path d="M230 89c25-12 55 0 60 23s-14 43-40 43-48-19-43-39 8-19 23-27Z" stroke="#ef4444" stroke-width="18" opacity=".72"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"><rect x="10" y="10" width="340" height="204" rx="10"/><path d="M180 10v204"/><circle cx="180" cy="112" r="31"/><circle cx="180" cy="112" r="2" fill="#fff"/><path d="M10 57h55v110H10M350 57h-55v110h55M10 82h22v60H10M350 82h-22v60h22"/></g>
+      </svg>
+    </div>
+    <div class="heat-copy">
+      <h3>B · Contour zones</h3>
+      <p>Layered isobands make intensity boundaries explicit. Excellent for tactical analysis, but less natural and more diagrammatic.</p>
+      <div class="legend"><span>Low</span><span class="legend-bar"></span><span>High</span></div>
+    </div>
+  </div>
+
+  <div class="heat-card card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="pitch-shell">
+      <svg viewBox="0 0 360 224" role="img" aria-label="GPS route and hotspot heatmap">
+        <defs>
+          <linearGradient id="fieldC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#105a3d"/><stop offset="1" stop-color="#093d2c"/></linearGradient>
+          <radialGradient id="hotC"><stop stop-color="#fff7b2"/><stop offset=".2" stop-color="#ef4444" stop-opacity=".95"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="10" y="10" width="340" height="204" rx="10" fill="url(#fieldC)"/>
+        <polyline points="73,61 104,114 139,167 173,83 197,131 228,69 251,118 284,169 231,144 185,102 116,90 73,61" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+        <g style="mix-blend-mode:screen"><circle cx="173" cy="83" r="44" fill="url(#hotC)"/><circle cx="251" cy="118" r="48" fill="url(#hotC)"/><circle cx="139" cy="167" r="36" fill="url(#hotC)" opacity=".72"/></g>
+        <g fill="#e0f2fe" stroke="#0369a1" stroke-width="2"><circle cx="73" cy="61" r="5"/><circle cx="104" cy="114" r="4"/><circle cx="139" cy="167" r="4"/><circle cx="173" cy="83" r="5"/><circle cx="197" cy="131" r="4"/><circle cx="228" cy="69" r="4"/><circle cx="251" cy="118" r="5"/><circle cx="284" cy="169" r="4"/></g>
+        <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"><rect x="10" y="10" width="340" height="204" rx="10"/><path d="M180 10v204"/><circle cx="180" cy="112" r="31"/><circle cx="180" cy="112" r="2" fill="#fff"/><path d="M10 57h55v110H10M350 57h-55v110h55M10 82h22v60H10M350 82h-22v60h22"/></g>
+      </svg>
+    </div>
+    <div class="heat-copy">
+      <h3>C · Route + hotspots</h3>
+      <p>Shows the sampled GPS path with high-intensity events layered on top. Most literal, but can become visually noisy with real session data.</p>
+      <div class="legend"><span>Low</span><span class="legend-bar"></span><span>High</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="decision-note"><strong>My recommendation:</strong> A. It reads as a true heatmap, scales cleanly from mock points to dense SportTracker GPS samples, and avoids presenting an interpolated line as an exact player route.</div>

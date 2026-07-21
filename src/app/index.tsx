@@ -10,6 +10,7 @@ import { getUserRole } from "../lib/session";
 // persisted completion flag. The var lives in .env.local (gitignored), so it
 // is absent from production builds and returning users skip onboarding there.
 const FORCE_ONBOARDING = process.env.EXPO_PUBLIC_FORCE_ONBOARDING === "true";
+const FORCE_DASHBOARD = process.env.EXPO_PUBLIC_FORCE_DASHBOARD === "true";
 
 // Entry gate: skip onboarding for returning users, otherwise show it. When
 // onboarding is complete, route into the role-specific dashboard (coach or
@@ -18,9 +19,12 @@ export default function Index() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (FORCE_DASHBOARD) {
+      router.replace("/(coach)/(tabs)/home");
+      return;
+    }
     if (FORCE_ONBOARDING) {
       router.replace("/onboarding");
-      setReady(true);
       return;
     }
     isOnboardingComplete().then(async (complete) => {

@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# local npm cache (workaround for root-owned global cache)
+.npm-cache/
+
 # Expo
 .expo/
 dist/

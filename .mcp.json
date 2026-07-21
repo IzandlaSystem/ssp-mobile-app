@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gluestack": {
+      "command": "node",
+      "args": ["/Users/nduzi/Documents/IzandlaSystems/gluestack-mcp/index.js"]
+    },
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=xpnygnqdqoaqskjzaibd"
+    }
+  }
+}

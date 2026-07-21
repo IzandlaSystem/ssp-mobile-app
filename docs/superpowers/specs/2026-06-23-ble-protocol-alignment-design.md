@@ -680,7 +680,7 @@ void ble_notify_gnss_fix(const gnss_fix_t *fix) {
 
 #### 4.3.1 New UUID Constant
 
-Add to [`types.ts`](../SSP-Hardware-Expo-App/src/types.ts:62):
+Add to [`types.ts`](../SSP-Mobile-App/src/types.ts:62):
 
 ```typescript
 export const CHAR_LIVE_DATA = '00000008-1234-5678-9ABC-DEF012345678';
@@ -910,8 +910,8 @@ A future enhancement could allow the app to write a configuration byte to charac
 - [Firmware GNSS header](../SSP-S1/src/modules/gnss/gnss_module.h) — `gnss_fix_t`
 - [Firmware session manager](../SSP-S1/src/modules/session/session_manager.h) — `session_header_t`, `session_data_point_t`, `session_get_list()`
 - [Firmware storage module](../SSP-S1/src/modules/storage/storage_module.h) — `storage_read_session()`, `storage_list_sessions()`, `storage_delete_session()`
-- [App types](../SSP-Hardware-Expo-App/src/types.ts) — BLE UUIDs, state enums
-- [App BLE service](../SSP-Hardware-Expo-App/src/services/ble.tsx) — `bleManager` API
-- [App tracking screen](../SSP-Hardware-Expo-App/src/app/tracking.tsx) — current live tracking UI
-- [App history screen](../SSP-Hardware-Expo-App/src/app/history.tsx) — current mock session history
-- [SSP Companion App Design](../SSP-Hardware-Expo-App/docs/superpowers/specs/2026-06-23-ssp-companion-app-design.md) — overall app architecture
+- [App types](../SSP-Mobile-App/src/types.ts) — BLE UUIDs, state enums
+- [App BLE service](../SSP-Mobile-App/src/services/ble.tsx) — `bleManager` API
+- [App tracking screen](../SSP-Mobile-App/src/app/tracking.tsx) — current live tracking UI
+- [App history screen](../SSP-Mobile-App/src/app/history.tsx) — current mock session history
+- [SSP Companion App Design](../SSP-Mobile-App/docs/superpowers/specs/2026-06-23-ssp-companion-app-design.md) — overall app architecture

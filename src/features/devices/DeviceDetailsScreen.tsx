@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { ChevronDown, Circle, RadioTower, X } from "lucide-react-native";
+import { ChevronDown, Circle, Download, RadioTower, X } from "lucide-react-native";
 
 import {
   Alert,
@@ -55,6 +55,7 @@ import {
 
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
+import { FirmwareUpdateSheet } from "./components/FirmwareUpdateSheet";
 import { SessionCapacity } from "./components/SessionCapacity";
 import {
   clampBatteryPercent,
@@ -154,6 +155,7 @@ export function DeviceDetailsScreen({
   const [unlinkOpen, setUnlinkOpen] = useState(false);
   const [connectionFailurePreviewOpen, setConnectionFailurePreviewOpen] =
     useState(false);
+  const [updateSheetOpen, setUpdateSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!device) onMissingDevice();
@@ -369,6 +371,20 @@ export function DeviceDetailsScreen({
               <BadgeText>{WARRANTY_LABEL[warrantyStatus]}</BadgeText>
             </Badge>
           </HStack>
+        </VStack>
+
+        <VStack space="sm">
+          <SectionHeader title="Software update" />
+          <Button
+            variant="outline"
+            className="min-h-12 w-full"
+            isDisabled={busy}
+            accessibilityHint="Check if a firmware update is available for this device."
+            onPress={() => setUpdateSheetOpen(true)}
+          >
+            <Icon as={Download} size="sm" className="text-foreground" />
+            <ButtonText>Check for Software Update</ButtonText>
+          </Button>
         </VStack>
 
         <VStack space="md">
@@ -719,6 +735,16 @@ export function DeviceDetailsScreen({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <FirmwareUpdateSheet
+        isOpen={updateSheetOpen}
+        onClose={() => setUpdateSheetOpen(false)}
+        firmwareVersion={device.firmwareVersion}
+        availableFirmwareVersion={device.availableFirmwareVersion}
+        hasUpdate={hasUpdate}
+        batteryPercent={batteryPercent}
+        onUpdate={() => updateDevice(device.id)}
+      />
     </DashboardScreen>
   );
 }

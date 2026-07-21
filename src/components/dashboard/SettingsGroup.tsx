@@ -1,0 +1,38 @@
+import React from "react";
+
+import { VStack } from "@/components/ui/vstack";
+import { Card } from "@/components/ui/card";
+import { Text } from "@/components/ui/text";
+import { Divider } from "@/components/ui/divider";
+
+type SettingsGroupProps = {
+  title?: string;
+  /** Typically `SettingsRow`s. Dividers are inserted between them. */
+  children: React.ReactNode;
+};
+
+/**
+ * A titled group of settings rows. Renders an optional uppercase muted label,
+ * then a single `Card`-like container that separates its children with
+ * `Divider`s. Expects an array of `SettingsRow` children.
+ */
+export function SettingsGroup({ title, children }: SettingsGroupProps) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <VStack className="gap-2">
+      {title ? (
+        <Text size="xs" className="pl-1 uppercase text-muted-foreground">
+          {title}
+        </Text>
+      ) : null}
+      <Card className="rounded-2xl p-0">
+        {items.map((child, i) => (
+          <VStack key={i}>
+            {child}
+            {i < items.length - 1 ? <Divider /> : null}
+          </VStack>
+        ))}
+      </Card>
+    </VStack>
+  );
+}
