@@ -72,6 +72,7 @@ export type DeviceState = {
 
 export type DeviceAction =
   | { type: "deviceAdded"; discoveryId: string; name: string; role: DeviceRole; playerId?: string }
+  | { type: "discoveryAdded"; device: DiscoveredDevice }
   | { type: "deviceAssigned"; deviceId: string; playerId?: string; role: DeviceRole }
   | { type: "deviceRenamed"; deviceId: string; name: string }
   | { type: "connectionChanged"; deviceId: string; status: ConnectionStatus; at: string }

@@ -9,12 +9,30 @@
     "experiments": {
       "typedRoutes": true
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Allow SSP App to use Bluetooth to connect to your tracker"
+        }
+      ]
+    ],
     "ios": {
-      "bundleIdentifier": "com.izandla.sspmobileapp"
+      "bundleIdentifier": "com.izandla.sspmobileapp",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "SSP App uses Bluetooth to connect to your SSP-S1 tracker for live session data."
+      }
     },
     "android": {
-      "package": "com.izandla.sspmobileapp"
+      "package": "com.izandla.sspmobileapp",
+      "permissions": [
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     }
   }
 }

@@ -37,6 +37,7 @@ export type DeviceDemoContextValue = {
   activeOperation?: DeviceOperation;
   getDevice: (deviceId: string) => RegisteredDevice | undefined;
   addDevice: (input: Omit<AddDeviceInput, "role">) => AddDeviceResult;
+  addDiscoveredDevice: (device: DiscoveredDevice) => void;
   renameDevice: (deviceId: string, name: string) => void;
   assignDevice: (deviceId: string, playerId?: string) => void;
   unlinkDevice: (deviceId: string) => void;
@@ -141,6 +142,9 @@ export function DeviceDemoProvider({
     players: selectRolePlayers(state, role),
     activeOperation: state.activeOperation,
     getDevice,
+    addDiscoveredDevice: (device) => {
+      dispatch({ type: 'discoveryAdded', device });
+    },
     addDevice: ({ discoveryId, name, playerId }) => {
       const action = { type: "deviceAdded", discoveryId, name, playerId, role } as const;
       const result = getDeviceAddResult(stateRef.current, action);

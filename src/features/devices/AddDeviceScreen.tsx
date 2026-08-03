@@ -66,6 +66,7 @@ import { validateDeviceName } from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { useDeviceDemo } from "./DeviceDemoProvider";
 import type { DeviceRole, DiscoveredDevice } from "./types";
+import { bleService, DEVICE_NAME } from "../../services/ble";
 
 const SCAN_DELAY_MS = 650;
 const COMPLETION_MESSAGE =
@@ -94,15 +95,12 @@ type DiscoveryRowProps = {
 };
 
 function DiscoveryRow({ device, onSelect }: DiscoveryRowProps) {
-  const serialSuffix = device.serialNumber.slice(-4);
-  const registrationLabel = device.registered
-    ? "Already registered"
-    : "Available";
+  const registrationLabel = device.registered ? "Already registered" : "Available";
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${device.model}, serial ending ${serialSuffix}, ${SIGNAL_LABEL[device.signal]}, ${registrationLabel}`}
+      accessibilityLabel={`${device.model}, ${device.serialNumber}, ${SIGNAL_LABEL[device.signal]}, ${registrationLabel}`}
       accessibilityState={{ disabled: device.registered }}
       disabled={device.registered}
       onPress={() => onSelect(device)}
@@ -114,7 +112,7 @@ function DiscoveryRow({ device, onSelect }: DiscoveryRowProps) {
             {device.model}
           </Text>
           <Text size="sm" className="text-muted-foreground">
-            Serial •••• {serialSuffix} · {SIGNAL_LABEL[device.signal]}
+            {device.serialNumber} · {SIGNAL_LABEL[device.signal]}
           </Text>
         </VStack>
         <Badge variant="outline">
@@ -130,7 +128,7 @@ export function AddDeviceScreen({
   onCancel,
   onComplete,
 }: AddDeviceScreenProps) {
-  const { discoveredDevices, players, addDevice } = useDeviceDemo();
+  const { discoveredDevices, players, addDevice, addDiscoveredDevice } = useDeviceDemo();
   const navigation = useNavigation();
   const toast = useToast();
   const keepPairingRef = useRef<React.ElementRef<typeof Button>>(null);
@@ -142,6 +140,9 @@ export function AddDeviceScreen({
   const [scanState, setScanState] = useState<ScanState>("scanning");
   const [showTroubleshooting, setShowTroubleshooting] = useState(false);
   const [showScanPreview, setShowScanPreview] = useState(false);
+  const [bleDeviceIds, setBleDeviceIds] = useState<ReadonlySet<string>>(new Set());
+  const [bleError, setBleError] = useState<string | null>(null);
+  const seenBleIds = useRef<Set<string>>(new Set());
   const [confirmationDirty, setConfirmationDirty] = useState(false);
   const [addError, setAddError] = useState<string>();
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -163,6 +164,55 @@ export function AddDeviceScreen({
     const timer = setTimeout(() => setScanState("results"), SCAN_DELAY_MS);
     return () => clearTimeout(timer);
   }, [scanState, step]);
+
+  // Real BLE scan runs in parallel when on step 2
+  useEffect(() => {
+    if (step !== 2) return;
+
+    let active = true;
+    setBleError(null);
+
+    seenBleIds.current.clear();
+
+    bleService.requestPermissions().then((granted) => {
+      if (!active) return;
+      if (!granted) {
+        setBleError('Bluetooth permission denied — showing demo devices only.');
+        return;
+      }
+
+      bleService.startScan(
+        (device) => {
+          if (!active || seenBleIds.current.has(device.id)) return;
+          seenBleIds.current.add(device.id);
+
+          const advertisedName = device.name ?? device.localName ?? DEVICE_NAME;
+          const rssi = device.rssi ?? -100;
+          const signal: DiscoveredDevice['signal'] =
+            rssi > -65 ? 'strong' : rssi > -80 ? 'nearby' : 'weak';
+          addDiscoveredDevice({ id: device.id, model: 'SSP-S1', serialNumber: advertisedName, signal, registered: false });
+          setBleDeviceIds((prev) => {
+            const next = new Set(prev);
+            next.add(device.id);
+            return next;
+          });
+        },
+        (err) => {
+          if (active) setBleError(err.message);
+        },
+      );
+    });
+
+    const stopTimer = setTimeout(() => {
+      bleService.stopScan();
+    }, 10_000);
+
+    return () => {
+      active = false;
+      clearTimeout(stopTimer);
+      bleService.stopScan();
+    };
+  }, [step, addDiscoveredDevice]);
 
   const requestNavigationExit = (action?: NavigationAction) => {
     setPendingNavigationAction(action);
@@ -369,12 +419,19 @@ export function AddDeviceScreen({
                     Choose a nearby tracker
                   </Heading>
                   <Badge variant="outline">
-                    <BadgeText>Simulated scan</BadgeText>
+                    <BadgeText>
+                      {bleDeviceIds.size > 0 ? 'Live BLE + Demo' : 'Simulated scan'}
+                    </BadgeText>
                   </Badge>
                 </HStack>
                 <Text className="text-muted-foreground">
-                  These deterministic Demo results do not come from Bluetooth hardware.
+                  {bleDeviceIds.size > 0
+                    ? 'Real SSP-S1 trackers appear at the top. Demo devices are shown below.'
+                    : 'These deterministic Demo results do not come from Bluetooth hardware.'}
                 </Text>
+                {bleError ? (
+                  <Text size="sm" className="text-warning-600">{bleError}</Text>
+                ) : null}
               </VStack>
 
               {scanState === "scanning" ? (
@@ -385,24 +442,37 @@ export function AddDeviceScreen({
                 >
                   <Spinner
                     size="large"
-                    accessibilityLabel="Scanning simulated devices"
+                    accessibilityLabel="Scanning for devices"
                     className="text-primary"
                   />
                   <Text className="text-muted-foreground">
-                    Scanning simulated devices
+                    Scanning for SSP-S1 trackers…
                   </Text>
                 </VStack>
               ) : null}
 
               {scanState === "results" ? (
                 <VStack space="sm">
-                  {discoveredDevices.map((device) => (
-                    <DiscoveryRow
-                      key={device.id}
-                      device={device}
-                      onSelect={handleSelect}
-                    />
-                  ))}
+                  {bleDeviceIds.size > 0 ? (
+                    <>
+                      <Text size="sm" bold className="text-primary">
+                        Real devices nearby
+                      </Text>
+                      {discoveredDevices
+                        .filter((d) => bleDeviceIds.has(d.id))
+                        .map((device) => (
+                          <DiscoveryRow key={device.id} device={device} onSelect={handleSelect} />
+                        ))}
+                      <Text size="sm" bold className="mt-2 text-muted-foreground">
+                        Demo devices
+                      </Text>
+                    </>
+                  ) : null}
+                  {discoveredDevices
+                    .filter((d) => !bleDeviceIds.has(d.id))
+                    .map((device) => (
+                      <DiscoveryRow key={device.id} device={device} onSelect={handleSelect} />
+                    ))}
                 </VStack>
               ) : null}
 

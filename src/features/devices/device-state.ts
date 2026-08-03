@@ -178,6 +178,10 @@ export function getDeviceAddResult(
 
 export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceState {
   switch (action.type) {
+    case "discoveryAdded": {
+      if (state.discoveredDevices.some(d => d.id === action.device.id)) return state;
+      return { ...state, discoveredDevices: [...state.discoveredDevices, action.device] };
+    }
     case "deviceAdded": {
       const discovered = state.discoveredDevices.find(
         (device) => device.id === action.discoveryId,
