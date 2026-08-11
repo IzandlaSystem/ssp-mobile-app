@@ -1,7 +1,7 @@
 # SSP System-Wide Brand UI Refresh Design
 
 > **Date:** 2026-08-11
-> **Status:** Section-approved; pending written-spec review
+> **Status:** Approved for implementation planning
 > **Product record:** `PRODUCT.md`
 > **Design mode:** Operate
 > **Direction:** Premium sports application, played straight
