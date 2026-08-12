@@ -28,6 +28,102 @@ test("coach sees organisation inventory while player sees owned devices", () => 
   );
 });
 
+test("device readiness is empty when no devices are registered", () => {
+  assert.deepEqual(stateModule.selectDeviceReadiness([]), {
+    state: "empty",
+    label: "No trackers registered",
+    detail: "Add a tracker in Device Hub to see readiness.",
+    pendingUploads: 0,
+  });
+});
+
+test("device readiness is ready when every tracker is connected and clear", () => {
+  const devices = stateModule.createInitialDeviceState().devices
+    .slice(0, 2)
+    .map((device) => ({
+      ...device,
+      connectionStatus: "connected",
+      batteryPercent: 78,
+      pendingSessionUploads: 0,
+      availableFirmwareVersion: undefined,
+    }));
+
+  assert.deepEqual(stateModule.selectDeviceReadiness(devices), {
+    state: "ready",
+    label: "2 of 2 trackers connected",
+    detail: "All trackers are ready with no pending uploads.",
+    batteryPercent: 78,
+    pendingUploads: 0,
+  });
+});
+
+test("pending uploads require attention without claiming an active sync", () => {
+  const device = {
+    ...stateModule.createInitialDeviceState().devices[0],
+    pendingSessionUploads: 2,
+    availableFirmwareVersion: undefined,
+  };
+
+  assert.deepEqual(stateModule.selectDeviceReadiness([device]), {
+    state: "attention",
+    label: "1 of 1 tracker connected",
+    detail: "2 session uploads pending.",
+    batteryPercent: 78,
+    pendingUploads: 2,
+  });
+});
+
+test("device readiness reports disconnected trackers after higher attention states clear", () => {
+  const device = {
+    ...stateModule.createInitialDeviceState().devices[0],
+    connectionStatus: "disconnected",
+    pendingSessionUploads: 0,
+    availableFirmwareVersion: undefined,
+  };
+
+  assert.deepEqual(stateModule.selectDeviceReadiness([device]), {
+    state: "disconnected",
+    label: "0 of 1 tracker connected",
+    detail: "1 tracker disconnected.",
+    batteryPercent: 78,
+    pendingUploads: 0,
+  });
+});
+
+test("low battery takes precedence over pending uploads and disconnection", () => {
+  const device = {
+    ...stateModule.createInitialDeviceState().devices[1],
+    batteryPercent: 20,
+    pendingSessionUploads: 3,
+    availableFirmwareVersion: undefined,
+  };
+
+  assert.deepEqual(stateModule.selectDeviceReadiness([device]), {
+    state: "attention",
+    label: "0 of 1 tracker connected",
+    detail: "Low battery on Midfield Unit 02 (20%).",
+    batteryPercent: 20,
+    pendingUploads: 3,
+  });
+});
+
+test("firmware attention takes precedence over battery, uploads, and connection", () => {
+  const device = {
+    ...stateModule.createInitialDeviceState().devices[0],
+    connectionStatus: "disconnected",
+    batteryPercent: 10,
+    pendingSessionUploads: 2,
+  };
+
+  assert.deepEqual(stateModule.selectDeviceReadiness([device]), {
+    state: "attention",
+    label: "0 of 1 tracker connected",
+    detail: "Firmware update available for Sipho Match Unit.",
+    batteryPercent: 10,
+    pendingUploads: 2,
+  });
+});
+
 test("seeded simulated hardware activity discloses its demo-only nature", () => {
   assert.ok(fixtures);
   const simulatedActivity = fixtures.MOCK_REGISTERED_DEVICES.flatMap((device) =>

@@ -1,4 +1,5 @@
 import React from "react";
+import { router } from "expo-router";
 import { CalendarClock, Flame } from "lucide-react-native";
 
 import { Box } from "@/components/ui/box";
@@ -12,6 +13,7 @@ import { VStack } from "@/components/ui/vstack";
 import { FadeIn } from "../../../components/get-started/motion";
 import {
   DashboardScreen,
+  DeviceReadinessCard,
   GoalProgressList,
   MetricStrip,
   MOCK_PLAYER_METRICS,
@@ -22,6 +24,10 @@ import {
   PerformanceSummaryCard,
   ScreenHeader,
 } from "../../../components/dashboard";
+import {
+  selectDeviceReadiness,
+  useDeviceDemo,
+} from "../../../features/devices";
 
 const WEEKLY_GOALS = MOCK_PLAYER_TARGETS.map(
   ({ label, value, target, unit }) => ({
@@ -43,6 +49,9 @@ const PLAYER_METRICS = MOCK_PLAYER_METRICS.filter(({ label }) =>
 }));
 
 export default function PlayerDashboardScreen() {
+  const { devices } = useDeviceDemo();
+  const readiness = selectDeviceReadiness(devices);
+
   return (
     <DashboardScreen
       edges={["top"]}
@@ -68,6 +77,14 @@ export default function PlayerDashboardScreen() {
         </FadeIn>
 
         <FadeIn delay={0.04}>
+          <DeviceReadinessCard
+            title="Owned-device readiness"
+            readiness={readiness}
+            onPress={() => router.push("/(player)/device")}
+          />
+        </FadeIn>
+
+        <FadeIn delay={0.08}>
           <Card
             accessible
             accessibilityLabel={`Today's Plan. ${MOCK_TODAY_PLAN.title}. ${MOCK_TODAY_PLAN.meta}. ${MOCK_TODAY_PLAN.focus}.`}
@@ -115,11 +132,11 @@ export default function PlayerDashboardScreen() {
           </Card>
         </FadeIn>
 
-        <FadeIn delay={0.08}>
+        <FadeIn delay={0.12}>
           <GoalProgressList items={WEEKLY_GOALS} />
         </FadeIn>
 
-        <FadeIn delay={0.12}>
+        <FadeIn delay={0.16}>
           <VStack space="sm">
             <Heading size="md" className="text-foreground">
               Personal metrics

@@ -150,6 +150,99 @@ export const getDeviceAttentionReason = (
   return getRemainingSessionSlots(device) === 0 ? "Storage full" : undefined;
 };
 
+export type DeviceReadiness = {
+  state: "ready" | "syncing" | "disconnected" | "attention" | "empty";
+  label: string;
+  detail: string;
+  batteryPercent?: number;
+  pendingUploads: number;
+};
+
+export function selectDeviceReadiness(
+  devices: readonly RegisteredDevice[],
+): DeviceReadiness {
+  if (devices.length === 0) {
+    return {
+      state: "empty",
+      label: "No trackers registered",
+      detail: "Add a tracker in Device Hub to see readiness.",
+      pendingUploads: 0,
+    };
+  }
+
+  const connected = devices.filter(
+    ({ connectionStatus }) => connectionStatus === "connected",
+  ).length;
+  const pendingUploads = devices.reduce(
+    (total, { pendingSessionUploads }) =>
+      total + Math.max(0, pendingSessionUploads),
+    0,
+  );
+  const batteryPercent = Math.round(
+    Math.min(...devices.map(({ batteryPercent: percent }) => clampBatteryPercent(percent))),
+  );
+  const trackerLabel = devices.length === 1 ? "tracker" : "trackers";
+  const label = `${connected} of ${devices.length} ${trackerLabel} connected`;
+  const firmwareDevice = devices.find(
+    ({ availableFirmwareVersion, firmwareVersion }) =>
+      availableFirmwareVersion !== undefined &&
+      availableFirmwareVersion !== firmwareVersion,
+  );
+
+  if (firmwareDevice) {
+    return {
+      state: "attention",
+      label,
+      detail: `Firmware update available for ${firmwareDevice.name}.`,
+      batteryPercent,
+      pendingUploads,
+    };
+  }
+
+  const lowBatteryDevice = devices.find(
+    ({ batteryPercent: percent }) =>
+      getBatteryLevel(clampBatteryPercent(percent)) !== "healthy",
+  );
+  if (lowBatteryDevice) {
+    return {
+      state: "attention",
+      label,
+      detail: `Low battery on ${lowBatteryDevice.name} (${Math.round(clampBatteryPercent(lowBatteryDevice.batteryPercent))}%).`,
+      batteryPercent,
+      pendingUploads,
+    };
+  }
+
+  if (pendingUploads > 0) {
+    return {
+      state: "attention",
+      label,
+      detail: `${pendingUploads} session ${pendingUploads === 1 ? "upload" : "uploads"} pending.`,
+      batteryPercent,
+      pendingUploads,
+    };
+  }
+
+  if (connected !== devices.length) {
+    const disconnected = devices.length - connected;
+    return {
+      state: "disconnected",
+      label,
+      detail: `${disconnected} ${disconnected === 1 ? "tracker" : "trackers"} disconnected.`,
+      batteryPercent,
+      pendingUploads,
+    };
+  }
+
+  return {
+    state: "ready",
+    label,
+    detail: "All trackers are ready with no pending uploads.",
+    batteryPercent,
+    pendingUploads,
+  };
+}
+
 export function validateDeviceName(value: string): string | undefined {
   if (!value.trim()) return "Enter a device name";
   return value.trim().length > 40 ? "Use 40 characters or fewer" : undefined;

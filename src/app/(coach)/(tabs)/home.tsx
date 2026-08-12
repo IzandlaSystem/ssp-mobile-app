@@ -13,6 +13,7 @@ import { VStack } from "@/components/ui/vstack";
 import { FadeIn } from "../../../components/get-started/motion";
 import {
   DashboardScreen,
+  DeviceReadinessCard,
   GoalProgressList,
   MetricStrip,
   MOCK_COACH_POWER_SCORE,
@@ -22,6 +23,10 @@ import {
   PerformanceSummaryCard,
   ScreenHeader,
 } from "../../../components/dashboard";
+import {
+  selectDeviceReadiness,
+  useDeviceDemo,
+} from "../../../features/devices";
 
 const ACTIVE_PLAYERS = MOCK_PLAYERS.filter(
   (player) => player.status === "active",
@@ -58,6 +63,9 @@ const WEEKLY_GOALS = MOCK_TARGETS.map(({ label, value, target, unit }) => ({
 }));
 
 export default function CoachHomeScreen() {
+  const { devices } = useDeviceDemo();
+  const readiness = selectDeviceReadiness(devices);
+
   return (
     <DashboardScreen
       edges={["top"]}
@@ -86,6 +94,14 @@ export default function CoachHomeScreen() {
         </FadeIn>
 
         <FadeIn delay={0.04}>
+          <DeviceReadinessCard
+            title="Organisation device readiness"
+            readiness={readiness}
+            onPress={() => router.push("/(coach)/device")}
+          />
+        </FadeIn>
+
+        <FadeIn delay={0.08}>
           <Card
             accessible
             accessibilityLabel={`Next session. ${MOCK_NEXT_SESSION.when}. ${MOCK_NEXT_SESSION.focus}. ${MOCK_NEXT_SESSION.squadCount} players expected.`}
@@ -143,17 +159,17 @@ export default function CoachHomeScreen() {
           </Card>
         </FadeIn>
 
-        <FadeIn delay={0.08}>
+        <FadeIn delay={0.12}>
+          <GoalProgressList items={WEEKLY_GOALS} />
+        </FadeIn>
+
+        <FadeIn delay={0.16}>
           <VStack space="sm">
             <Heading size="md" className="text-foreground">
               Team health
             </Heading>
             <MetricStrip items={TEAM_HEALTH} />
           </VStack>
-        </FadeIn>
-
-        <FadeIn delay={0.12}>
-          <GoalProgressList items={WEEKLY_GOALS} />
         </FadeIn>
       </VStack>
     </DashboardScreen>

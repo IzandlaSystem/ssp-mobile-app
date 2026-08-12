@@ -102,6 +102,39 @@ test("the performance field is one accessible summary without a decorative score
   assert.doesNotMatch(summary, /<PowerScoreRing/);
 });
 
+test("shared device readiness stays presentational and names every status fact", () => {
+  const readiness = read("src/components/dashboard/DeviceReadinessCard.tsx");
+
+  assert.doesNotMatch(readiness, /expo-router|useDeviceDemo/);
+  assert.match(readiness, /readiness: DeviceReadiness/);
+  assert.match(readiness, /onPress: \(\) => void/);
+  for (const label of ["Connection", "Battery", "Uploads pending", "Attention"]) {
+    assert.match(readiness, new RegExp(label));
+  }
+  assert.match(readiness, /<Button[\s\S]*onPress=\{onPress\}[\s\S]*min-h-12/);
+});
+
+test("coach and player homes give performance and device readiness equal order and route truth", () => {
+  const homes = [
+    {
+      source: read("src/app/(coach)/(tabs)/home.tsx"),
+      route: "/(coach)/device",
+    },
+    {
+      source: read("src/app/(player)/(tabs)/dashboard.tsx"),
+      route: "/(player)/device",
+    },
+  ];
+
+  for (const { source, route } of homes) {
+    assert.match(source, /useDeviceDemo\(\)/);
+    assert.match(source, /selectDeviceReadiness\(devices\)/);
+    assert.ok(source.includes(`router.push("${route}")`));
+    assert.ok(source.indexOf("<PerformanceSummaryCard") < source.indexOf("<DeviceReadinessCard"));
+    assert.ok(source.indexOf("<DeviceReadinessCard") < source.indexOf("<GoalProgressList"));
+  }
+});
+
 test("shared interactive headers and rows provide complete 48 dp targets", () => {
   const header = read("src/components/dashboard/ScreenHeader.tsx");
   const section = read("src/components/dashboard/SectionHeader.tsx");

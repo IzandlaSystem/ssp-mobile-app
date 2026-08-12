@@ -6,6 +6,10 @@ export {
   type PerformanceSummaryCardProps,
 } from "./PerformanceSummaryCard";
 export {
+  DeviceReadinessCard,
+  type DeviceReadinessCardProps,
+} from "./DeviceReadinessCard";
+export {
   GoalProgressList,
   type GoalProgressItem,
 } from "./GoalProgressList";
