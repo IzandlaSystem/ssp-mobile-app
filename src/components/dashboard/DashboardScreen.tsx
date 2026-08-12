@@ -7,16 +7,7 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { Box } from "@/components/ui/box";
 
 import { ReduceMotionProvider } from "../get-started/motion";
-import { useTheme } from "../../theme";
-
-// Mirrors the resolved palette in coach/player _layout.tsx. NativeWind’s
-// className-based bg-background is not applied reliably to
-// react-native-safe-area-context SafeAreaView, so we set the shell background
-// explicitly to keep dark mode coherent.
-const BACKGROUND = {
-  light: "#F8FAFC",
-  dark: "#0F172A",
-};
+import { SEMANTIC_COLORS, useTheme } from "../../theme";
 
 type DashboardScreenProps = {
   /**
@@ -57,7 +48,7 @@ export function DashboardScreen({
     (mode === "system" ? systemScheme || "light" : mode) === "dark"
       ? "dark"
       : "light";
-  const backgroundColor = BACKGROUND[resolvedScheme];
+  const backgroundColor = SEMANTIC_COLORS[resolvedScheme].background;
 
   const [reduceMotion, setReduceMotion] = useState(false);
 

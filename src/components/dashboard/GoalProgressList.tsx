@@ -27,9 +27,9 @@ export function GoalProgressList({
   title = "Weekly goals",
 }: GoalProgressListProps) {
   return (
-    <Card className="rounded-2xl p-4">
-      <VStack space="lg">
-        <Heading size="lg" className="text-foreground">
+    <Card className="rounded-xl p-4 shadow-none">
+      <VStack space="md">
+        <Heading size="md" className="text-foreground">
           {title}
         </Heading>
         {items.map((item, index) => {
@@ -40,13 +40,13 @@ export function GoalProgressList({
             <VStack
               key={item.id}
               space="sm"
-              className={index === 0 ? undefined : "border-t border-border pt-4"}
+              className={index === 0 ? "py-2" : "border-t border-border py-2 pt-4"}
             >
-              <HStack space="md" className="items-start justify-between">
+              <HStack space="md" className="flex-wrap items-start justify-between">
                 <Text size="sm" bold className="min-w-0 flex-1 text-foreground">
                   {item.label}
                 </Text>
-                <Text size="sm" className="text-muted-foreground">
+                <Text size="sm" className="min-w-0 text-muted-foreground">
                   {item.value.toLocaleString()}{unit} /{" "}
                   {item.target.toLocaleString()}{unit}
                 </Text>

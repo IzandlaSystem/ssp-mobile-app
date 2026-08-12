@@ -1,4 +1,5 @@
 import React from "react";
+import { useColorScheme } from "react-native";
 import { Svg, Circle } from "react-native-svg";
 
 import { Box } from "@/components/ui/box";
@@ -8,11 +9,7 @@ import { Badge, BadgeText } from "@/components/ui/badge";
 import { VStack } from "@/components/ui/vstack";
 
 import { finiteOrZero } from "./dashboard-helpers";
-
-const PRIMARY = "#22C55E";
-// Slate-400 — reads as a muted ring track on both the light and dark palettes,
-// so the gauge doesn't need to know the active theme.
-const TRACK = "#94A3B8";
+import { SEMANTIC_COLORS, useTheme } from "../../theme";
 
 type PowerScoreRingProps = {
   score: number; // 0–100
@@ -23,9 +20,8 @@ type PowerScoreRingProps = {
 };
 
 /**
- * Circular SSP Power Score gauge. Background ring in muted, foreground arc in
- * primary (#22C55E) proportional to score/100. Center shows the big bold score
- * and a small label; an optional `delta` Badge sits below.
+ * Circular score gauge for compact contexts outside the Home summary. SVG
+ * strokes resolve from the same semantic palette as Gluestack surfaces.
  */
 export function PowerScoreRing({
   score,
@@ -33,6 +29,13 @@ export function PowerScoreRing({
   label = "SSP Power Score",
   delta,
 }: PowerScoreRingProps) {
+  const { mode } = useTheme();
+  const systemScheme = useColorScheme();
+  const resolvedScheme =
+    (mode === "system" ? systemScheme || "light" : mode) === "dark"
+      ? "dark"
+      : "light";
+  const colors = SEMANTIC_COLORS[resolvedScheme];
   const compact = size < 128;
   const stroke = compact ? 10 : 12;
   const r = (size - stroke) / 2;
@@ -55,16 +58,15 @@ export function PowerScoreRing({
             cx={cx}
             cy={cy}
             r={r}
-            stroke={TRACK}
+            stroke={colors.border}
             strokeWidth={stroke}
             fill="none"
-            opacity={0.35}
           />
           <Circle
             cx={cx}
             cy={cy}
             r={r}
-            stroke={PRIMARY}
+            stroke={colors.primary}
             strokeWidth={stroke}
             fill="none"
             strokeDasharray={`${arcLen} ${circ - arcLen}`}

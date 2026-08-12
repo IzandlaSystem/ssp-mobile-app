@@ -58,3 +58,16 @@ test("buildPerformanceSummaryAccessibilityLabel describes score, trend, status, 
     "Personal performance. Score 0 out of 100. No change versus last week. Recovery focus. Readiness: Good.",
   );
 });
+
+test("buildPerformanceSummaryAccessibilityLabel announces a steady trend without relying on colour", () => {
+  assert.equal(
+    buildPerformanceSummaryAccessibilityLabel({
+      label: "Team performance",
+      score: 87,
+      delta: 0,
+      status: "On track",
+      supportingMetric: { label: "Active players", value: "14" },
+    }),
+    "Team performance. Score 87 out of 100. No change versus last week. On track. Active players: 14.",
+  );
+});

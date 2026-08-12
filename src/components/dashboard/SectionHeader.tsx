@@ -21,15 +21,16 @@ export function SectionHeader({
   onAction,
 }: SectionHeaderProps) {
   return (
-    <HStack className="items-center justify-between">
-      <Heading size="sm" className="text-foreground">
+    <HStack className="min-h-12 items-center justify-between gap-3">
+      <Heading size="md" className="min-w-0 flex-1 text-foreground">
         {title}
       </Heading>
       {actionText && onAction ? (
         <Pressable
           onPress={onAction}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
+          accessibilityLabel={actionText}
+          className="min-h-12 justify-center px-2 data-[active=true]:bg-muted"
         >
           <Text size="sm" className="text-primary">
             {actionText}

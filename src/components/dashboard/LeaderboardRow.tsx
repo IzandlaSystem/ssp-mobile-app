@@ -51,8 +51,12 @@ export function LeaderboardRow({
   unit,
 }: LeaderboardRowProps) {
   return (
-    <HStack className="items-center justify-between gap-3 py-2">
-      <HStack className="flex-1 items-center gap-3">
+    <HStack
+      accessible
+      accessibilityLabel={`${name}, rank ${rank}, ${field}, ${value.toLocaleString()} ${unit}`}
+      className="min-h-12 flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-b-0"
+    >
+      <HStack className="min-w-40 flex-1 items-center gap-3">
         <Badge className={rankBadgeClass(rank)}>
           <BadgeText className={rankTextClass(rank)}>{rank}</BadgeText>
         </Badge>
@@ -70,7 +74,7 @@ export function LeaderboardRow({
           </Text>
         </VStack>
       </HStack>
-      <Text size="sm" className="font-medium text-foreground">
+      <Text size="sm" className="min-w-0 text-right font-medium text-foreground">
         {value.toLocaleString()}
         <Text size="xs" className="text-muted-foreground">
           {" "}

@@ -34,7 +34,7 @@ export function SettingsRow({
   onToggle,
 }: SettingsRowProps) {
   const body = (
-    <HStack className="items-center justify-between gap-3 px-4 py-3">
+    <HStack className="min-h-12 items-center justify-between gap-3 px-4 py-2">
       <RowLeading icon={LeadingIcon} label={label} />
       {trailing === "switch" ? (
         <Switch
@@ -57,7 +57,7 @@ export function SettingsRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="active:opacity-70"
+      className="min-h-12 data-[active=true]:bg-muted"
     >
       {body}
     </Pressable>

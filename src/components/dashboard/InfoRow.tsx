@@ -22,10 +22,10 @@ type InfoRowProps = {
  */
 export function InfoRow({ label, value, icon: LeadingIcon, valueSuffix }: InfoRowProps) {
   return (
-    <HStack className="items-center justify-between gap-3 px-4 py-3">
+    <HStack className="min-h-12 flex-wrap items-center justify-between gap-3 px-4 py-2">
       <RowLeading icon={LeadingIcon} label={label} muted />
-      <HStack className="items-baseline gap-1">
-        <Text size="md" className="font-medium text-foreground">
+      <HStack className="min-w-0 flex-shrink flex-wrap items-baseline justify-end gap-1">
+        <Text size="md" className="text-right font-medium text-foreground">
           {value}
         </Text>
         {valueSuffix ? (

@@ -18,15 +18,19 @@ type RowLeadingProps = {
  */
 export function RowLeading({ icon: LeadingIcon, label, muted = false }: RowLeadingProps) {
   return (
-    <HStack className="flex-1 items-center gap-3">
+    <HStack className="min-w-40 flex-1 items-center gap-3">
       {LeadingIcon ? (
-        <HStack className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+        <HStack className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
           <Icon as={LeadingIcon} size="sm" className="text-primary" />
         </HStack>
       ) : null}
       <Text
         size="md"
-        className={muted ? "text-muted-foreground" : "text-foreground"}
+        className={
+          muted
+            ? "min-w-0 flex-1 text-muted-foreground"
+            : "min-w-0 flex-1 text-foreground"
+        }
       >
         {label}
       </Text>

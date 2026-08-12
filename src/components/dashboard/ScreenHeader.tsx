@@ -1,5 +1,4 @@
 import React from "react";
-import { Pressable } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 
@@ -8,16 +7,17 @@ import { VStack } from "@/components/ui/vstack";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { Icon } from "@/components/ui/icon";
+import { Pressable } from "@/components/ui/pressable";
 
 type ScreenHeaderProps = {
   title: string;
   subtitle?: string;
   /**
-   * Optional back affordance. When present, renders a 44px ChevronLeft icon
+   * Optional back affordance. When present, renders a 48dp ChevronLeft icon
    * button on the left of the title. Used by push/detail screens.
    */
   onBack?: () => void;
-  /** Optional right-side icon button (44px target + hitSlop). */
+  /** Optional right-side icon button with a 48dp target. */
   rightIcon?: LucideIcon;
   onRight?: () => void;
   rightAccessibilityLabel?: string;
@@ -25,7 +25,7 @@ type ScreenHeaderProps = {
 
 /**
  * Top-of-screen header: optional back chevron on the left, title + optional
- * muted subtitle, and an optional 44px ghost icon button on the right. Used by
+ * muted subtitle, and an optional 48dp ghost icon button on the right. Used by
  * tab screens (no back) and push/detail screens (with `onBack`).
  */
 export function ScreenHeader({
@@ -37,20 +37,19 @@ export function ScreenHeader({
   rightAccessibilityLabel,
 }: ScreenHeaderProps) {
   return (
-    <HStack className="items-center justify-between px-4 pb-3 pt-2">
-      <HStack className="flex-1 items-center gap-1">
+    <HStack className="items-center justify-between gap-3 pb-4 pt-2">
+      <HStack className="min-w-0 flex-1 items-center gap-1">
         {onBack ? (
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            className="-ml-2 h-11 w-11 items-center justify-center rounded-full"
+            className="-ml-2 min-h-12 min-w-12 items-center justify-center rounded-full data-[active=true]:bg-muted"
           >
             <Icon as={ChevronLeft} size="lg" className="text-foreground" />
           </Pressable>
         ) : null}
-        <VStack className="flex-1">
+        <VStack space="xs" className="min-w-0 flex-1">
           <Heading size="xl" className="text-foreground">
             {title}
           </Heading>
@@ -66,8 +65,7 @@ export function ScreenHeader({
           onPress={onRight}
           accessibilityRole="button"
           accessibilityLabel={rightAccessibilityLabel}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          className="h-11 w-11 items-center justify-center rounded-full"
+          className="min-h-12 min-w-12 items-center justify-center rounded-full data-[active=true]:bg-muted"
         >
           <Icon as={rightIcon} size="lg" className="text-foreground" />
         </Pressable>

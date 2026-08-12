@@ -12,7 +12,7 @@ type SettingsGroupProps = {
 };
 
 /**
- * A titled group of settings rows. Renders an optional uppercase muted label,
+ * A titled group of settings rows. Renders an optional muted label,
  * then a single `Card`-like container that separates its children with
  * `Divider`s. Expects an array of `SettingsRow` children.
  */
@@ -21,15 +21,15 @@ export function SettingsGroup({ title, children }: SettingsGroupProps) {
   return (
     <VStack className="gap-2">
       {title ? (
-        <Text size="xs" className="pl-1 uppercase text-muted-foreground">
+        <Text size="sm" bold className="pl-1 text-foreground">
           {title}
         </Text>
       ) : null}
-      <Card className="rounded-2xl p-0">
+      <Card className="rounded-xl p-0 shadow-none">
         {items.map((child, i) => (
           <VStack key={i}>
             {child}
-            {i < items.length - 1 ? <Divider /> : null}
+            {i < items.length - 1 ? <Divider className="bg-border" /> : null}
           </VStack>
         ))}
       </Card>

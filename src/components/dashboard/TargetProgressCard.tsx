@@ -5,8 +5,11 @@ import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
-import { Badge, BadgeText } from "@/components/ui/badge";
+import { Icon } from "@/components/ui/icon";
 import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
+import { TrendingUp } from "lucide-react-native";
+
+import { getProgressPercentage } from "./dashboard-helpers";
 
 type TargetProgressCardProps = {
   label: string;
@@ -28,16 +31,20 @@ export function TargetProgressCard({
   unit,
   delta,
 }: TargetProgressCardProps) {
-  const pct = Math.max(0, Math.min(100, Math.round((value / target) * 100)));
+  const pct = getProgressPercentage(value, target);
 
   return (
-    <Card className="rounded-2xl p-4">
+    <Card
+      accessible
+      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""} of ${target}${unit ? ` ${unit}` : ""}, ${pct} percent complete${delta ? `, ${delta}` : ""}`}
+      className="rounded-xl p-4 shadow-none"
+    >
       <VStack className="gap-3">
         <Text size="xs" className="text-muted-foreground">
           {label}
         </Text>
-        <HStack className="items-baseline justify-between gap-2">
-          <HStack className="items-baseline gap-1">
+        <HStack className="flex-wrap items-baseline justify-between gap-2">
+          <HStack className="min-w-0 flex-wrap items-baseline gap-1">
             <Heading size="xl" className="text-foreground">
               {value.toLocaleString()}
             </Heading>
@@ -58,13 +65,19 @@ export function TargetProgressCard({
             ) : null}
           </HStack>
         </HStack>
-        <Progress value={pct}>
+        <Progress
+          value={pct}
+          accessibilityLabel={label}
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: pct }}
+        >
           <ProgressFilledTrack style={{ width: `${pct}%` }} />
         </Progress>
         {delta ? (
-          <Badge variant="outline" className="self-start border-primary/40">
-            <BadgeText className="text-primary">{delta}</BadgeText>
-          </Badge>
+          <HStack space="xs" className="items-center self-start">
+            <Icon as={TrendingUp} size="xs" className="text-primary" />
+            <Text size="xs" className="text-primary">{delta}</Text>
+          </HStack>
         ) : null}
       </VStack>
     </Card>

@@ -81,3 +81,61 @@ test("local onboarding does not claim to create a backend account", () => {
   assert.doesNotMatch(step, /Create your account|<ButtonText>Create account/);
   assert.match(step, /<Button[\s\S]*min-h-12[\s\S]*<ButtonText>Open preview<\/ButtonText>/);
 });
+
+test("shared dashboard surfaces resolve the approved semantic canvas and SVG colours", () => {
+  const screen = read("src/components/dashboard/DashboardScreen.tsx");
+  const ring = read("src/components/dashboard/PowerScoreRing.tsx");
+
+  assert.match(screen, /SEMANTIC_COLORS\[resolvedScheme\]\.background/);
+  assert.doesNotMatch(screen, /const BACKGROUND\s*=/);
+  assert.match(ring, /SEMANTIC_COLORS\[resolvedScheme\]/);
+  assert.match(ring, /stroke=\{colors\.border\}/);
+  assert.match(ring, /stroke=\{colors\.primary\}/);
+});
+
+test("the performance field is one accessible summary without a decorative score ring", () => {
+  const summary = read("src/components/dashboard/PerformanceSummaryCard.tsx");
+
+  assert.match(summary, /accessibilityLabel=\{buildPerformanceSummaryAccessibilityLabel\(props\)\}/);
+  assert.match(summary, /accessibilityRole="summary"/);
+  assert.match(summary, /bg-primary/);
+  assert.doesNotMatch(summary, /<PowerScoreRing/);
+});
+
+test("shared interactive headers and rows provide 48 dp targets", () => {
+  const header = read("src/components/dashboard/ScreenHeader.tsx");
+  const section = read("src/components/dashboard/SectionHeader.tsx");
+  const player = read("src/components/dashboard/PlayerRow.tsx");
+  const settings = read("src/components/dashboard/SettingsRow.tsx");
+
+  assert.match(header, /min-h-12 min-w-12/);
+  assert.match(section, /<Pressable[\s\S]*min-h-12/);
+  assert.match(player, /<Pressable[\s\S]*min-h-12/);
+  assert.match(settings, /<Pressable[\s\S]*min-h-12/);
+});
+
+test("shared dashboard grammar contains no legacy green constants", () => {
+  const files = [
+    "DashboardScreen.tsx",
+    "ScreenHeader.tsx",
+    "SectionHeader.tsx",
+    "PerformanceSummaryCard.tsx",
+    "PowerScoreRing.tsx",
+    "GoalProgressList.tsx",
+    "MetricStrip.tsx",
+    "StatCard.tsx",
+    "TargetProgressCard.tsx",
+    "InfoRow.tsx",
+    "RowLeading.tsx",
+    "PlayerRow.tsx",
+    "LeaderboardRow.tsx",
+    "SettingsGroup.tsx",
+    "SettingsRow.tsx",
+    "EmptyState.tsx",
+  ];
+  const source = files
+    .map((file) => read(`src/components/dashboard/${file}`))
+    .join("\n");
+
+  assert.doesNotMatch(source, /#22C55E|34\s+197\s+94|green-(?:[1-9]00|50)/i);
+});

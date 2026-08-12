@@ -1,5 +1,5 @@
 import React from "react";
-import type { LucideIcon } from "lucide-react-native";
+import { TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
 
 import { Card } from "@/components/ui/card";
 import { HStack } from "@/components/ui/hstack";
@@ -32,14 +32,18 @@ export function StatCard({
   icon: LeadingIcon,
 }: StatCardProps) {
   return (
-    <Card className="rounded-2xl p-4">
-      <HStack className="items-start justify-between gap-2">
-        <VStack className="flex-1 gap-1">
+    <Card
+      accessible
+      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""}${delta ? `. ${delta}` : ""}`}
+      className="rounded-xl p-4 shadow-none"
+    >
+      <HStack className="items-start justify-between gap-3">
+        <VStack className="min-w-0 flex-1 gap-1">
           <Text size="xs" className="text-muted-foreground">
             {label}
           </Text>
-          <HStack className="items-baseline gap-1">
-            <Heading size="2xl" className="text-foreground">
+          <HStack className="min-w-0 flex-wrap items-baseline gap-1">
+            <Heading size="xl" className="text-foreground">
               {value}
             </Heading>
             {unit ? (
@@ -49,14 +53,12 @@ export function StatCard({
             ) : null}
           </HStack>
           {delta ? (
-            <Badge
-              variant="outline"
-              className={
-                deltaDirection === "up"
-                  ? "border-primary/40"
-                  : "border-destructive/40"
-              }
-            >
+            <Badge variant="outline" className="self-start border-border">
+              <Icon
+                as={deltaDirection === "up" ? TrendingUp : TrendingDown}
+                size="xs"
+                className={deltaDirection === "up" ? "mr-1 text-primary" : "mr-1 text-destructive"}
+              />
               <BadgeText
                 className={
                   deltaDirection === "up" ? "text-primary" : "text-destructive"
@@ -68,7 +70,7 @@ export function StatCard({
           ) : null}
         </VStack>
         {LeadingIcon ? (
-          <HStack className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+          <HStack className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
             <Icon as={LeadingIcon} size="sm" className="text-primary" />
           </HStack>
         ) : null}

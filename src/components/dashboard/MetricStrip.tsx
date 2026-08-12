@@ -18,7 +18,7 @@ type MetricStripProps = {
 
 export function MetricStrip({ items }: MetricStripProps) {
   return (
-    <Card className="overflow-hidden rounded-2xl p-0">
+    <Card className="overflow-hidden rounded-xl p-0 shadow-none">
       <HStack className="flex-wrap">
         {items.map((item) => (
           <VStack
@@ -31,7 +31,7 @@ export function MetricStrip({ items }: MetricStripProps) {
             <Text size="xs" className="text-muted-foreground">
               {item.label}
             </Text>
-            <HStack space="xs" className="items-baseline">
+            <HStack space="xs" className="min-w-0 flex-wrap items-baseline">
               <Text size="xl" bold className="text-foreground">
                 {item.value}
               </Text>

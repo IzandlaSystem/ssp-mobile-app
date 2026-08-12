@@ -7,6 +7,8 @@ import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
+import { CircleCheck, CirclePause } from "lucide-react-native";
 
 import type { Position, PlayerStatus } from "./mock-data";
 
@@ -57,8 +59,8 @@ export function PlayerRow({
       }
       className={
         selected
-          ? "flex-row items-center justify-between rounded-xl border border-primary bg-primary/5 p-3"
-          : "flex-row items-center justify-between rounded-xl border border-border bg-card p-3"
+          ? "min-h-12 flex-row flex-wrap items-center justify-between gap-3 rounded-xl border border-primary bg-primary/5 p-3"
+          : "min-h-12 flex-row flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
       }
     >
       <HStack className="flex-1 items-center gap-3">
@@ -71,17 +73,15 @@ export function PlayerRow({
           <Heading size="sm" className="text-foreground">
             {name}
           </Heading>
-          <HStack className="items-center gap-2">
+          <HStack className="flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-border">
               <BadgeText className="text-foreground">{position}</BadgeText>
             </Badge>
             <HStack className="items-center gap-1">
-              <HStack
-                className={
-                  status === "active"
-                    ? "h-2 w-2 rounded-full bg-primary"
-                    : "h-2 w-2 rounded-full bg-muted-foreground"
-                }
+              <Icon
+                as={status === "active" ? CircleCheck : CirclePause}
+                size="xs"
+                className={status === "active" ? "text-primary" : "text-muted-foreground"}
               />
               <Text size="xs" className="text-muted-foreground">
                 {status === "active" ? "Active" : "Resting"}
@@ -91,7 +91,7 @@ export function PlayerRow({
         </VStack>
       </HStack>
       {metric ? (
-        <VStack className="items-end gap-0.5">
+        <VStack className="min-w-0 items-end gap-0.5">
           <Text size="sm" className="font-medium text-foreground">
             {metric}
           </Text>
