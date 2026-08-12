@@ -1,9 +1,13 @@
 import React from "react";
 import {
   BatteryMedium,
+  CheckCircle2,
   CircleAlert,
   CloudUpload,
+  PackagePlus,
   Radio,
+  RefreshCw,
+  WifiOff,
 } from "lucide-react-native";
 
 import { Button, ButtonText } from "@/components/ui/button";
@@ -22,13 +26,46 @@ export type DeviceReadinessCardProps = {
   readonly onPress: () => void;
 };
 
+const STATUS_PRESENTATION: Record<
+  DeviceReadiness["state"],
+  { icon: typeof Radio; iconClassName: string; label: string }
+> = {
+  attention: {
+    icon: CircleAlert,
+    iconClassName: "text-destructive",
+    label: "Attention",
+  },
+  disconnected: {
+    icon: WifiOff,
+    iconClassName: "text-muted-foreground",
+    label: "Status",
+  },
+  ready: {
+    icon: CheckCircle2,
+    iconClassName: "text-primary",
+    label: "Status",
+  },
+  empty: {
+    icon: PackagePlus,
+    iconClassName: "text-muted-foreground",
+    label: "Status",
+  },
+  syncing: {
+    icon: RefreshCw,
+    iconClassName: "text-primary",
+    label: "Sync status",
+  },
+};
+
 const ReadinessRow = ({
   icon,
+  iconClassName = "text-primary",
   label,
   value,
   isLast = false,
 }: {
   readonly icon: typeof Radio;
+  readonly iconClassName?: string;
   readonly label: string;
   readonly value: string;
   readonly isLast?: boolean;
@@ -37,17 +74,18 @@ const ReadinessRow = ({
     space="md"
     accessible
     accessibilityLabel={`${label}: ${value}`}
-    className={`min-h-12 items-center py-3 ${isLast ? "" : "border-b border-border"}`}
+    className={`min-h-12 flex-wrap items-center py-3 ${isLast ? "" : "border-b border-border"}`}
   >
-    <Icon as={icon} size="lg" className="text-primary" />
-    <VStack space="xs" className="min-w-0 flex-1">
-      <Text size="sm" bold className="text-foreground">
-        {label}
-      </Text>
-      <Text size="sm" className="text-muted-foreground">
-        {value}
-      </Text>
-    </VStack>
+    <Icon as={icon} size="lg" className={iconClassName} />
+    <Text size="sm" bold className="min-w-28 flex-1 text-foreground">
+      {label}
+    </Text>
+    <Text
+      size="sm"
+      className="min-w-24 max-w-52 shrink text-right text-muted-foreground"
+    >
+      {value}
+    </Text>
   </HStack>
 );
 
@@ -60,6 +98,7 @@ export function DeviceReadinessCard({
     readiness.batteryPercent === undefined
       ? "Not available"
       : `${readiness.batteryPercent}% minimum`;
+  const status = STATUS_PRESENTATION[readiness.state];
 
   return (
     <Card className="overflow-hidden rounded-xl p-0 shadow-none">
@@ -75,8 +114,9 @@ export function DeviceReadinessCard({
           value={String(readiness.pendingUploads)}
         />
         <ReadinessRow
-          icon={CircleAlert}
-          label="Attention"
+          icon={status.icon}
+          iconClassName={status.iconClassName}
+          label={status.label}
           value={readiness.detail}
           isLast
         />

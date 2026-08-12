@@ -114,6 +114,21 @@ test("shared device readiness stays presentational and names every status fact",
   assert.match(readiness, /<Button[\s\S]*onPress=\{onPress\}[\s\S]*min-h-12/);
 });
 
+test("device readiness rows align values at the trailing edge and map every status semantically", () => {
+  const readiness = read("src/components/dashboard/DeviceReadinessCard.tsx");
+
+  assert.match(
+    readiness,
+    /<HStack[\s\S]*?<Icon[\s\S]*?<Text[^>]*className="[^"]*flex-1[^"]*"[\s\S]*?\{label\}[\s\S]*?<Text[^>]*className="[^"]*text-right[^"]*"[\s\S]*?\{value\}/,
+  );
+  assert.match(readiness, /attention:[\s\S]*icon: CircleAlert[\s\S]*iconClassName: "text-destructive"/);
+  assert.match(readiness, /disconnected:[\s\S]*icon: WifiOff/);
+  assert.match(readiness, /ready:[\s\S]*icon: CheckCircle2[\s\S]*iconClassName: "text-primary"/);
+  assert.match(readiness, /empty:[\s\S]*icon: PackagePlus/);
+  assert.match(readiness, /syncing:[\s\S]*icon: RefreshCw/);
+  assert.match(readiness, /STATUS_PRESENTATION\[readiness\.state\]/);
+});
+
 test("coach and player homes give performance and device readiness equal order and route truth", () => {
   const homes = [
     {
