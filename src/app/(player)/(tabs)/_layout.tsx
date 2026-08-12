@@ -3,7 +3,7 @@ import { NativeTabs } from "expo-router/unstable-native-tabs";
 export default function PlayerTabsLayout() {
   return (
     <NativeTabs
-      tintColor="#22C55E"
+      tintColor="#003399"
       labelVisibilityMode="labeled"
       disableTransparentOnScrollEdge
     >

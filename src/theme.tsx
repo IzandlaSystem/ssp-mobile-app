@@ -14,16 +14,22 @@ export type Mode = "light" | "dark" | "system";
 // token values here beside theme resolution instead of duplicating palettes.
 export const SEMANTIC_COLORS = {
   light: {
-    primary: "#22C55E",
-    mutedForeground: "#64748B",
-    border: "#E2E8F0",
+    background: "#F8FAFC",
     card: "#FFFFFF",
+    foreground: "#111827",
+    mutedForeground: "#5B6470",
+    primary: "#003399",
+    destructive: "#C70000",
+    border: "#D7DAE0",
   },
   dark: {
-    primary: "#22C55E",
-    mutedForeground: "#94A3B8",
-    border: "#334155",
-    card: "#1E293B",
+    background: "#071225",
+    card: "#0D1B33",
+    foreground: "#F8FAFC",
+    mutedForeground: "#B2BAC7",
+    primary: "#7FA6FF",
+    destructive: "#FF6B6B",
+    border: "#2E456C",
   },
 } as const;
 
