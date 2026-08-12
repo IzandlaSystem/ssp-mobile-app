@@ -5,8 +5,9 @@ import { Svg, Circle } from "react-native-svg";
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
-import { Badge, BadgeText } from "@/components/ui/badge";
+import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { VStack } from "@/components/ui/vstack";
+import { TrendingUpDown } from "lucide-react-native";
 
 import { finiteOrZero } from "./dashboard-helpers";
 import { SEMANTIC_COLORS, useTheme } from "../../theme";
@@ -95,6 +96,7 @@ export function PowerScoreRing({
       </Box>
       {delta ? (
         <Badge variant="outline">
+          <BadgeIcon as={TrendingUpDown} className="mr-1 text-primary" />
           <BadgeText className="text-primary">{delta} vs last week</BadgeText>
         </Badge>
       ) : null}

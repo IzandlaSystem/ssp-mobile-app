@@ -102,16 +102,36 @@ test("the performance field is one accessible summary without a decorative score
   assert.doesNotMatch(summary, /<PowerScoreRing/);
 });
 
-test("shared interactive headers and rows provide 48 dp targets", () => {
+test("shared interactive headers and rows provide complete 48 dp targets", () => {
   const header = read("src/components/dashboard/ScreenHeader.tsx");
   const section = read("src/components/dashboard/SectionHeader.tsx");
   const player = read("src/components/dashboard/PlayerRow.tsx");
   const settings = read("src/components/dashboard/SettingsRow.tsx");
 
   assert.match(header, /min-h-12 min-w-12/);
-  assert.match(section, /<Pressable[\s\S]*min-h-12/);
+  assert.match(
+    section,
+    /<Pressable(?=[^>]*className="[^"]*min-h-12)(?=[^>]*className="[^"]*min-w-12)[^>]*>/,
+  );
   assert.match(player, /<Pressable[\s\S]*min-h-12/);
-  assert.match(settings, /<Pressable[\s\S]*min-h-12/);
+  assert.match(
+    settings,
+    /<Pressable(?=[^>]*className="[^"]*min-h-12)[^>]*>/,
+  );
+  assert.match(
+    settings,
+    /<Switch(?=[^>]*className="[^"]*min-h-12)(?=[^>]*className="[^"]*min-w-12)[^>]*\/>/,
+  );
+});
+
+test("PowerScoreRing pairs optional trend colour with an icon and text", () => {
+  const ring = read("src/components/dashboard/PowerScoreRing.tsx");
+
+  assert.match(ring, /accessibilityLabel=\{`\$\{label\}, \$\{Math\.round\(clamped\)\} out of 100`\}/);
+  assert.match(
+    ring,
+    /<Badge[\s\S]*?<BadgeIcon[\s\S]*?as=\{TrendingUpDown\}[\s\S]*?<BadgeText[\s\S]*?\{delta\} vs last week/,
+  );
 });
 
 test("shared dashboard grammar contains no legacy green constants", () => {

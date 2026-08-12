@@ -30,7 +30,7 @@ export function SectionHeader({
           onPress={onAction}
           accessibilityRole="button"
           accessibilityLabel={actionText}
-          className="min-h-12 justify-center px-2 data-[active=true]:bg-muted"
+          className="min-h-12 min-w-12 justify-center px-2 data-[active=true]:bg-muted"
         >
           <Text size="sm" className="text-primary">
             {actionText}

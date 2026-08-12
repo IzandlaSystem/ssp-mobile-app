@@ -41,6 +41,7 @@ export function SettingsRow({
           value={value}
           onToggle={onToggle}
           accessibilityLabel={label}
+          className="min-h-12 min-w-12"
         />
       ) : (
         <Icon as={ChevronRight} size="sm" className="text-muted-foreground" />
