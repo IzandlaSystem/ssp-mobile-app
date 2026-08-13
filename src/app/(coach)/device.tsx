@@ -18,6 +18,9 @@ export default function CoachDeviceScreen() {
           : router.replace("/(coach)/(tabs)/profile")
       }
       onAdd={() => router.push("/(coach)/device/add" as Href)}
+      onOpenFirmware={() =>
+        router.push("/(coach)/device/firmware" as Href)
+      }
       highlightedDeviceId={addedDeviceId}
       onOpenDevice={(id) =>
         router.push({

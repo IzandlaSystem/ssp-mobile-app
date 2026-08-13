@@ -1,5 +1,5 @@
-import React from "react";
-import { CalendarClock } from "lucide-react-native";
+import React, { useState } from "react";
+import { CalendarClock, Dumbbell, Search } from "lucide-react-native";
 
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 
 import { FadeIn } from "../../../components/get-started/motion";
 import {
@@ -16,6 +17,7 @@ import {
   ScreenHeader,
   SectionHeader,
   TargetProgressCard,
+  EmptyState,
   MOCK_TODAY_PLAN,
   MOCK_EXERCISES,
   MOCK_ASSIGNED_COACH,
@@ -25,6 +27,11 @@ import {
 export default function PlayerTrainerScreen() {
   // Weekly goal reuses the player's personal Distance target (Phase 5).
   const weeklyGoal = MOCK_PLAYER_TARGETS[0];
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredExercises = MOCK_EXERCISES.filter((exercise) =>
+    exercise.name.toLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <DashboardScreen
@@ -58,8 +65,13 @@ export default function PlayerTrainerScreen() {
         <FadeIn delay={0.16}>
           <VStack className="gap-3">
             <SectionHeader title="Assigned exercises" />
-            {MOCK_EXERCISES.map((ex) => (
-              <Card key={ex.id} className="rounded-2xl p-3">
+            <Input className="min-h-12" accessibilityLabel="Search exercises">
+              <InputSlot><InputIcon as={Search} /></InputSlot>
+              <InputField placeholder="Search exercises" value={query} onChangeText={setQuery} />
+            </Input>
+            <VStack space="sm" accessibilityRole="list">
+            {filteredExercises.map((ex) => (
+              <Card key={ex.id} role="listitem" className="rounded-2xl p-3">
                 <VStack className="gap-2">
                   <HStack className="items-center justify-between">
                     <Text size="md" className="font-medium text-foreground">
@@ -89,6 +101,8 @@ export default function PlayerTrainerScreen() {
                 </VStack>
               </Card>
             ))}
+            {filteredExercises.length === 0 ? <EmptyState icon={Dumbbell} title="No matching exercises" subtitle="Try another exercise name." /> : null}
+            </VStack>
           </VStack>
         </FadeIn>
 
@@ -117,15 +131,17 @@ export default function PlayerTrainerScreen() {
         </FadeIn>
 
         {/* 4. Weekly goal */}
-        <FadeIn delay={0.32}>
-          <TargetProgressCard
-            label="Weekly goal"
-            value={weeklyGoal.value}
-            target={weeklyGoal.target}
-            unit={weeklyGoal.unit}
-            delta={weeklyGoal.delta}
-          />
-        </FadeIn>
+        {weeklyGoal ? (
+          <FadeIn delay={0.32}>
+            <TargetProgressCard
+              label="Weekly goal"
+              value={weeklyGoal.value}
+              target={weeklyGoal.target}
+              unit={weeklyGoal.unit}
+              delta={weeklyGoal.delta}
+            />
+          </FadeIn>
+        ) : null}
       </VStack>
     </DashboardScreen>
   );

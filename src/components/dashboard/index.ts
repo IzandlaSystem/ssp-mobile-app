@@ -1,4 +1,5 @@
 export { DashboardScreen } from "./DashboardScreen";
+export { DASHBOARD_MAX_FONT_SIZE_MULTIPLIER } from "./dashboard-helpers";
 export { ScreenHeader } from "./ScreenHeader";
 export { PowerScoreRing } from "./PowerScoreRing";
 export {
@@ -23,6 +24,7 @@ export { PlayerRow } from "./PlayerRow";
 export { LeaderboardRow } from "./LeaderboardRow";
 export { SettingsGroup } from "./SettingsGroup";
 export { SettingsRow } from "./SettingsRow";
+export { LogoutSettingsRow } from "./LogoutSettingsRow";
 export { InfoRow } from "./InfoRow";
 export { RowLeading } from "./RowLeading";
 export { EmptyState } from "./EmptyState";

@@ -15,10 +15,8 @@ type OnboardingPageProps = {
   motionEnabled: boolean;
 };
 
-// One carousel page. The icon sits in a translucent green disc (bg-primary/10)
-// as the "minimal glow"; the icon gently scales/fades with the active page so
-// motion conveys position rather than decorating. Reduced-motion users get a
-// static page.
+// The blue performance field connects device operation and session value.
+// Motion only confirms the active page; reduced-motion users get a static page.
 export function OnboardingPage({
   icon,
   title,
@@ -27,26 +25,31 @@ export function OnboardingPage({
   motionEnabled,
 }: OnboardingPageProps) {
   return (
-    <VStack style={{ flex: 1 }} className="items-center justify-center px-6">
-      <Box className="mb-10 items-center justify-center rounded-3xl bg-primary/10 p-8">
+    <VStack style={{ flex: 1 }} className="justify-center px-6">
+      <Box className="mb-8 min-h-52 justify-end rounded-2xl bg-primary p-6">
         <Motion.View
           animate={
             motionEnabled
-              ? { scale: active ? 1 : 0.88, opacity: active ? 1 : 0.5 }
+              ? { scale: active ? 1 : 0.94, opacity: active ? 1 : 0.6 }
               : { scale: 1, opacity: 1 }
           }
           transition={{ duration: 0.25 }}
         >
-          {/* size="xl" satisfies the string-only prop type; h-14 w-14 scales
-              the lucide icon to 56px (PrimitiveIcon reads dims from style). */}
-          <Icon as={icon} size="xl" className="h-14 w-14 text-primary" />
+          <Icon
+            as={icon}
+            size="xl"
+            className="h-10 w-10 text-primary-foreground"
+          />
         </Motion.View>
+        <Text className="mt-6 max-w-64 text-primary-foreground/80">
+          Performance and device readiness, together.
+        </Text>
       </Box>
-      <VStack space="sm" className="items-center">
-        <Heading size="2xl" className="text-center text-foreground">
+      <VStack space="sm">
+        <Heading size="2xl" className="text-foreground">
           {title}
         </Heading>
-        <Text size="lg" className="text-center text-muted-foreground">
+        <Text size="lg" className="text-muted-foreground">
           {subtitle}
         </Text>
       </VStack>

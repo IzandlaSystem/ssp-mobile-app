@@ -11,7 +11,7 @@ export const MOCK_DEVICE_PLAYERS: MockPlayerOption[] = [
   { id: "p4", name: "J. Pieterse" },
 ];
 
-export const MOCK_REGISTERED_DEVICES: RegisteredDevice[] = [
+export const FIXTURE_REGISTERED_DEVICES: RegisteredDevice[] = [
   {
     id: "device-1",
     name: "Sipho Match Unit",
@@ -113,8 +113,10 @@ export const MOCK_REGISTERED_DEVICES: RegisteredDevice[] = [
   },
 ];
 
+export const MOCK_REGISTERED_DEVICES: RegisteredDevice[] = [];
+
 export const MOCK_DISCOVERED_DEVICES: DiscoveredDevice[] = [
-  { id: "nearby-1", model: "SSP-S1", serialNumber: "SSP-S1-0042", signal: "strong", registered: true },
+  { id: "nearby-1", model: "SSP-S1", serialNumber: "SSP-S1-0042", signal: "strong", registered: false },
   { id: "nearby-2", model: "SSP-S1", serialNumber: "SSP-S1-0068", signal: "nearby", registered: false },
   { id: "nearby-3", model: "SSP-S1", serialNumber: "SSP-S1-0071", signal: "weak", registered: false },
 ];

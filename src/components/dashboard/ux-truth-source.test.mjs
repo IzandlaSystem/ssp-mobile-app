@@ -24,25 +24,20 @@ test("remember-me has one labeled switch control and no wrapping pressable", () 
   );
 });
 
-test("authentication and sign-out placeholders are exactly disabled and explained", () => {
+test("authentication calls Supabase and profiles share sign-out", () => {
   const auth = read("src/app/auth.tsx");
-  for (const label of [
-    "Sign in unavailable in preview",
-    "Apple sign in unavailable in preview",
-    "Google sign in unavailable in preview",
-  ]) {
-    assert.match(auth, new RegExp(`<Button[\\s\\S]*?isDisabled[\\s\\S]*?accessibilityLabel="${label}"`));
-  }
+  assert.match(auth, /supabase\.auth\.signInWithPassword/);
+  assert.match(auth, /await api\.getMe\(\)/);
+  assert.match(auth, /onPress=\{signIn\}/);
+  assert.match(auth, /errorMessage/);
   assert.match(auth, /onPress=\{goBack\}[\s\S]*min-h-12/);
-  assert.match(auth, /Authentication is not connected in this preview/);
 
   for (const file of [
     "src/app/(coach)/(tabs)/profile.tsx",
     "src/app/(player)/(tabs)/profile.tsx",
   ]) {
     const profile = read(file);
-    assert.match(profile, /<Button[\s\S]*?isDisabled[\s\S]*?accessibilityLabel="Sign out unavailable in preview"/);
-    assert.match(profile, /Authentication is not connected in this preview/);
+    assert.match(profile, /<LogoutSettingsRow \/>/);
   }
 });
 
@@ -75,11 +70,10 @@ test("weekly goals are read-only and use 48-point controls", () => {
   assert.match(squad, /Close weekly goals[\s\S]*?min-h-12/);
 });
 
-test("local onboarding does not claim to create a backend account", () => {
+test("onboarding account step registers account with Supabase", () => {
   const step = read("src/components/get-started/AccountStep.tsx");
-  assert.match(step, /No account is created or saved/);
-  assert.doesNotMatch(step, /Create your account|<ButtonText>Create account/);
-  assert.match(step, /<Button[\s\S]*min-h-12[\s\S]*<ButtonText>Open preview<\/ButtonText>/);
+  assert.match(step, /Create your account/);
+  assert.match(step, /<Button[\s\S]*min-h-12[\s\S]*<ButtonText>\{submitting \? "Creating account…" : "Create account"\}<\/ButtonText>/);
 });
 
 test("shared dashboard surfaces resolve the approved semantic canvas and SVG colours", () => {
@@ -93,6 +87,16 @@ test("shared dashboard surfaces resolve the approved semantic canvas and SVG col
   assert.match(ring, /stroke=\{colors\.primary\}/);
 });
 
+test("tab dashboards keep scroll clearance above the native tab bar", () => {
+  const screen = read("src/components/dashboard/DashboardScreen.tsx");
+
+  assert.match(screen, /const TAB_SCREEN_BOTTOM_PADDING = 112/);
+  assert.match(
+    screen,
+    /paddingBottom: edges\.includes\("bottom"\)[\s\S]*?PUSH_SCREEN_BOTTOM_PADDING[\s\S]*?: TAB_SCREEN_BOTTOM_PADDING/,
+  );
+});
+
 test("the performance field is one accessible summary without a decorative score ring", () => {
   const summary = read("src/components/dashboard/PerformanceSummaryCard.tsx");
 
@@ -100,6 +104,47 @@ test("the performance field is one accessible summary without a decorative score
   assert.match(summary, /accessibilityRole="summary"/);
   assert.match(summary, /bg-primary/);
   assert.doesNotMatch(summary, /<PowerScoreRing/);
+});
+
+test("the performance summary stacks at accessibility font scales", () => {
+  const summary = read("src/components/dashboard/PerformanceSummaryCard.tsx");
+
+  assert.match(summary, /useWindowDimensions\(\)/);
+  assert.match(summary, /usesLargeTextLayout\(fontScale\)/);
+  assert.match(summary, /isLargeText \? \"3xl\" : \"5xl\"/);
+  assert.match(summary, /const MetricsStack = isLargeText \? VStack : HStack/);
+  assert.match(
+    summary,
+    /const summaryFontMultiplier = isLargeText[\s\S]*?DASHBOARD_MAX_FONT_SIZE_MULTIPLIER[\s\S]*?: undefined/,
+  );
+  assert.ok(
+    (summary.match(/maxFontSizeMultiplier=\{summaryFontMultiplier\}/g) ?? []).length >= 7,
+  );
+  assert.doesNotMatch(summary, /numberOfLines/);
+});
+
+test("Player Home display text stays bounded while semantic summaries remain complete", () => {
+  const helper = read("src/components/dashboard/dashboard-helpers.ts");
+  const sources = [
+    "src/components/dashboard/ScreenHeader.tsx",
+    "src/components/dashboard/DeviceReadinessCard.tsx",
+    "src/components/dashboard/GoalProgressList.tsx",
+    "src/components/dashboard/MetricStrip.tsx",
+    "src/app/(coach)/(tabs)/home.tsx",
+    "src/app/(player)/(tabs)/dashboard.tsx",
+  ].map(read);
+
+  assert.match(
+    helper,
+    /export const DASHBOARD_MAX_FONT_SIZE_MULTIPLIER = 1\.5/,
+  );
+  for (const source of sources) {
+    assert.match(source, /DASHBOARD_MAX_FONT_SIZE_MULTIPLIER/);
+    assert.match(
+      source,
+      /maxFontSizeMultiplier=\{DASHBOARD_MAX_FONT_SIZE_MULTIPLIER\}/,
+    );
+  }
 });
 
 test("shared device readiness stays presentational and names every status fact", () => {
@@ -206,4 +251,82 @@ test("shared dashboard grammar contains no legacy green constants", () => {
     .join("\n");
 
   assert.doesNotMatch(source, /#22C55E|34\s+197\s+94|green-(?:[1-9]00|50)/i);
+});
+
+test("squad and trainer use truthful searchable native list composition", () => {
+  const squad = read("src/app/(coach)/(tabs)/squad.tsx");
+  assert.match(squad, /<Input[^>]*className="[^"]*min-h-12/);
+  assert.match(squad, /accessibilityLabel="Search squad"/);
+  assert.match(squad, /normalizedQuery/);
+  assert.match(squad, /player\.name\.toLowerCase\(\)\.includes\(normalizedQuery\)/);
+  assert.match(squad, /accessibilityRole="list"/);
+  assert.match(squad, /title="No matching players"/);
+  assert.doesNotMatch(squad, /selectedIds|toggleSelection|Start Session|Stop Session/);
+
+  const trainer = read("src/app/(player)/(tabs)/trainer.tsx");
+  assert.match(trainer, /<Input[^>]*className="[^"]*min-h-12/);
+  assert.match(trainer, /accessibilityLabel="Search exercises"/);
+  assert.match(trainer, /normalizedQuery/);
+  assert.match(trainer, /exercise\.name\.toLowerCase\(\)\.includes\(normalizedQuery\)/);
+  assert.match(trainer, /accessibilityRole="list"/);
+  assert.match(trainer, /title="No matching exercises"/);
+});
+
+test("people rows expose one status without fake detail actions", () => {
+  const squad = read("src/app/(coach)/(tabs)/squad.tsx");
+  assert.doesNotMatch(squad, /<PlayerRow(?:(?!\/>)[\s\S])*onPress=/);
+
+  const playerRow = read("src/components/dashboard/PlayerRow.tsx");
+  assert.match(playerRow, /role="listitem"/);
+  assert.match(playerRow, /status === "active" \? "Available" : "Resting"/);
+
+  const feedback = read("src/components/dashboard/CoachFeedbackFeed.tsx");
+  assert.match(feedback, /entries\.length === 0/);
+  assert.match(feedback, /No coach feedback yet/);
+  assert.match(feedback, /accessibilityRole="list"/);
+});
+
+test("team and organisation unavailable states are explanatory and non-interactive", () => {
+  for (const file of [
+    "src/app/(coach)/team.tsx",
+    "src/app/(player)/team.tsx",
+  ]) {
+    const source = read(file);
+    assert.match(source, /Team settings are read-only in SSP/);
+    assert.doesNotMatch(source, /<Button|<Pressable|<SettingsRow/);
+  }
+
+  for (const file of [
+    "src/app/(coach)/organisation.tsx",
+    "src/app/(player)/organisation.tsx",
+  ]) {
+    const source = read(file);
+    assert.match(source, /Not available in SSP/);
+    assert.match(source, /Contact your organisation administrator/);
+    assert.doesNotMatch(source, /<Button|<Pressable|<SettingsRow/);
+  }
+});
+
+test("profiles share confirmed failure-tolerant local logout", () => {
+  const logout = read("src/components/dashboard/LogoutSettingsRow.tsx");
+  assert.match(logout, /<AlertDialog/);
+  assert.match(logout, /Sign out of SSP\?/);
+  assert.match(logout, /variant="destructive"/);
+  assert.match(logout, /logoutLocalSession/);
+  assert.match(logout, /signOut: \(\) => supabase\.auth\.signOut\(\{ scope: "local" \}\)/);
+  assert.match(logout, /navigateToAuth: \(\) => router\.replace\("\/auth"\)/);
+  for (const role of ["coach", "player"]) {
+    const profile = read(`src/app/(${role})/(tabs)/profile.tsx`);
+    assert.match(profile, /<LogoutSettingsRow \/>/);
+    assert.doesNotMatch(profile, /const signOut|supabase\.auth\.signOut/);
+  }
+});
+
+test("role boundaries are enforced and dev role switcher is disabled", () => {
+  const switcher = read("src/components/dashboard/DevRoleSwitcher.tsx");
+  assert.match(switcher, /return null/);
+  for (const role of ["coach", "player"]) {
+    const layout = read(`src/app/(${role})/_layout.tsx`);
+    assert.match(layout, /useRoleGuard/);
+  }
 });

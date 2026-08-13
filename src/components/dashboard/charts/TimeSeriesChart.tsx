@@ -16,6 +16,7 @@ import { Text } from "@/components/ui/text";
 import { SEMANTIC_COLORS, useTheme } from "../../../theme";
 
 import {
+  buildLatestComparisonLabel,
   buildTimeSeriesAccessibilityLabel,
   buildTimeSeriesGeometry,
   type TimeSeriesDatum,
@@ -25,6 +26,7 @@ type TimeSeriesChartProps = {
   data: TimeSeriesDatum[];
   unit: string;
   variant: "line" | "area";
+  rangeLabel?: string;
   height?: number;
   formatter?: (value: number) => string;
 };
@@ -36,22 +38,25 @@ export function TimeSeriesChart({
   data,
   unit,
   variant,
+  rangeLabel,
   height = 180,
   formatter = defaultFormatter,
 }: TimeSeriesChartProps) {
   const { width: screenWidth } = useWindowDimensions();
   const systemScheme = useColorScheme();
   const { mode } = useTheme();
-  const colors = SEMANTIC_COLORS[
-    mode === "system" ? (systemScheme ?? "light") : mode
-  ];
+  const resolvedScheme =
+    mode === "system" ? (systemScheme === "dark" ? "dark" : "light") : mode;
+  const colors = SEMANTIC_COLORS[resolvedScheme];
   const width = Math.max(240, Math.min(600, screenWidth - 64));
   const geometry = buildTimeSeriesGeometry(data, width, height);
   const accessibilityLabel = buildTimeSeriesAccessibilityLabel(
     data,
     unit,
     formatter,
+    rangeLabel,
   );
+  const comparisonLabel = buildLatestComparisonLabel(data, unit, formatter);
   const gradientId = `time-series-${useId().replace(/:/g, "")}`;
 
   if (!data.length) {
@@ -59,6 +64,9 @@ export function TimeSeriesChart({
       <Box accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
         <Text size="sm" className="py-6 text-center text-muted-foreground">
           No chart data
+        </Text>
+        <Text size="xs" className="text-center text-muted-foreground">
+          {comparisonLabel}
         </Text>
       </Box>
     );
@@ -143,6 +151,9 @@ export function TimeSeriesChart({
           </SvgText>
         ))}
       </Svg>
+      <Text size="xs" className="text-muted-foreground">
+        {comparisonLabel}
+      </Text>
     </Box>
   );
 }

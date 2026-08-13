@@ -1,16 +1,16 @@
 import React, { useState } from "react";
-import { AccessibilityInfo } from "react-native";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
-import { Play, Target, X, Users } from "lucide-react-native";
+import { Search, Target, X, Users } from "lucide-react-native";
 
-import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
+import { Box } from "@/components/ui/box";
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
 import { Pressable } from "@/components/ui/pressable";
 import { Icon } from "@/components/ui/icon";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import {
   Modal,
   ModalBackdrop,
@@ -36,40 +36,14 @@ type PositionFilter = (typeof POSITION_FILTERS)[number];
 
 export default function CoachSquadScreen() {
   const [goalsOpen, setGoalsOpen] = useState(false);
-  // TODO(session): no real session logic — visual toggle only.
-  const [sessionActive, setSessionActive] = useState(false);
+  const [query, setQuery] = useState("");
   const [positionFilter, setPositionFilter] = useState<PositionFilter>("All");
-  // TODO(player drill-down): tapping a row only toggles selection here;
-  // navigation to a player detail screen is out of scope this pass.
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  const toggleSelection = (id: string) => {
-    void impactAsync(ImpactFeedbackStyle.Light);
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const toggleSession = () => {
-    void impactAsync(ImpactFeedbackStyle.Light);
-    setSessionActive((v) => {
-      const next = !v;
-      // Haptics alone don't convey state to non-sighted users; announce the
-      // change so VoiceOver/TalkBack hears a clean confirmation.
-      AccessibilityInfo.announceForAccessibility(
-        next ? "Session started" : "Session stopped",
-      );
-      return next;
-    });
-  };
-
-  const filteredPlayers =
-    positionFilter === "All"
-      ? MOCK_PLAYERS
-      : MOCK_PLAYERS.filter((p) => p.position === positionFilter);
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredPlayers = MOCK_PLAYERS.filter(
+    (player) =>
+      (positionFilter === "All" || player.position === positionFilter) &&
+      player.name.toLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <DashboardScreen
@@ -83,7 +57,7 @@ export default function CoachSquadScreen() {
       <VStack className="gap-5 pt-2">
         {/* 2. Action bar — read-only goals + local session demo */}
         <FadeIn delay={0.08}>
-          <HStack className="gap-3">
+          <HStack>
             <Button
               variant="outline"
               onPress={() => setGoalsOpen(true)}
@@ -93,27 +67,6 @@ export default function CoachSquadScreen() {
               <ButtonIcon as={Target} />
               <ButtonText>View Goals</ButtonText>
             </Button>
-            {sessionActive ? (
-              <Button
-                variant="destructive"
-                className="h-11 flex-1"
-                onPress={toggleSession}
-                accessibilityLabel="Stop session"
-              >
-                <Box className="mr-1 h-2 w-2 rounded-full border border-destructive bg-white" />
-                <ButtonText>Stop Session</ButtonText>
-              </Button>
-            ) : (
-              <Button
-                variant="default"
-                className="h-11 flex-1"
-                onPress={toggleSession}
-                accessibilityLabel="Start session"
-              >
-                <ButtonIcon as={Play} />
-                <ButtonText>Start Session</ButtonText>
-              </Button>
-            )}
           </HStack>
         </FadeIn>
 
@@ -126,6 +79,11 @@ export default function CoachSquadScreen() {
             </Text>
           </Box>
         </FadeIn>
+
+        <Input className="min-h-12" accessibilityLabel="Search squad">
+          <InputSlot><InputIcon as={Search} /></InputSlot>
+          <InputField placeholder="Search players" value={query} onChangeText={setQuery} />
+        </Input>
 
         {/* 4. Position filter chips */}
         <FadeIn delay={0.24}>
@@ -143,7 +101,7 @@ export default function CoachSquadScreen() {
                   accessibilityState={{ selected }}
                   accessibilityLabel={`Filter by ${pos}`}
                   hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-                  className={`h-9 items-center justify-center rounded-full border px-4 ${
+                  className={`min-h-12 items-center justify-center rounded-full border px-4 ${
                     selected
                       ? "border-primary bg-primary"
                       : "border-border bg-card"
@@ -165,7 +123,7 @@ export default function CoachSquadScreen() {
 
         {/* 5. Player list */}
         <FadeIn delay={0.32}>
-          <VStack className="gap-2">
+          <VStack space="sm" accessibilityRole="list">
             {filteredPlayers.map((player) => (
               <PlayerRow
                 key={player.id}
@@ -174,15 +132,13 @@ export default function CoachSquadScreen() {
                 status={player.status}
                 metric={player.weeklyLoad.toLocaleString()}
                 metricLabel="AU"
-                selected={selectedIds.has(player.id)}
-                onPress={() => toggleSelection(player.id)}
               />
             ))}
             {filteredPlayers.length === 0 ? (
               <EmptyState
                 icon={Users}
-                title="No players"
-                subtitle="No players in this position."
+                title="No matching players"
+                subtitle="Try another name or position."
               />
             ) : null}
           </VStack>

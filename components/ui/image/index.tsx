@@ -21,6 +21,24 @@ const imageStyle = tva({
   },
 });
 
+const SIZE_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  '2xs': { width: 24, height: 24 },
+  'xs': { width: 40, height: 40 },
+  'sm': { width: 64, height: 64 },
+  'md': { width: 80, height: 80 },
+  'lg': { width: 96, height: 96 },
+  'xl': { width: 128, height: 128 },
+  '2xl': { width: 256, height: 256 },
+};
+
+function resolveImageSource(source: any) {
+  if (!source) return source;
+  if (typeof source === 'object' && source !== null && 'default' in source) {
+    return source.default;
+  }
+  return source;
+}
+
 const UIImage = createImage({ Root: RNImage });
 
 type ImageProps = VariantProps<typeof imageStyle> &
@@ -28,18 +46,25 @@ type ImageProps = VariantProps<typeof imageStyle> &
 const Image = React.forwardRef<
   React.ComponentRef<typeof UIImage>,
   ImageProps & { className?: string }
->(function Image({ size = 'md', className, ...props }, ref) {
+>(function Image({ size = 'md', className, style, source, ...props }, ref) {
+  const resolvedSource = resolveImageSource(source);
+  const nativeDimensions =
+    Platform.OS !== 'web' && size && size !== 'none' && size !== 'full'
+      ? SIZE_DIMENSIONS[size]
+      : undefined;
+
   return (
     <UIImage
       className={imageStyle({ size, class: className })}
+      source={resolvedSource}
       {...props}
       ref={ref}
-      // @ts-expect-error : web only
-      style={
+      style={[
         Platform.OS === 'web'
           ? { height: 'revert-layer', width: 'revert-layer' }
-          : undefined
-      }
+          : nativeDimensions,
+        style,
+      ]}
     />
   );
 });

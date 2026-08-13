@@ -52,15 +52,16 @@ export function OrganisationStep({ organisations, onSelect }: OrganisationStepPr
   return (
     <VStack space="xl" style={{ flex: 1 }}>
       <FadeIn>
-        <VStack space="xs" className="items-center">
-          <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-            <Icon as={Building2} size="xl" className="h-12 w-12 text-primary" />
+        <VStack space="sm">
+          <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Building2} size="lg" className="text-primary" />
           </Box>
-          <Heading size="xl" className="text-center text-foreground">
+          <Heading size="xl" className="text-foreground">
             Select your organisation
           </Heading>
-          <Text size="md" className="text-center text-muted-foreground">
-            Choose the team or club you belong to. Closed organisations require an invite from an admin.
+          <Text size="md" className="text-muted-foreground">
+            Choose a team or club from the preview list. Closed organisations
+            require an invitation from their administrator.
           </Text>
         </VStack>
       </FadeIn>
@@ -71,7 +72,11 @@ export function OrganisationStep({ organisations, onSelect }: OrganisationStepPr
             selectedValue={selectedId}
             onValueChange={(value) => setSelectedId(value)}
           >
-            <SelectTrigger variant="outline" size="lg" className="w-full">
+            <SelectTrigger
+              variant="outline"
+              size="lg"
+              className="min-h-12 w-full bg-card"
+            >
               <SelectInput placeholder="Search or select organisation" />
               <SelectIcon as={ChevronDown} className="mr-3" />
             </SelectTrigger>
@@ -149,7 +154,11 @@ export function OrganisationStep({ organisations, onSelect }: OrganisationStepPr
             </VStack>
           </ModalBody>
           <ModalFooter>
-            <Button variant="outline" onPress={() => setBlockedOrg(null)}>
+            <Button
+              variant="outline"
+              className="min-h-12"
+              onPress={() => setBlockedOrg(null)}
+            >
               <ButtonText>Choose another</ButtonText>
             </Button>
           </ModalFooter>

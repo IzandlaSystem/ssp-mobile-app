@@ -7,7 +7,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "vitest run && npm run test:legacy",
+    "test:legacy": "node --test $(find src -name '*.test.mjs' -print)"
   },
   "dependencies": {
     "@expo-google-fonts/lato": "^0.4.1",
@@ -17,11 +19,13 @@
     "@legendapp/motion": "^2.5.3",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "^9.1.0",
+    "@supabase/supabase-js": "^2.110.8",
     "expo": "~56.0.12",
     "expo-constants": "~56.0.18",
     "expo-font": "~56.0.7",
     "expo-haptics": "^57.0.1",
     "expo-linking": "~56.0.14",
+    "expo-location": "~56.0.22",
     "expo-router": "~56.2.11",
     "expo-splash-screen": "^57.0.4",
     "expo-status-bar": "~56.0.4",
@@ -31,11 +35,13 @@
     "react-aria": "^3.50.0",
     "react-dom": "19.2.3",
     "react-native": "0.85.3",
+    "react-native-ble-plx": "^3.5.1",
     "react-native-css": "^3.0.7",
     "react-native-reanimated": "4.3.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "4.25.2",
     "react-native-svg": "15.15.4",
+    "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.8.3",
     "react-stately": "^3.48.0",
@@ -48,7 +54,8 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~56.0.4",
     "tailwindcss": "^4.3.3",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.10"
   },
   "private": true,
   "overrides": {

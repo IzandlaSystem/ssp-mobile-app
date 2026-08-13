@@ -22,7 +22,10 @@ import {
   ReduceMotionProvider,
 } from "../components/get-started/motion";
 
+import { setOnboardingComplete } from "../lib/onboarding";
 import { setUserRole, type Role } from "../lib/session";
+import { supabase } from "../lib/supabase";
+import { api, ApiError } from "../lib/api";
 
 import { RoleStep } from "../components/get-started/RoleStep";
 import { CoachContactStep } from "../components/get-started/CoachContactStep";
@@ -93,24 +96,24 @@ type StepConfig =
   | { id: "physical"; title: string }
   | { id: "account"; title: string };
 
-function getSteps(data: GetStartedData): StepConfig[] {
+function getSteps(data: GetStartedData, coachRegisterMode = false): StepConfig[] {
   const steps: StepConfig[] = [{ id: "role", title: "Get Started" }];
 
   if (data.role === "coach") {
     steps.push({ id: "coach-contact", title: "Coach Access" });
-    return steps;
-  }
+    if (!coachRegisterMode) return steps;
+  } else {
+    steps.push({ id: "player-type", title: "Player Type" });
 
-  steps.push({ id: "player-type", title: "Player Type" });
-
-  if (data.playerType === "organisation") {
-    steps.push({ id: "organisation", title: "Organisation" });
+    if (data.playerType === "organisation") {
+      steps.push({ id: "organisation", title: "Organisation" });
+    }
   }
 
   steps.push(
     { id: "personal", title: "Personal Details" },
     { id: "physical", title: "Physical Profile" },
-    { id: "account", title: "Preview Access" }
+    { id: "account", title: "Account Details" }
   );
 
   return steps;
@@ -126,19 +129,17 @@ export default function GetStarted() {
   const [activeStepId, setActiveStepId] = useState<StepConfig["id"]>("role");
   const [direction, setDirection] = useState<1 | -1>(1);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [coachRegisterMode, setCoachRegisterMode] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
-  const steps = getSteps(data);
+  const steps = getSteps(data, coachRegisterMode);
   const activeIndex = steps.findIndex((s) => s.id === activeStepId);
   const activeStep = steps[activeIndex];
   const progress = Math.max(
     1,
     Math.round(((activeIndex + 1) / steps.length) * 100)
   );
-
-  // Slide direction is set explicitly at the call site: forward navigation
-  // (navigateTo) slides in from the right, goBack slides in from the left.
-  // Deriving it from the step index breaks when the step list reshapes
-  // (e.g. picking "organisation" inserts a step), so we don't.
 
   useEffect(() => {
     let mounted = true;
@@ -211,19 +212,74 @@ export default function GetStarted() {
     navigateTo("account");
   };
 
-  const handleAccountSubmit = (account: GetStartedData["account"]) => {
+  const handleAccountSubmit = async (account: GetStartedData["account"]) => {
     updateData("account", account);
-    // Local preview only: persist the selected role and open its dashboard.
+    setSubmitting(true);
+    setAuthError(null);
+
     const role = data.role ?? "coach";
-    void setUserRole(role);
-    // Route groups are organizational in expo-router; address the first tab
-    // of each group directly (spec says `/coach`/`/player`, which don't exist
-    // as routes under parenthesized groups).
-    router.replace(
-      role === "coach"
-        ? "/(coach)/(tabs)/home"
-        : "/(player)/(tabs)/dashboard",
-    );
+    const fullName = `${data.personal.name} ${data.personal.surname}`.trim() || account.username;
+
+    try {
+      const { error: signUpError } = await supabase.auth.signUp({
+        email: account.email.trim(),
+        password: account.password,
+        options: {
+          data: {
+            full_name: fullName,
+            role: role === "player" ? "athlete" : "coach",
+            player_type: data.playerType ?? "individual",
+            organisation_id: data.organisation?.id,
+            location: data.personal.location,
+            height_cm: data.physical.heightCm,
+            weight_kg: data.physical.weightKg,
+            sports: data.physical.sports,
+          },
+        },
+      });
+
+      if (signUpError) {
+        const isUserExists =
+          signUpError.message.toLowerCase().includes("already registered") ||
+          signUpError.message.toLowerCase().includes("already exists");
+        if (isUserExists) {
+          const { error: signInError } = await supabase.auth.signInWithPassword({
+            email: account.email.trim(),
+            password: account.password,
+          });
+          if (signInError) {
+            throw new Error(
+              `An account with ${account.email} already exists. Please check your password or log in from the main screen.`
+            );
+          }
+        } else {
+          throw signUpError;
+        }
+      }
+
+      await setOnboardingComplete();
+      await setUserRole(role);
+
+      try {
+        await api.updateMe({ full_name: fullName });
+      } catch {
+        // Non-blocking
+      }
+
+      router.replace(
+        role === "coach"
+          ? "/(coach)/(tabs)/home"
+          : "/(player)/(tabs)/dashboard",
+      );
+    } catch (err) {
+      const msg =
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Account creation failed. Please try again.";
+      setAuthError(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const canGoBack = activeIndex > 0 || router.canGoBack();
@@ -243,7 +299,10 @@ export default function GetStarted() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1 }}
         >
-          <VStack style={{ flex: 1 }} className="px-6 pb-6 pt-2">
+          <VStack
+            style={{ flex: 1 }}
+            className="w-full max-w-lg self-center px-4 pb-6 pt-2 sm:px-6"
+          >
             {/* Header */}
             <HStack className="mb-4 items-center justify-between">
               {canGoBack ? (
@@ -251,6 +310,7 @@ export default function GetStarted() {
                   variant="ghost"
                   size="sm"
                   onPress={goBack}
+                  className="min-h-12"
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   accessibilityLabel="Go back"
                 >
@@ -277,7 +337,7 @@ export default function GetStarted() {
             </Box>
 
             {/* Step content with sliding transition */}
-            <Box style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+            <Box style={{ flex: 1 }}>
               <ReduceMotionProvider value={reduceMotion}>
                 <AnimatePresence>
                   <Motion.View
@@ -288,29 +348,27 @@ export default function GetStarted() {
                         : { opacity: 0, x: direction * 30, scale: 0.99 }
                     }
                     animate={{ opacity: 1, x: 0, scale: 1 }}
-                    // Direction-neutral exit: the exiting view's `exit` prop is
-                    // captured from its last render (stale direction), so we
-                    // fade+shrink in place rather than slide.
                     exit={
                       reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }
                     }
                     transition={
                       reduceMotion
-                        ? { duration: 0.18, type: "tween" }
-                        : { duration: 0.26, type: "tween" }
+                        ? { duration: 0, type: "tween" }
+                        : { duration: 0.22, type: "tween" }
                     }
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                    }}
+                    style={{ flex: 1 }}
                   >
                     {activeStepId === "role" && (
                       <RoleStep onSelect={handleRoleSelect} />
                     )}
-                    {activeStepId === "coach-contact" && <CoachContactStep />}
+                    {activeStepId === "coach-contact" && (
+                      <CoachContactStep
+                        onRegisterCoach={() => {
+                          setCoachRegisterMode(true);
+                          navigateTo("personal");
+                        }}
+                      />
+                    )}
                     {activeStepId === "player-type" && (
                       <PlayerTypeStep onSelect={handlePlayerTypeSelect} />
                     )}
@@ -336,6 +394,8 @@ export default function GetStarted() {
                     {activeStepId === "account" && (
                       <AccountStep
                         value={data.account}
+                        submitting={submitting}
+                        error={authError}
                         onSubmit={handleAccountSubmit}
                       />
                     )}

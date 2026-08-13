@@ -9,7 +9,23 @@
     "experiments": {
       "typedRoutes": true
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Allow SSP Mobile App to connect to your SSP tracker."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SSP Mobile App to use your location to help the tracker acquire GPS faster."
+        }
+      ]
+    ],
     "ios": {
       "bundleIdentifier": "com.izandla.sspmobileapp"
     },

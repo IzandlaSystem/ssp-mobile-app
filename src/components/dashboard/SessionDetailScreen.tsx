@@ -25,12 +25,11 @@ import { InfoRow } from "./InfoRow";
 import { MetricStrip, type MetricStripItem } from "./MetricStrip";
 import { ScreenHeader } from "./ScreenHeader";
 import { SettingsGroup } from "./SettingsGroup";
-import { MOCK_TRAINING_SESSIONS } from "./mock-data";
+import { useApiSession, useApiSessions } from "../../hooks/use-api-sessions";
 import {
   formatSessionDate,
   formatSessionTime,
   getAdjacentSessionIds,
-  getSessionById,
   getSessionDurationMinutes,
   getSessionMetrics,
   type SessionRole,
@@ -49,7 +48,9 @@ export function SessionDetailScreen({
   onBack,
   onNavigate,
 }: SessionDetailScreenProps) {
-  const session = getSessionById(MOCK_TRAINING_SESSIONS, sessionId);
+  const detail = useApiSession(sessionId);
+  const sessionList = useApiSessions();
+  const session = detail.data;
   if (!session) {
     return (
       <DashboardScreen
@@ -57,15 +58,18 @@ export function SessionDetailScreen({
       >
         <EmptyState
           icon={FileQuestion}
-          title="Session unavailable"
-          subtitle="This mock session could not be found."
+          title={detail.loading ? "Loading session" : "Session unavailable"}
+          subtitle={
+            detail.error ??
+            "This session could not be found or is not available to your account."
+          }
         />
       </DashboardScreen>
     );
   }
 
   const { previousId, nextId } = getAdjacentSessionIds(
-    MOCK_TRAINING_SESSIONS,
+    sessionList.data,
     session.id,
   );
   const metrics = getSessionMetrics(session, role);
@@ -141,6 +145,9 @@ export function SessionDetailScreen({
       }
     >
       <VStack space="2xl" className="pt-2">
+        <Text size="sm" className="text-muted-foreground">
+          {formatSessionDate(session.startsAt)} · {formatSessionTime(session.startsAt)} · {Math.round(getSessionDurationMinutes(session))} min · {session.venue}
+        </Text>
         <ButtonGroup flexDirection="row" space="sm" className="w-full">
           <Button
             variant="outline"
@@ -214,7 +221,7 @@ export function SessionDetailScreen({
           <MetricStrip items={items} />
         </VStack>
         <Text size="xs" className="text-center text-muted-foreground">
-          Mock SportTracker session · GPS visualization for preview
+          SSP SportTracker session · synced telemetry
         </Text>
       </VStack>
     </DashboardScreen>

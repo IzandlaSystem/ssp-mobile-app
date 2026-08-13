@@ -15,10 +15,10 @@ test("coach feedback dates are valid ISO timestamps in newest-first order", () =
   assert.ok(feedbackModule, "coach feedback helper must exist");
   assert.ok(mockDataModule, "coach feedback mock data must be importable");
 
-  const { MOCK_COACH_FEEDBACK } = mockDataModule;
-  assert.equal(MOCK_COACH_FEEDBACK.length, 3);
+  const { FIXTURE_COACH_FEEDBACK } = mockDataModule;
+  assert.equal(FIXTURE_COACH_FEEDBACK.length, 3);
   assert.equal(
-    feedbackModule.areFeedbackDatesNewestFirst(MOCK_COACH_FEEDBACK),
+    feedbackModule.areFeedbackDatesNewestFirst(FIXTURE_COACH_FEEDBACK),
     true,
   );
 });

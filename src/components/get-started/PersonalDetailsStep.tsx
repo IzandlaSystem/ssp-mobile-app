@@ -32,36 +32,9 @@ function isValid(value: GetStartedData["personal"]): boolean {
   return value.name.trim().length > 0 && value.surname.trim().length > 0 && value.location.trim().length > 0;
 }
 
-function formatDateInput(text: string): string {
-  // Strip anything that is not a digit or slash, then auto-format as DD/MM/YYYY.
-  const digits = text.replace(/[^0-9]/g, "").slice(0, 8);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-}
-
-function parseSouthAfricanDate(text: string): Date | undefined {
-  const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!match) return undefined;
-  const [, day, month, year] = match;
-  const date = new Date(Number(year), Number(month) - 1, Number(day));
-  if (
-    date.getFullYear() !== Number(year) ||
-    date.getMonth() !== Number(month) - 1 ||
-    date.getDate() !== Number(day) ||
-    date > new Date()
-  ) {
-    return undefined;
-  }
-  return date;
-}
-
 export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps) {
   const [form, setForm] = useState(value);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [dobText, setDobText] = useState(
-    value.dateOfBirth ? value.dateOfBirth.toLocaleDateString() : ""
-  );
 
   const update = useCallback(
     (key: keyof typeof form, val: (typeof form)[keyof typeof form]) => {
@@ -85,14 +58,14 @@ export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps)
   return (
     <VStack space="xl" style={{ flex: 1 }}>
       <FadeIn>
-        <VStack space="xs" className="items-center">
-          <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-            <Icon as={User} size="xl" className="h-12 w-12 text-primary" />
+        <VStack space="sm">
+          <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={User} size="lg" className="text-primary" />
           </Box>
-          <Heading size="xl" className="text-center text-foreground">
+          <Heading size="xl" className="text-foreground">
             Personal details
           </Heading>
-          <Text size="md" className="text-center text-muted-foreground">
+          <Text size="md" className="text-muted-foreground">
             Let us know who you are so your profile is ready.
           </Text>
         </VStack>
@@ -103,7 +76,7 @@ export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps)
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Name</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={User} className="text-muted-foreground" />
             </InputSlot>
@@ -125,7 +98,7 @@ export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps)
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Surname</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={User} className="text-muted-foreground" />
             </InputSlot>
@@ -155,7 +128,7 @@ export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps)
             placeholder="Select your date of birth"
           >
             <DateTimePickerTrigger>
-              <Input>
+              <Input className="min-h-12 bg-card">
                 <InputSlot>
                   <InputIcon as={Calendar} className="text-muted-foreground" />
                 </InputSlot>
@@ -177,7 +150,7 @@ export function PersonalDetailsStep({ value, onNext }: PersonalDetailsStepProps)
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Where are you from?</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={MapPin} className="text-muted-foreground" />
             </InputSlot>

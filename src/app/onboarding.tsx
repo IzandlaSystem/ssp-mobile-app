@@ -12,6 +12,7 @@ import { Box } from "@/components/ui/box";
 import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
+import { Image } from "@/components/ui/image";
 import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { VStack } from "@/components/ui/vstack";
@@ -19,6 +20,8 @@ import { VStack } from "@/components/ui/vstack";
 import { OnboardingPage } from "../components/onboarding/OnboardingPage";
 import { ProgressDots } from "../components/onboarding/ProgressDots";
 import { setOnboardingComplete } from "../lib/onboarding";
+
+const sspMark = require("../../assets/brand/ssp-mark.png");
 
 type Page = {
   icon: typeof Bluetooth;
@@ -29,21 +32,21 @@ type Page = {
 const PAGES: Page[] = [
   {
     icon: Bluetooth,
-    title: "Connect",
+    title: "Know your device is ready",
     subtitle:
-      "Pair your SSP device over Bluetooth and run built-in diagnostics in seconds.",
+      "Connect your SSP-S1 tracker and see the device state before activity begins.",
   },
   {
     icon: Activity,
-    title: "Track",
+    title: "Capture performance in the field",
     subtitle:
-      "Stream live IMU, GPS, and environmental sensor data from the field in real time.",
+      "Follow live movement and location data while your SSP device records the session.",
   },
   {
     icon: Cpu,
-    title: "Maintain",
+    title: "Keep every tracker field-ready",
     subtitle:
-      "Update firmware and run the test runner to keep every device field-ready.",
+      "Review diagnostics and firmware status in the same app as performance sessions.",
   },
 ];
 
@@ -118,11 +121,19 @@ export default function Onboarding() {
       className="bg-background"
     >
       <VStack style={{ flex: 1 }}>
-        {/* Top bar: brand + skip */}
+        {/* Top bar: restrained identity + skip */}
         <HStack className="items-center justify-between px-6 pb-2 pt-2">
-          <Heading size="md" bold className="text-foreground">
-            SSP
-          </Heading>
+          <HStack space="sm" className="items-center">
+            <Image
+              source={sspMark}
+              size="2xs"
+              resizeMode="contain"
+              accessible={false}
+            />
+            <Heading size="md" className="text-foreground">
+              SSP
+            </Heading>
+          </HStack>
           {!isLast ? (
             <Button
               variant="ghost"
@@ -173,7 +184,7 @@ export default function Onboarding() {
               size="lg"
               onPress={isLast ? goToGetStarted : () => goToPage(activePage + 1)}
             >
-              <ButtonText>{isLast ? "Get Started" : "Next"}</ButtonText>
+              <ButtonText>{isLast ? "Get started" : "Next"}</ButtonText>
               {!isLast && <ButtonIcon as={ChevronRight} />}
             </Button>
             {isLast && (
@@ -181,7 +192,7 @@ export default function Onboarding() {
                 <ButtonText>Log in</ButtonText>
               </Button>
             )}
-            {isLast && (
+            {isLast && __DEV__ && (
               <Button
                 variant="link"
                 size="sm"

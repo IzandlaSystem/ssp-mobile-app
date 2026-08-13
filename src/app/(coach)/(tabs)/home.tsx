@@ -13,6 +13,7 @@ import { VStack } from "@/components/ui/vstack";
 import { FadeIn } from "../../../components/get-started/motion";
 import {
   DashboardScreen,
+  DASHBOARD_MAX_FONT_SIZE_MULTIPLIER,
   DeviceReadinessCard,
   GoalProgressList,
   MetricStrip,
@@ -27,6 +28,10 @@ import {
   selectDeviceReadiness,
   useDeviceDemo,
 } from "../../../features/devices";
+
+import { useApiMe } from "../../../hooks/use-api-me";
+import { supabase } from "../../../lib/supabase";
+import type { User } from "@supabase/supabase-js";
 
 const ACTIVE_PLAYERS = MOCK_PLAYERS.filter(
   (player) => player.status === "active",
@@ -65,13 +70,25 @@ const WEEKLY_GOALS = MOCK_TARGETS.map(({ label, value, target, unit }) => ({
 export default function CoachHomeScreen() {
   const { devices } = useDeviceDemo();
   const readiness = selectDeviceReadiness(devices);
+  const profile = useApiMe();
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) setUser(data.user);
+    });
+  }, []);
+
+  const rawName = profile.data?.full_name || user?.user_metadata?.full_name || "";
+  const firstName = rawName ? rawName.trim().split(/\s+/)[0] : "Coach";
 
   return (
     <DashboardScreen
       edges={["top"]}
       header={
         <ScreenHeader
-          title="Good morning, Coach"
+          showLogo
+          title={`Hi, ${firstName}`}
           subtitle="Izandla Academy"
           rightIcon={UserRound}
           onRight={() => router.push("/(coach)/(tabs)/profile")}
@@ -114,10 +131,19 @@ export default function CoachHomeScreen() {
                   <Icon as={CalendarClock} size="lg" className="text-primary" />
                 </Box>
                 <VStack space="xs" className="min-w-0 flex-1">
-                  <Text size="xs" bold className="text-primary">
+                  <Text
+                    size="xs"
+                    bold
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="text-primary"
+                  >
                     UP NEXT
                   </Text>
-                  <Heading size="lg" className="text-foreground">
+                  <Heading
+                    size="lg"
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="text-foreground"
+                  >
                     Next session
                   </Heading>
                 </VStack>
@@ -133,6 +159,7 @@ export default function CoachHomeScreen() {
                   <Text
                     size="md"
                     bold
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
                     className="min-w-0 flex-1 text-foreground"
                   >
                     {MOCK_NEXT_SESSION.when}
@@ -140,7 +167,11 @@ export default function CoachHomeScreen() {
                 </HStack>
                 <HStack space="md" className="items-start">
                   <Icon as={Flame} size="sm" className="mt-0.5 text-muted-foreground" />
-                  <Text size="sm" className="min-w-0 flex-1 text-foreground">
+                  <Text
+                    size="sm"
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="min-w-0 flex-1 text-foreground"
+                  >
                     {MOCK_NEXT_SESSION.focus}
                   </Text>
                 </HStack>
@@ -150,7 +181,11 @@ export default function CoachHomeScreen() {
                     size="sm"
                     className="mt-0.5 text-muted-foreground"
                   />
-                  <Text size="sm" className="min-w-0 flex-1 text-foreground">
+                  <Text
+                    size="sm"
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="min-w-0 flex-1 text-foreground"
+                  >
                     {MOCK_NEXT_SESSION.squadCount} players expected
                   </Text>
                 </HStack>
@@ -165,7 +200,11 @@ export default function CoachHomeScreen() {
 
         <FadeIn delay={0.16}>
           <VStack space="sm">
-            <Heading size="md" className="text-foreground">
+            <Heading
+              size="md"
+              maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+              className="text-foreground"
+            >
               Team health
             </Heading>
             <MetricStrip items={TEAM_HEALTH} />

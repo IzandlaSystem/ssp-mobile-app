@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react-native";
 
 import { Box } from "@/components/ui/box";
+import { Alert, AlertText } from "@/components/ui/alert";
 import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
 import {
   FormControl,
@@ -23,6 +24,8 @@ import { FadeIn } from "./motion";
 
 type AccountStepProps = {
   value: GetStartedData["account"];
+  submitting?: boolean;
+  error?: string | null;
   onSubmit: (value: GetStartedData["account"]) => void;
 };
 
@@ -34,7 +37,7 @@ function isValidPassword(password: string): boolean {
   return password.length >= 8;
 }
 
-export function AccountStep({ value, onSubmit }: AccountStepProps) {
+export function AccountStep({ value, submitting, error, onSubmit }: AccountStepProps) {
   const [form, setForm] = useState(value);
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -51,7 +54,7 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
   }, []);
 
   const handleSubmit = () => {
-    if (!canSubmit) {
+    if (!canSubmit || submitting) {
       setTouched({ username: true, email: true, password: true });
       return;
     }
@@ -66,25 +69,31 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
   return (
     <VStack space="xl" style={{ flex: 1 }}>
       <FadeIn>
-        <VStack space="xs" className="items-center">
-          <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-            <Icon as={User} size="xl" className="h-12 w-12 text-primary" />
+        <VStack space="sm">
+          <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={User} size="lg" className="text-primary" />
           </Box>
-          <Heading size="xl" className="text-center text-foreground">
-            Open your app preview
+          <Heading size="xl" className="text-foreground">
+            Create your account
           </Heading>
-          <Text size="md" className="text-center text-muted-foreground">
-            Enter temporary demo details to continue. No account is created or saved.
+          <Text size="md" className="text-muted-foreground">
+            Enter your details to register your account and get started.
           </Text>
         </VStack>
       </FadeIn>
+
+      {error ? (
+        <Alert variant="destructive">
+          <AlertText>{error}</AlertText>
+        </Alert>
+      ) : null}
 
       <VStack space="md">
         <FormControl isInvalid={touched.username && username.trim().length === 0}>
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Username</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={User} className="text-muted-foreground" />
             </InputSlot>
@@ -108,7 +117,7 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Email</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={Mail} className="text-muted-foreground" />
             </InputSlot>
@@ -133,7 +142,7 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
           <FormControlLabel>
             <FormControlLabelText className="text-foreground">Password</FormControlLabelText>
           </FormControlLabel>
-          <Input>
+          <Input className="min-h-12 bg-card">
             <InputSlot>
               <InputIcon as={Lock} className="text-muted-foreground" />
             </InputSlot>
@@ -148,7 +157,14 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
               autoComplete="new-password"
               textContentType="newPassword"
             />
-            <InputSlot onPress={() => setShowPassword((v) => !v)}>
+            <InputSlot
+              onPress={() => setShowPassword((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                showPassword ? "Hide password" : "Show password"
+              }
+              className="min-h-12 min-w-12"
+            >
               <InputIcon as={showPassword ? Eye : EyeOff} className="text-muted-foreground" />
             </InputSlot>
           </Input>
@@ -169,9 +185,9 @@ export function AccountStep({ value, onSubmit }: AccountStepProps) {
           size="lg"
           className="min-h-12"
           onPress={handleSubmit}
-          isDisabled={!canSubmit}
+          isDisabled={!canSubmit || submitting}
         >
-          <ButtonText>Open preview</ButtonText>
+          <ButtonText>{submitting ? "Creating account…" : "Create account"}</ButtonText>
           <ButtonIcon as={Lock} />
         </Button>
       </FadeIn>

@@ -1,0 +1,12 @@
+{
+  "surface": "Coach Home",
+  "composition": "C — Field-operations command view",
+  "prompt": "High-fidelity Coach Home composition C. Exact SSP mark; shallow team-performance command header; aligned Field readiness rows; next session; team health with compact chart; weekly goals and recent activity; four native tabs. Densest field-operations option, official SSP blue red grey palette and Lato-like type, no green, gradients, glass, glow, social, AI, fake controls, card wall or hardware photography; matched dark detail.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/mocks/coach-home-a.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": false
+}

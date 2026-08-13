@@ -1,5 +1,5 @@
 import React from "react";
-import { CircleCheck, Wifi, WifiOff } from "lucide-react-native";
+import { CircleAlert, CircleCheck, WifiOff } from "lucide-react-native";
 
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { HStack } from "@/components/ui/hstack";
@@ -57,8 +57,8 @@ export function DeviceStatusBadge({
       {statusBadge}
       {hasUpdate ? (
         <Badge variant="outline" className="gap-1 border-border bg-muted">
-          <BadgeIcon as={Wifi} className="text-muted-foreground" />
-          <BadgeText className="text-muted-foreground">Update available</BadgeText>
+          <BadgeIcon as={CircleAlert} className="text-destructive" />
+          <BadgeText className="text-destructive">Update available</BadgeText>
         </Badge>
       ) : null}
     </HStack>

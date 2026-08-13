@@ -38,6 +38,17 @@ test("brand colors stay aligned across CSS and native consumers", () => {
   assert.doesNotMatch(theme, /#22C55E/i);
 });
 
+test("native system theme mode clears app overrides for Gluestack tokens", () => {
+  const provider = read("components/ui/gluestack-ui-provider/index.tsx");
+
+  assert.match(
+    provider,
+    /mode === ["']system["'] \? ["']unspecified["'] : mode/,
+  );
+  assert.match(provider, /Appearance\.setColorScheme\(resolvedMode\)/);
+  assert.doesNotMatch(provider, /if \(mode !== ["']system["']\)/);
+});
+
 test("Lato is loaded once and mapped through Tailwind theme utilities", () => {
   const packageJson = read("package.json");
   const layout = read("src/app/_layout.tsx");
@@ -80,6 +91,20 @@ test("shared primitives carry the brand typography and touch target", () => {
     `${text}\n${heading}\n${button}\n${card}`,
     /(?:bg|text|border)-(?:white|black|red|green|blue|yellow|gray|slate|neutral)-?\d*/,
   );
+});
+
+test("authentication switch keeps a complete native touch target", () => {
+  const source = readFileSync("src/app/auth.tsx", "utf8");
+  assert.match(
+    source,
+    /<Switch[\s\S]*?accessibilityLabel="Remember me"[\s\S]*?className="min-h-12 min-w-12"/,
+  );
+});
+
+test("shared avatar status uses semantic SSP colour", () => {
+  const source = readFileSync("components/ui/avatar/index.tsx", "utf8");
+  assert.match(source, /bottom-0 bg-primary/);
+  assert.doesNotMatch(source, /bg-green-/);
 });
 
 test("native tabs and runtime mark use the approved brand assets", () => {

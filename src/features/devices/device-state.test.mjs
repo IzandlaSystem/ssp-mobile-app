@@ -13,7 +13,7 @@ try {
 test("coach sees organisation inventory while player sees owned devices", () => {
   assert.ok(stateModule);
   assert.ok(fixtures);
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   assert.equal(stateModule.selectVisibleDevices(state, "coach").length, 4);
   assert.equal(stateModule.selectVisibleDevices(state, "player").length, 2);
   assert.ok(
@@ -38,7 +38,7 @@ test("device readiness is empty when no devices are registered", () => {
 });
 
 test("device readiness is ready when every tracker is connected and clear", () => {
-  const devices = stateModule.createInitialDeviceState().devices
+  const devices = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES).devices
     .slice(0, 2)
     .map((device) => ({
       ...device,
@@ -59,7 +59,7 @@ test("device readiness is ready when every tracker is connected and clear", () =
 
 test("pending uploads require attention without claiming an active sync", () => {
   const device = {
-    ...stateModule.createInitialDeviceState().devices[0],
+    ...stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES).devices[0],
     pendingSessionUploads: 2,
     availableFirmwareVersion: undefined,
   };
@@ -75,7 +75,7 @@ test("pending uploads require attention without claiming an active sync", () => 
 
 test("device readiness reports disconnected trackers after higher attention states clear", () => {
   const device = {
-    ...stateModule.createInitialDeviceState().devices[0],
+    ...stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES).devices[0],
     connectionStatus: "disconnected",
     pendingSessionUploads: 0,
     availableFirmwareVersion: undefined,
@@ -92,7 +92,7 @@ test("device readiness reports disconnected trackers after higher attention stat
 
 test("low battery takes precedence over pending uploads and disconnection", () => {
   const device = {
-    ...stateModule.createInitialDeviceState().devices[1],
+    ...stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES).devices[1],
     batteryPercent: 20,
     pendingSessionUploads: 3,
     availableFirmwareVersion: undefined,
@@ -109,7 +109,7 @@ test("low battery takes precedence over pending uploads and disconnection", () =
 
 test("firmware attention takes precedence over battery, uploads, and connection", () => {
   const device = {
-    ...stateModule.createInitialDeviceState().devices[0],
+    ...stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES).devices[0],
     connectionStatus: "disconnected",
     batteryPercent: 10,
     pendingSessionUploads: 2,
@@ -126,7 +126,7 @@ test("firmware attention takes precedence over battery, uploads, and connection"
 
 test("seeded simulated hardware activity discloses its demo-only nature", () => {
   assert.ok(fixtures);
-  const simulatedActivity = fixtures.MOCK_REGISTERED_DEVICES.flatMap((device) =>
+  const simulatedActivity = fixtures.FIXTURE_REGISTERED_DEVICES.flatMap((device) =>
     device.activity.filter((entry) =>
       ["connected", "synced", "updated"].includes(entry.kind),
     ),
@@ -141,7 +141,7 @@ test("seeded simulated hardware activity discloses its demo-only nature", () => 
 
 test("adding, assigning, renaming, syncing, updating, connecting, and unlinking are deterministic", () => {
   assert.ok(stateModule);
-  let state = stateModule.createInitialDeviceState();
+  let state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   state = stateModule.deviceReducer(state, {
     type: "deviceAdded",
     discoveryId: "nearby-3",
@@ -208,7 +208,7 @@ test("adding, assigning, renaming, syncing, updating, connecting, and unlinking 
 });
 
 test("registered discoveries cannot be registered twice", () => {
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const nextState = stateModule.deviceReducer(state, {
     type: "deviceAdded",
     discoveryId: "nearby-1",
@@ -219,8 +219,79 @@ test("registered discoveries cannot be registered twice", () => {
   assert.equal(nextState, state);
 });
 
+test("session clear removes device state", () => {
+  const state = stateModule.deviceReducer(stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES), {
+    type: "sessionCleared",
+  });
+  assert.deepEqual(state.devices, []);
+  assert.deepEqual(state.discoveredDevices, []);
+  assert.deepEqual(state.players, []);
+});
+
+test("Hub priority selects one truthful next action from current device state", () => {
+  const base = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
+
+  assert.deepEqual(
+    stateModule.selectDeviceHubPriority(
+      { ...base, devices: [] },
+      "coach",
+    ),
+    { kind: "add", label: "Add device", deviceCount: 0 },
+  );
+  assert.deepEqual(stateModule.selectDeviceHubPriority(base, "coach"), {
+    kind: "update",
+    label: "Update 1 tracker",
+    deviceCount: 1,
+  });
+
+  const current = {
+    ...base,
+    devices: base.devices.map((device) => ({
+      ...device,
+      availableFirmwareVersion: undefined,
+    })),
+  };
+  assert.deepEqual(stateModule.selectDeviceHubPriority(current, "player"), {
+    kind: "sync",
+    label: "Sync 1 tracker",
+    deviceCount: 1,
+  });
+
+  const disconnected = {
+    ...current,
+    devices: current.devices.map((device) => ({
+      ...device,
+      connectionStatus: "disconnected",
+    })),
+  };
+  assert.deepEqual(
+    stateModule.selectDeviceHubPriority(disconnected, "player"),
+    {
+      kind: "review",
+      label: "Review tracker statuses",
+      deviceCount: 2,
+    },
+  );
+
+  assert.deepEqual(
+    stateModule.selectDeviceHubPriority(
+      {
+        ...current,
+        activeOperation: {
+          kind: "sync-all",
+          deviceIds: ["device-1"],
+          status: "running",
+          message: "Demo operation in progress — no hardware was contacted.",
+        },
+      },
+      "player",
+    ),
+    { kind: "busy", label: "Syncing Demo devices", deviceCount: 1 },
+  );
+});
+
 test("first pairing registers the current serial and repeated pairing returns an explicit failure", () => {
-  let state = stateModule.createInitialDeviceState();
+  let state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const input = {
     discoveryId: "nearby-2",
     name: "Training tracker",
@@ -248,7 +319,7 @@ test("first pairing registers the current serial and repeated pairing returns an
 
 test("capacity, warranty, and name validation expose user-facing semantics", () => {
   assert.ok(stateModule);
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   assert.equal(stateModule.getRemainingSessionSlots(state.devices[0]), 12);
   assert.equal(
     stateModule.getWarrantyStatus(
@@ -281,7 +352,7 @@ test("capacity, warranty, and name validation expose user-facing semantics", () 
 
 test("capacity and battery thresholds clamp at user-facing boundaries", () => {
   assert.ok(stateModule);
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const overfull = {
     ...state.devices[0],
     sessionSlotsUsed: 21,
@@ -320,7 +391,7 @@ test("capacity and battery thresholds clamp at user-facing boundaries", () => {
 });
 
 test("bulk selectors include only eligible devices", () => {
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   assert.deepEqual(
     stateModule.selectSyncEligibleIds(state, "coach"),
     ["device-1", "device-3"],
@@ -333,7 +404,7 @@ test("bulk selectors include only eligible devices", () => {
 
 test("bulk updates change only connected update-eligible visible devices", () => {
   const updatedAt = "2026-07-20T12:00:00.000Z";
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const visibleIds = stateModule.selectUpdateEligibleIds(state, "coach");
   const nextState = visibleIds.reduce(
     (current, deviceId) =>
@@ -362,7 +433,7 @@ test("bulk updates change only connected update-eligible visible devices", () =>
 
 test("player additions use personal account ownership and unknown unlinks preserve state", () => {
   const registeredAt = "2026-07-19T09:00:00.000Z";
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const addedState = stateModule.deviceReducer(state, {
     type: "deviceAdded",
     discoveryId: "nearby-2",
@@ -384,7 +455,7 @@ test("player additions use personal account ownership and unknown unlinks preser
 });
 
 test("player context exposes no roster and cannot assign even an owned tracker", () => {
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   assert.equal(stateModule.selectRolePlayers(state, "coach").length, 4);
   assert.deepEqual(stateModule.selectRolePlayers(state, "player"), []);
 
@@ -398,7 +469,7 @@ test("player context exposes no roster and cannot assign even an owned tracker",
 });
 
 test("assignment labels distinguish missing roster players from unassigned trackers", () => {
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const assigned = state.devices.find(({ id }) => id === "device-2");
   const unassigned = state.devices.find(({ id }) => id === "device-4");
 
@@ -454,7 +525,7 @@ test("row operation labels expose syncing and updating only for targeted running
 });
 
 test("row attention semantics distinguish critical battery and full storage", () => {
-  const state = stateModule.createInitialDeviceState();
+  const state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const healthy = state.devices.find(({ id }) => id === "device-3");
   const critical = state.devices.find(({ id }) => id === "device-4");
 
@@ -473,7 +544,7 @@ test("row attention semantics distinguish critical battery and full storage", ()
 });
 
 test("disconnecting updates shared device state with truthful activity", () => {
-  let state = stateModule.createInitialDeviceState();
+  let state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   state = stateModule.deviceReducer(state, {
     type: "connectionChanged",
     deviceId: "device-1",
@@ -490,7 +561,7 @@ test("disconnecting updates shared device state with truthful activity", () => {
 });
 
 test("disconnect then reconnect activity uses unique completion times in newest-first order", () => {
-  let state = stateModule.createInitialDeviceState();
+  let state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   const disconnectedAt = "2026-07-20T10:00:00.000Z";
   const reconnectedAt = "2026-07-20T10:01:00.000Z";
 
@@ -518,7 +589,7 @@ test("disconnect then reconnect activity uses unique completion times in newest-
 });
 
 test("repeated rename and assignment activity keeps unique keys", () => {
-  let state = stateModule.createInitialDeviceState();
+  let state = stateModule.createInitialDeviceState(fixtures.FIXTURE_REGISTERED_DEVICES);
   for (const name of ["First name", "Second name"]) {
     state = stateModule.deviceReducer(state, {
       type: "deviceRenamed",

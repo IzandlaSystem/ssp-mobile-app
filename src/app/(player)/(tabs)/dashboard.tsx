@@ -13,6 +13,7 @@ import { VStack } from "@/components/ui/vstack";
 import { FadeIn } from "../../../components/get-started/motion";
 import {
   DashboardScreen,
+  DASHBOARD_MAX_FONT_SIZE_MULTIPLIER,
   DeviceReadinessCard,
   GoalProgressList,
   MetricStrip,
@@ -28,6 +29,10 @@ import {
   selectDeviceReadiness,
   useDeviceDemo,
 } from "../../../features/devices";
+
+import { useApiMe } from "../../../hooks/use-api-me";
+import { supabase } from "../../../lib/supabase";
+import type { User } from "@supabase/supabase-js";
 
 const WEEKLY_GOALS = MOCK_PLAYER_TARGETS.map(
   ({ label, value, target, unit }) => ({
@@ -51,13 +56,25 @@ const PLAYER_METRICS = MOCK_PLAYER_METRICS.filter(({ label }) =>
 export default function PlayerDashboardScreen() {
   const { devices } = useDeviceDemo();
   const readiness = selectDeviceReadiness(devices);
+  const profile = useApiMe();
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) setUser(data.user);
+    });
+  }, []);
+
+  const rawName = profile.data?.full_name || user?.user_metadata?.full_name || "";
+  const firstName = rawName ? rawName.trim().split(/\s+/)[0] : "Player";
 
   return (
     <DashboardScreen
       edges={["top"]}
       header={
         <ScreenHeader
-          title={`Hi, ${MOCK_PLAYER_PROFILE.name.split(" ")[0]}`}
+          showLogo
+          title={`Hi, ${firstName}`}
           subtitle={MOCK_PLAYER_PROFILE.team}
         />
       }
@@ -97,10 +114,19 @@ export default function PlayerDashboardScreen() {
                   <Icon as={CalendarClock} size="lg" className="text-primary" />
                 </Box>
                 <VStack space="xs" className="min-w-0 flex-1">
-                  <Text size="xs" bold className="text-primary">
+                  <Text
+                    size="xs"
+                    bold
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="text-primary"
+                  >
                     TODAY&apos;S PLAN
                   </Text>
-                  <Heading size="lg" className="text-foreground">
+                  <Heading
+                    size="lg"
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="text-foreground"
+                  >
                     {MOCK_TODAY_PLAN.title}
                   </Heading>
                 </VStack>
@@ -113,7 +139,12 @@ export default function PlayerDashboardScreen() {
                     size="sm"
                     className="mt-0.5 text-muted-foreground"
                   />
-                  <Text size="sm" bold className="min-w-0 flex-1 text-foreground">
+                  <Text
+                    size="sm"
+                    bold
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="min-w-0 flex-1 text-foreground"
+                  >
                     {MOCK_TODAY_PLAN.meta}
                   </Text>
                 </HStack>
@@ -123,7 +154,11 @@ export default function PlayerDashboardScreen() {
                     size="sm"
                     className="mt-0.5 text-muted-foreground"
                   />
-                  <Text size="sm" className="min-w-0 flex-1 text-foreground">
+                  <Text
+                    size="sm"
+                    maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                    className="min-w-0 flex-1 text-foreground"
+                  >
                     {MOCK_TODAY_PLAN.focus}
                   </Text>
                 </HStack>
@@ -138,7 +173,11 @@ export default function PlayerDashboardScreen() {
 
         <FadeIn delay={0.16}>
           <VStack space="sm">
-            <Heading size="md" className="text-foreground">
+            <Heading
+              size="md"
+              maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+              className="text-foreground"
+            >
               Personal metrics
             </Heading>
             <MetricStrip items={PLAYER_METRICS} />

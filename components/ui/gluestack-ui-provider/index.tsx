@@ -1,8 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, ViewProps } from 'react-native';
+import {
+  Appearance,
+  View,
+  type ColorSchemeName,
+  type ViewProps,
+} from 'react-native';
 import { OverlayProvider } from '@gluestack-ui/core/overlay/creator';
 import { ToastProvider } from '@gluestack-ui/core/toast/creator';
-import { Appearance, ColorSchemeName } from "react-native";
 
 export type ModeType = 'light' | 'dark' | 'system';
 
@@ -15,13 +19,10 @@ export function GluestackUIProvider({
   style?: ViewProps['style'];
 }) {
   useEffect(() => {
-    // `system` should follow the OS. Passing "system" makes useColorScheme()
-    // return the literal string "system", breaking downstream resolved checks.
-    // Passing null is meant to clear the override, but some RN builds still
-    // report "system"; skipping the call entirely lets the OS scheme propagate.
-    if (mode !== "system") {
-      Appearance.setColorScheme(mode as ColorSchemeName);
-    }
+    const resolvedMode: ColorSchemeName =
+      mode === 'system' ? 'unspecified' : mode;
+
+    Appearance.setColorScheme(resolvedMode);
   }, [mode]);
 
   return (

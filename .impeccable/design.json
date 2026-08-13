@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-12T00:00:00+02:00",
+  "title": "Design System: SSP Mobile App",
+  "extensions": {
+    "colorMeta": {
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "SSP Blue",
+        "canonical": "#003399",
+        "tonalRamp": ["#003399", "#7FA6FF"]
+      },
+      "brand-red": {
+        "role": "secondary",
+        "displayName": "SSP Red",
+        "canonical": "#FF0000",
+        "tonalRamp": ["#C70000", "#FF0000", "#FF6B6B"]
+      },
+      "light-background": {
+        "role": "neutral",
+        "displayName": "Light Canvas",
+        "canonical": "#F8FAFC",
+        "tonalRamp": ["#FFFFFF", "#F8FAFC", "#D7DAE0"]
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Dark Canvas",
+        "canonical": "#071225",
+        "tonalRamp": ["#071225", "#0D1B33", "#2E456C"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Limited spacious brand moments using Lato Light."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default labels, explanations, and data context using Lato Normal."
+      },
+      "body-bold": {
+        "displayName": "Body Bold",
+        "purpose": "Inline emphasis and operational values using Lato Bold."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Titles, major values, and decisive actions using Lato Black."
+      }
+    },
+    "shadows": [
+      {
+        "name": "surface-subtle",
+        "value": "shadow-xs",
+        "purpose": "Optional shallow separation on shared cards; borders and tonal contrast remain primary."
+      }
+    ],
+    "motion": [
+      {
+        "name": "local-feedback",
+        "value": "160-220ms tween",
+        "purpose": "Short entrance, selection, progress, and completion feedback; immediate or static under Reduce Motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-reference",
+        "value": "320px"
+      },
+      {
+        "name": "standard-reference",
+        "value": "390px"
+      },
+      {
+        "name": "expanded-phone-reference",
+        "value": "430px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A 48dp semantic primary action with Lato Black label and restrained radius."
+    },
+    {
+      "name": "Performance Summary",
+      "kind": "card",
+      "description": "The dominant primary field showing score, comparison, supporting metric, and icon-plus-text status."
+    },
+    {
+      "name": "Device Readiness",
+      "kind": "custom",
+      "description": "Aligned connection, battery, upload, and operational-status rows with one real Device Hub action."
+    }
+  ],
+  "narrative": {
+    "northStar": "Performance evidence and field-ready hardware in one native workflow.",
+    "overview": "SSP is a premium sports-performance and SSP-S1 operations application played straight. Coach and Player surfaces share one precise Gluestack grammar while retaining role-specific content and native iOS and Android conventions.",
+    "keyCharacteristics": [
+      "Equal Coach and Player finish",
+      "Equal performance and device prominence",
+      "Quiet canvas with one dominant blue field",
+      "Aligned operational rows",
+      "Truthful, non-colour-only states"
+    ],
+    "rules": [
+      {
+        "name": "Semantic Colour Rule",
+        "body": "Use semantic tokens everywhere except the approved exact live red and native APIs that require resolved values.",
+        "section": "colors"
+      },
+      {
+        "name": "One Dominant Summary",
+        "body": "Lead each top-level surface with one clear decision context before secondary cards and lists.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pair status colour with an icon and visible label.",
+      "Do preserve native tabs, stacks, safe areas, keyboard handling, and Back behavior.",
+      "Do keep labels and values growable at large text sizes."
+    ],
+    "donts": [
+      "Don't add legacy green, arbitrary palette values, gradients, glow, glass, or decorative score rings.",
+      "Don't modify or recreate the SSP mark.",
+      "Don't present generated comps or web export as native runtime or SSP-S1 hardware proof."
+    ]
+  }
+}

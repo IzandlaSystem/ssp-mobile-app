@@ -1,0 +1,12 @@
+{
+  "surface": "Coach Home",
+  "composition": "B — Activity-first sequence",
+  "prompt": "High-fidelity Coach Home composition B. Exact SSP mark; compact performance band; dominant next-session module; chronological Today activity rows and a small performance trend; tracker operations strip; weekly goals; four native tabs. Official SSP blue red grey palette, Lato-like type, activity-first premium sports UI, no green, gradients, glass, glow, social, AI, fake controls or hardware photography; matched dark detail.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/mocks/coach-home-a.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": false
+}

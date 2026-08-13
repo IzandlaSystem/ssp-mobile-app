@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,40 +6,82 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import {
-  Apple,
   ArrowRight,
   ChevronLeft,
   Eye,
   EyeOff,
-  Globe,
   Lock,
   Mail,
-  ShieldCheck,
 } from "lucide-react-native";
 
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
-import { Divider } from "@/components/ui/divider";
 import {
   FormControl,
   FormControlLabel,
   FormControlLabelText,
 } from "@/components/ui/form-control";
 import { Heading } from "@/components/ui/heading";
-import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
+import { api, ApiError } from "../lib/api";
+import { setOnboardingComplete } from "../lib/onboarding";
+import { setRememberSession, setUserRole } from "../lib/session";
+import { supabase } from "../lib/supabase";
 
-// Sign-in preview. Backend actions stay disabled until Supabase auth is wired.
+const sspMark = require("../../assets/brand/ssp-mark.png");
+
 export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const submittingRef = useRef(false);
+
+  const signIn = async () => {
+    if (submittingRef.current) return;
+    if (!email.trim() || !password) {
+      setErrorMessage("Enter your email and password.");
+      return;
+    }
+    submittingRef.current = true;
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      const me = await api.getMe().catch(() => ({ roles: [] }));
+      const role = me.roles.includes("athlete") ? "player" : "coach";
+      await setOnboardingComplete();
+      await setRememberSession(rememberMe);
+      await setUserRole(role);
+      router.replace(
+        role === "player"
+          ? "/(player)/(tabs)/dashboard"
+          : "/(coach)/(tabs)/home",
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof ApiError || error instanceof Error
+          ? error.message
+          : "Sign in failed. Please try again.",
+      );
+      await supabase.auth.signOut({ scope: "local" });
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  };
 
   const goBack = () => {
     // Coming from onboarding: pop back to it. Coming directly (returning
@@ -62,6 +104,21 @@ export default function Auth() {
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        {/* Top header bar pinned at top left */}
+        <HStack className="px-4 pb-2 pt-2 items-center self-start">
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={goBack}
+            className="min-h-12"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityLabel="Go back"
+          >
+            <ButtonIcon as={ChevronLeft} />
+            <ButtonText className="text-foreground">Back</ButtonText>
+          </Button>
+        </HStack>
+
         <ScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
@@ -69,34 +126,18 @@ export default function Auth() {
             flexGrow: 1,
             justifyContent: "center",
             paddingHorizontal: 24,
-            paddingVertical: 32,
+            paddingBottom: 32,
           }}
         >
           <VStack space="xl" className="w-full max-w-sm self-center">
-            {/* Back to onboarding */}
-            <HStack className="items-center self-start">
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={goBack}
-                className="min-h-12"
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                accessibilityLabel="Go back"
-              >
-                <ButtonIcon as={ChevronLeft} />
-                <ButtonText className="text-foreground">Back</ButtonText>
-              </Button>
-            </HStack>
-
             {/* Brand */}
             <VStack className="items-center" space="md">
-              <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-                <Icon
-                  as={ShieldCheck}
-                  size="xl"
-                  className="h-12 w-12 text-primary"
-                />
-              </Box>
+              <Image
+                source={sspMark}
+                size="lg"
+                resizeMode="contain"
+                accessibilityLabel="SSP"
+              />
               <VStack className="items-center" space="xs">
                 <Heading size="2xl" className="text-center text-foreground">
                   Welcome back
@@ -105,17 +146,22 @@ export default function Auth() {
                   size="md"
                   className="text-center text-muted-foreground"
                 >
-                  Sign in to manage your SSP devices and diagnostics.
+                  Sign in to review performance and keep your SSP devices
+                  field-ready.
                 </Text>
               </VStack>
             </VStack>
 
-            <Box className="rounded-xl border border-border bg-muted p-3">
-              <Text size="sm" className="text-muted-foreground">
-                Authentication is not connected in this preview. You can review
-                the form, but sign-in and account actions are unavailable.
-              </Text>
-            </Box>
+            {errorMessage ? (
+              <Box
+                accessibilityRole="alert"
+                className="rounded-xl bg-destructive/10 p-3"
+              >
+                <Text size="sm" className="text-destructive">
+                  {errorMessage}
+                </Text>
+              </Box>
+            ) : null}
 
             {/* Form */}
             <VStack space="md">
@@ -125,7 +171,7 @@ export default function Auth() {
                     Email
                   </FormControlLabelText>
                 </FormControlLabel>
-                <Input>
+                <Input className="min-h-12 bg-card">
                   <InputSlot>
                     <InputIcon as={Mail} className="text-muted-foreground" />
                   </InputSlot>
@@ -149,7 +195,7 @@ export default function Auth() {
                     Password
                   </FormControlLabelText>
                 </FormControlLabel>
-                <Input>
+                <Input className="min-h-12 bg-card">
                   <InputSlot>
                     <InputIcon as={Lock} className="text-muted-foreground" />
                   </InputSlot>
@@ -163,8 +209,16 @@ export default function Auth() {
                     autoComplete="password"
                     textContentType="password"
                     enterKeyHint="done"
+                    onSubmitEditing={signIn}
                   />
-                  <InputSlot onPress={() => setShowPassword((v) => !v)}>
+                  <InputSlot
+                    onPress={() => setShowPassword((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="min-h-12 min-w-12"
+                  >
                     <InputIcon
                       as={showPassword ? Eye : EyeOff}
                       className="text-muted-foreground"
@@ -179,8 +233,8 @@ export default function Auth() {
                   <Switch
                     value={rememberMe}
                     onValueChange={setRememberMe}
-                    size="sm"
                     accessibilityLabel="Remember me"
+                    className="min-h-12 min-w-12"
                   />
                   <Text size="sm" className="text-foreground">
                     Remember me
@@ -194,49 +248,29 @@ export default function Auth() {
               <Button
                 variant="default"
                 size="lg"
-                isDisabled
-                accessibilityLabel="Sign in unavailable in preview"
+                isDisabled={submitting}
+                onPress={signIn}
+                accessibilityLabel="Sign in"
+                accessibilityState={{ disabled: submitting, busy: submitting }}
               >
-                <ButtonText>Sign in</ButtonText>
+                <ButtonText>{submitting ? "Signing in…" : "Sign in"}</ButtonText>
                 <ButtonIcon as={ArrowRight} />
               </Button>
             </VStack>
 
-            {/* Divider */}
-            <HStack className="items-center" space="md">
-              <Divider className="flex-1" />
+            <HStack space="xs" className="items-center justify-center">
               <Text size="sm" className="text-muted-foreground">
-                or
+                Don&apos;t have an account?
               </Text>
-              <Divider className="flex-1" />
+              <Button
+                variant="link"
+                size="sm"
+                onPress={() => router.replace("/get-started")}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              >
+                <ButtonText className="font-semibold text-primary">Get started</ButtonText>
+              </Button>
             </HStack>
-
-            {/* OAuth */}
-            <VStack space="sm">
-              <Button
-                variant="outline"
-                size="lg"
-                isDisabled
-                accessibilityLabel="Apple sign in unavailable in preview"
-              >
-                <ButtonIcon as={Apple} />
-                <ButtonText>Continue with Apple</ButtonText>
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                isDisabled
-                accessibilityLabel="Google sign in unavailable in preview"
-              >
-                <ButtonIcon as={Globe} />
-                <ButtonText>Continue with Google</ButtonText>
-              </Button>
-            </VStack>
-
-            {/* Sign up */}
-            <Text size="sm" className="text-center text-muted-foreground">
-              Account registration is unavailable in this preview.
-            </Text>
           </VStack>
         </ScrollView>
       </KeyboardAvoidingView>

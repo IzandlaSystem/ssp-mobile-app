@@ -13,7 +13,9 @@ type SettingsRowProps = {
   icon: LucideIcon;
   label: string;
   /** 'chevron' renders a trailing push arrow; 'switch' renders a mock toggle. */
-  trailing?: "chevron" | "switch";
+  trailing?: "chevron" | "switch" | "none";
+  tone?: "default" | "destructive";
+  isDisabled?: boolean;
   onPress?: () => void;
   /** Toggle value (only meaningful when trailing='switch'). */
   value?: boolean;
@@ -29,13 +31,15 @@ export function SettingsRow({
   icon: LeadingIcon,
   label,
   trailing = "chevron",
+  tone = "default",
+  isDisabled = false,
   onPress,
   value = false,
   onToggle,
 }: SettingsRowProps) {
   const body = (
     <HStack className="min-h-12 items-center justify-between gap-3 px-4 py-2">
-      <RowLeading icon={LeadingIcon} label={label} />
+      <RowLeading icon={LeadingIcon} label={label} tone={tone} />
       {trailing === "switch" ? (
         <Switch
           value={value}
@@ -43,9 +47,9 @@ export function SettingsRow({
           accessibilityLabel={label}
           className="min-h-12 min-w-12"
         />
-      ) : (
+      ) : trailing === "chevron" ? (
         <Icon as={ChevronRight} size="sm" className="text-muted-foreground" />
-      )}
+      ) : null}
     </HStack>
   );
 
@@ -56,6 +60,7 @@ export function SettingsRow({
   return (
     <Pressable
       onPress={onPress}
+      disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       className="min-h-12 data-[active=true]:bg-muted"

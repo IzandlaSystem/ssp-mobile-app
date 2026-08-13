@@ -1,0 +1,12 @@
+{
+  "surface": "Player Home",
+  "composition": "A — Unified readiness hero",
+  "prompt": "High-fidelity native Player Home UI comp matched to Coach composition A. Use the exact supplied SSP mark unchanged. Native identity header; one dominant SSP-blue Personal performance panel with score 79, +2 this week, 4 weekly goals, and Weekly overview; owned-device readiness for Sipho Match Unit with connected, battery 78%, 2 uploads pending, and firmware attention; today plan; weekly goals; recent activity; exactly four tabs Home, Analytics, Trainer, Profile. Same official blue red grey system, production craft, density, light base and dark detail as Coach; no green, gradients, glow, glass, social or invented readiness science.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/mocks/coach-home-a.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": false
+}

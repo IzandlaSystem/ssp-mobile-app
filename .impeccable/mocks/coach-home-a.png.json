@@ -1,0 +1,12 @@
+{
+  "surface": "Coach Home",
+  "composition": "A — Unified readiness hero",
+  "prompt": "High-fidelity native Coach Home UI comp. Use the exact supplied SSP mark unchanged. Native status bar and compact identity header; one dominant deep SSP-blue Team performance panel with score 87, +4 this week, 14 active players, and On track; a device-readiness row with 4 trackers and 2 need attention plus connected, battery, pending upload, and firmware facts; next session; weekly goals; recent activity; exactly four native tabs Home, Analytics, Squad, Profile. Premium sports app played straight, Lato-like hierarchy, SSP blue #003399, red #FF0000 only for small attention moments, grey #B2B2B2, no green, gradients, glow, glass, social or invented AI insight. Include a small dark-mode detail using #071225 and #0D1B33.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/sketches/canon.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": false
+}

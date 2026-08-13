@@ -42,9 +42,11 @@ const activity = (
   occurredAt = DEMO_TIMESTAMP,
 ): DeviceActivity => ({ id, kind, label, occurredAt });
 
-export function createInitialDeviceState(): DeviceState {
+export function createInitialDeviceState(
+  initialDevices: RegisteredDevice[] = MOCK_REGISTERED_DEVICES,
+): DeviceState {
   return {
-    devices: MOCK_REGISTERED_DEVICES.map((device) => ({
+    devices: initialDevices.map((device) => ({
       ...device,
       activity: device.activity.map((entry) => ({ ...entry })),
     })),
@@ -102,6 +104,52 @@ export const selectUpdateEligibleIds = (state: DeviceState, role: DeviceRole) =>
         device.availableFirmwareVersion !== device.firmwareVersion,
     )
     .map((device) => device.id);
+
+export type DeviceHubPriority = {
+  kind: "add" | "sync" | "update" | "review" | "busy";
+  label: string;
+  deviceCount: number;
+};
+
+export function selectDeviceHubPriority(
+  state: DeviceState,
+  role: DeviceRole,
+): DeviceHubPriority {
+  const visible = selectVisibleDevices(state, role);
+  if (!visible.length) return { kind: "add", label: "Add device", deviceCount: 0 };
+
+  if (state.activeOperation?.status === "running") {
+    return {
+      kind: "busy",
+      label: state.activeOperation.kind.includes("update")
+        ? "Updating Demo devices"
+        : "Syncing Demo devices",
+      deviceCount: state.activeOperation.deviceIds.length,
+    };
+  }
+
+  const updates = selectUpdateEligibleIds(state, role).length;
+  if (updates) {
+    return {
+      kind: "update",
+      label: `Update ${updates} ${updates === 1 ? "tracker" : "trackers"}`,
+      deviceCount: updates,
+    };
+  }
+
+  const syncs = selectSyncEligibleIds(state, role).length;
+  return syncs
+    ? {
+        kind: "sync",
+        label: `Sync ${syncs} ${syncs === 1 ? "tracker" : "trackers"}`,
+        deviceCount: syncs,
+      }
+    : {
+        kind: "review",
+        label: visible.length === 1 ? "Review tracker status" : "Review tracker statuses",
+        deviceCount: visible.length,
+      };
+}
 
 export function getWarrantyStatus(expiresAt: string, now: Date): WarrantyStatus {
   const remaining = new Date(expiresAt).getTime() - now.getTime();
@@ -271,6 +319,8 @@ export function getDeviceAddResult(
 
 export function deviceReducer(state: DeviceState, action: DeviceAction): DeviceState {
   switch (action.type) {
+    case "sessionCleared":
+      return { devices: [], discoveredDevices: [], players: [] };
     case "deviceAdded": {
       const discovered = state.discoveredDevices.find(
         (device) => device.id === action.discoveryId,

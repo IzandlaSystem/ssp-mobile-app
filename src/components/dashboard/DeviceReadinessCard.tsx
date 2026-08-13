@@ -19,6 +19,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 
 import type { DeviceReadiness } from "../../features/devices/device-state";
+import { DASHBOARD_MAX_FONT_SIZE_MULTIPLIER } from "./dashboard-helpers";
 
 export type DeviceReadinessCardProps = {
   readonly readiness: DeviceReadiness;
@@ -77,11 +78,17 @@ const ReadinessRow = ({
     className={`min-h-12 flex-wrap items-center py-3 ${isLast ? "" : "border-b border-border"}`}
   >
     <Icon as={icon} size="lg" className={iconClassName} />
-    <Text size="sm" bold className="min-w-28 flex-1 text-foreground">
+    <Text
+      size="sm"
+      bold
+      maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+      className="min-w-28 flex-1 text-foreground"
+    >
       {label}
     </Text>
     <Text
       size="sm"
+      maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
       className="min-w-24 max-w-52 shrink text-right text-muted-foreground"
     >
       {value}
@@ -103,7 +110,11 @@ export function DeviceReadinessCard({
   return (
     <Card className="overflow-hidden rounded-xl p-0 shadow-none">
       <VStack className="px-4 pt-4">
-        <Heading size="md" className="text-foreground">
+        <Heading
+          size="md"
+          maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+          className="text-foreground"
+        >
           {title}
         </Heading>
         <ReadinessRow icon={Radio} label="Connection" value={readiness.label} />
@@ -127,7 +138,9 @@ export function DeviceReadinessCard({
         accessibilityLabel="Open Device Hub"
         className="min-h-12 rounded-none border-t border-border"
       >
-        <ButtonText>Open Device Hub</ButtonText>
+        <ButtonText maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}>
+          Open Device Hub
+        </ButtonText>
       </Button>
     </Card>
   );

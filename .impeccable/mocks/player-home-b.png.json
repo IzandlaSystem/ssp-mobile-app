@@ -1,0 +1,12 @@
+{
+  "surface": "Player Home",
+  "composition": "B — Activity-first sequence",
+  "prompt": "High-fidelity Player Home composition B matched to Coach composition B. Exact SSP mark; compact personal performance band; dominant today plan; chronological Today activity rows and small trend; owned tracker strip; weekly goals; four native tabs. Official SSP blue red grey palette, Lato-like type, equal craft, no green, gradients, glass, glow, social, AI, fake controls or hardware photography; matched dark detail.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/mocks/coach-home-b.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": false
+}

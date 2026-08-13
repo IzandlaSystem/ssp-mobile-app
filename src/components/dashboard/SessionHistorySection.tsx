@@ -20,20 +20,25 @@ import {
   formatSessionDate,
   formatSessionTime,
   getSessionDurationMinutes,
+  sortSessionsNewestFirst,
   type MockTrainingSession,
 } from "./session-history";
 
 type SessionHistorySectionProps = {
   sessions: MockTrainingSession[];
+  loading: boolean;
+  error: string | null;
   onSelect: (sessionId: string) => void;
 };
 
 export function SessionHistorySection({
   sessions,
+  loading,
+  error,
   onSelect,
 }: SessionHistorySectionProps) {
   const [expanded, setExpanded] = useState(false);
-  const rows = [...sessions].reverse();
+  const rows = sortSessionsNewestFirst(sessions);
 
   return (
     <Card className="overflow-hidden rounded-2xl p-0">
@@ -49,7 +54,11 @@ export function SessionHistorySection({
             Sessions
           </Text>
           <Text size="sm" className="text-muted-foreground">
-            {sessions.length} recorded sessions
+            {loading
+              ? "Loading sessions"
+              : error
+                ? "Unable to load sessions"
+                : `${sessions.length} recorded sessions`}
           </Text>
         </VStack>
         <Box style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }] }}>
@@ -64,7 +73,19 @@ export function SessionHistorySection({
       {expanded ? (
         <VStack>
           <Divider />
-          {rows.map((session, index) => {
+          {loading ? (
+            <Text size="sm" className="px-4 py-6 text-center text-muted-foreground">
+              Loading sessions
+            </Text>
+          ) : error ? (
+            <Text size="sm" className="px-4 py-6 text-center text-destructive">
+              {error}
+            </Text>
+          ) : rows.length === 0 ? (
+            <Text size="sm" className="px-4 py-6 text-center text-muted-foreground">
+              No recorded sessions yet
+            </Text>
+          ) : rows.map((session, index) => {
             const duration = Math.round(getSessionDurationMinutes(session));
             const label = `${session.name}. ${formatSessionDate(session.startsAt)} at ${formatSessionTime(session.startsAt)}. ${duration} minutes. ${session.venue}. ${session.intensity} intensity.`;
             return (
@@ -80,7 +101,7 @@ export function SessionHistorySection({
                       <Text size="md" bold className="flex-1 text-foreground">
                         {session.name}
                       </Text>
-                      <Badge size="sm" variant="outline" action="muted">
+                      <Badge variant="outline">
                         <BadgeText>{session.intensity}</BadgeText>
                       </Badge>
                     </HStack>

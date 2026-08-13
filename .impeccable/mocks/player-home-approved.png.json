@@ -1,0 +1,13 @@
+{
+  "surface": "Player Home",
+  "composition": "Approved blend — A hierarchy plus C readiness rows",
+  "prompt": "Approved high-fidelity Player Home north star. Exact SSP mark; compact identity header; dominant SSP-blue Personal performance hero with score 79, +2 this week, 4 weekly goals and Weekly overview; white Device readiness group with aligned device identity, Connected, Battery, Uploads pending and Firmware attention rows; today plan; weekly goals; recent activity; native four-tab bar. Equal Coach quality, Lato-like hierarchy, restrained corners, thin dividers, official SSP blue red grey palette, no green. Decorative score rings and dark-mode preview banners are explicitly not literalized.",
+  "references": [
+    ".worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png",
+    ".impeccable/mocks/player-home-a.png",
+    ".impeccable/mocks/player-home-c.png",
+    "PRODUCT.md",
+    "docs/superpowers/specs/2026-08-11-system-wide-brand-ui-refresh-design.md"
+  ],
+  "approved": true
+}

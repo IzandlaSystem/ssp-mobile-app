@@ -19,7 +19,7 @@ type FadeInProps = {
 };
 
 /**
- * Fade + small rise-in entrance. `delay` staggers siblings.
+ * Brief fade + rise. `delay` is limited to a small sequencing offset.
  */
 export function FadeIn({ delay = 0, children }: FadeInProps) {
   const reduce = useReduceMotion();
@@ -29,7 +29,7 @@ export function FadeIn({ delay = 0, children }: FadeInProps) {
     <Motion.View
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 300, damping: 26, delay }}
+      transition={{ type: "tween", duration: 0.2, delay }}
     >
       {children}
     </Motion.View>
@@ -71,7 +71,7 @@ export function MotionCard({
       accessibilityLabel={accessibilityLabel}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      className={className}
+      className={`min-h-12 ${className ?? ""}`}
     >
       {children}
     </Pressable>
@@ -83,11 +83,11 @@ export function MotionCard({
     <Motion.View
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 320, damping: 28, delay }}
+      transition={{ type: "tween", duration: 0.2, delay }}
     >
       <Motion.View
         animate={{ scale: pressed ? 0.97 : 1 }}
-        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+        transition={{ type: "tween", duration: 0.16 }}
       >
         {card}
       </Motion.View>
@@ -101,9 +101,8 @@ type ProgressBarProps = {
 };
 
 /**
- * Progress bar whose fill springs to `value` instead of jumping.
- * Uses onLayout so the spring targets a numeric pixel width
- * (springs interpolate numbers, not percentage strings).
+ * Progress fill uses a bounded transition and becomes immediate under Reduce
+ * Motion. onLayout gives Motion a numeric target width.
  */
 export function ProgressBar({ value }: ProgressBarProps) {
   const reduce = useReduceMotion();
@@ -120,7 +119,7 @@ export function ProgressBar({ value }: ProgressBarProps) {
         transition={
           reduce
             ? { duration: 0 }
-            : { type: "spring", stiffness: 140, damping: 20 }
+            : { type: "tween", duration: 0.2 }
         }
       />
     </View>

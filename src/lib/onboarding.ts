@@ -17,3 +17,8 @@ export async function setOnboardingComplete(): Promise<void> {
     // Non-fatal: worst case the user sees onboarding again next launch.
   }
 }
+
+
+export async function clearOnboardingComplete(): Promise<void> {
+  await AsyncStorage.removeItem(KEY);
+}

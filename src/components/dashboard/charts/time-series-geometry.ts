@@ -91,10 +91,27 @@ export function buildTimeSeriesGeometry(
 const defaultFormatter = (value: number) =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
 
+export function buildLatestComparisonLabel(
+  data: TimeSeriesDatum[],
+  unit: string,
+  formatter: (value: number) => string = defaultFormatter,
+) {
+  if (!data.length) return "Comparison unavailable";
+  if (data.length < 2) return "Previous sample unavailable";
+
+  const previous = data.at(-2)!;
+  const latest = data.at(-1)!;
+  const difference = finiteOrZero(latest.value) - finiteOrZero(previous.value);
+  if (difference === 0) return `Unchanged vs ${previous.label}`;
+  const unitSuffix = unit === "%" ? "%" : unit ? ` ${unit}` : "";
+  return `${difference > 0 ? "Up" : "Down"} ${formatter(Math.abs(difference))}${unitSuffix} vs ${previous.label}`;
+}
+
 export function buildTimeSeriesAccessibilityLabel(
   data: TimeSeriesDatum[],
   unit: string,
   formatter: (value: number) => string = defaultFormatter,
+  selectedRange?: string,
 ) {
   const unitSuffix = unit ? ` ${unit}` : "";
   if (!data.length) {
@@ -103,7 +120,13 @@ export function buildTimeSeriesAccessibilityLabel(
 
   const values = data.map(({ value }) => finiteOrZero(value));
   const valueLabel = (value: number) => `${formatter(value)}${unitSuffix}`;
-  return `Time series. Range ${data[0].label} to ${data.at(-1)?.label}. Minimum ${valueLabel(
+  const first = values[0];
+  const latest = values.at(-1) ?? 0;
+  const direction =
+    values.length < 2
+      ? ""
+      : ` Overall direction ${latest > first ? "up" : latest < first ? "down" : "unchanged"}.`;
+  return `Time series${selectedRange ? ` for ${selectedRange}` : ""}. Range ${data[0].label} to ${data.at(-1)?.label}. Minimum ${valueLabel(
     Math.min(...values),
-  )}. Maximum ${valueLabel(Math.max(...values))}. Latest ${valueLabel(values.at(-1) ?? 0)}.`;
+  )}. Maximum ${valueLabel(Math.max(...values))}. Latest ${valueLabel(latest)}.${direction}`;
 }

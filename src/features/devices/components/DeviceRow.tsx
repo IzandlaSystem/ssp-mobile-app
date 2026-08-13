@@ -1,5 +1,5 @@
 import React from "react";
-import { Battery, ChevronRight, Smartphone } from "lucide-react-native";
+import { ChevronRight, Smartphone } from "lucide-react-native";
 
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
@@ -11,9 +11,11 @@ import {
   clampBatteryPercent,
   getDeviceAttentionReason,
   getDeviceOperationLabel,
+  getRemainingSessionSlots,
 } from "../device-state";
 import type { DeviceOperation, RegisteredDevice } from "../types";
 import { DeviceStatusBadge } from "./DeviceStatusBadge";
+import { SessionCapacity } from "./SessionCapacity";
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-ZA", {
   dateStyle: "medium",
@@ -45,7 +47,11 @@ export function DeviceRow({
   const update = hasUpdate ? ", update available" : "";
   const highlight = isHighlighted ? ", newly added" : "";
   const batteryPercent = clampBatteryPercent(device.batteryPercent);
-  const lastSync = formatLastSync(device.lastSyncedAt);
+  const lastContact = formatLastSync(device.lastSyncedAt);
+  const remainingSlots = getRemainingSessionSlots(device);
+  const firmware = hasUpdate
+    ? `${device.firmwareVersion}, update ${device.availableFirmwareVersion} available`
+    : device.firmwareVersion;
   const operationLabel = getDeviceOperationLabel(device.id, activeOperation);
   const attentionReason = getDeviceAttentionReason(device);
   const operation = operationLabel ? `, ${operationLabel}` : "";
@@ -57,7 +63,7 @@ export function DeviceRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${device.name}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery, Last sync ${lastSync}${assignment}${update}${operation}${attention}${highlight}`}
+      accessibilityLabel={`${device.name}, ${device.model}, ${device.serialNumber}, ${device.connectionStatus}, ${batteryPercent}% battery, ${device.pendingSessionUploads} pending uploads, ${remainingSlots} of ${device.sessionSlotsTotal} session slots available, Firmware ${firmware}, Last contact ${lastContact}${assignment}${update}${operation}${attention}${highlight}`}
       accessibilityState={{ selected: isHighlighted }}
       className={`min-h-12 flex-row items-center gap-3 px-4 py-3 data-[active=true]:bg-muted ${isHighlighted ? "border border-primary bg-primary/10" : ""}`}
     >
@@ -65,22 +71,14 @@ export function DeviceRow({
         <Icon as={Smartphone} size="sm" className="text-muted-foreground" />
       </HStack>
       <VStack space="xs" className="min-w-0 flex-1">
-        <HStack space="sm" className="flex-1 flex-wrap items-start justify-between">
-          <Text size="md" bold className="min-w-0 flex-1 text-foreground">
+        <VStack space="sm">
+          <Text size="md" bold className="text-foreground">
             {device.name}
           </Text>
-          <HStack space="xs" className="items-center">
-            <Icon as={Battery} size="sm" className="text-muted-foreground" />
-            <Text size="xs" className="text-muted-foreground">
-              {batteryPercent}%
-            </Text>
-          </HStack>
-        </HStack>
+          <DeviceStatusBadge status={device.connectionStatus} hasUpdate={hasUpdate} />
+        </VStack>
         <Text size="xs" className="text-muted-foreground">
-          {device.serialNumber}
-        </Text>
-        <Text size="xs" className="text-muted-foreground">
-          Last sync · {lastSync}
+          {device.model} · {device.serialNumber}
         </Text>
         {assignedPlayerName ? (
           <Text size="xs" className="text-muted-foreground">
@@ -97,7 +95,29 @@ export function DeviceRow({
             Attention needed · {attentionReason}
           </Text>
         ) : null}
-        <DeviceStatusBadge status={device.connectionStatus} hasUpdate={hasUpdate} />
+        <VStack space="xs" className="pt-1">
+          <HStack space="sm" className="min-h-12 items-center justify-between">
+            <Text size="xs" className="text-muted-foreground">Battery</Text>
+            <Text size="sm" bold className="text-foreground">{batteryPercent}%</Text>
+          </HStack>
+          <HStack space="sm" className="min-h-12 items-center justify-between">
+            <Text size="xs" className="text-muted-foreground">Pending uploads</Text>
+            <Text size="sm" bold className="text-foreground">{device.pendingSessionUploads}</Text>
+          </HStack>
+          <VStack accessibilityLabel="Session capacity">
+            <SessionCapacity device={device} />
+          </VStack>
+          <HStack space="sm" className="min-h-12 items-center justify-between">
+            <Text size="xs" className="text-muted-foreground">Firmware</Text>
+            <Text size="sm" bold className={hasUpdate ? "text-destructive" : "text-foreground"}>
+              {hasUpdate ? `${device.firmwareVersion} → ${device.availableFirmwareVersion}` : device.firmwareVersion}
+            </Text>
+          </HStack>
+          <HStack space="sm" className="min-h-12 items-center justify-between">
+            <Text size="xs" className="text-muted-foreground">Last contact</Text>
+            <Text size="sm" className="text-foreground">{lastContact}</Text>
+          </HStack>
+        </VStack>
       </VStack>
       <Icon
         as={ChevronRight}

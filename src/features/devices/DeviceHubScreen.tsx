@@ -18,6 +18,7 @@ import {
 
 import {
   getAssignmentLabel,
+  selectDeviceHubPriority,
   selectSyncEligibleIds,
   selectUpdateEligibleIds,
 } from "./device-state";
@@ -30,8 +31,10 @@ export type DeviceHubScreenProps = {
   role: DeviceRole;
   onBack: () => void;
   onAdd: () => void;
+  onOpenFirmware: () => void;
   onOpenDevice: (deviceId: string) => void;
   highlightedDeviceId?: string;
+  isLoading?: boolean;
 };
 
 type PreviewBulkOutcome = "none" | "partial" | "failed";
@@ -40,8 +43,10 @@ export function DeviceHubScreen({
   role,
   onBack,
   onAdd,
+  onOpenFirmware,
   onOpenDevice,
   highlightedDeviceId: initialHighlightedDeviceId,
+  isLoading = false,
 }: DeviceHubScreenProps) {
   const [previewBulkOutcome, setPreviewBulkOutcome] =
     useState<PreviewBulkOutcome>("none");
@@ -66,6 +71,14 @@ export function DeviceHubScreen({
   };
   const syncEligibleIds = selectSyncEligibleIds(state, role);
   const updateEligibleIds = selectUpdateEligibleIds(state, role);
+  const priority = selectDeviceHubPriority(state, role);
+  const connectedCount = devices.filter(
+    ({ connectionStatus }) => connectionStatus === "connected",
+  ).length;
+  const pendingUploadCount = devices.reduce(
+    (total, { pendingSessionUploads }) => total + pendingSessionUploads,
+    0,
+  );
   const operationRunning = activeOperation?.status === "running";
   const syncDisabledReason = operationRunning
     ? "Wait for the current Demo operation to finish."
@@ -84,12 +97,42 @@ export function DeviceHubScreen({
   const retryPreviewBulk = () => {
     setPreviewBulkRevision((revision) => revision + 1);
   };
+  const handleSyncAll = () => void syncAll();
+  const handlePushUpdates = () => void pushUpdates();
+  const runPriorityAction = () => {
+    if (priority.kind === "update") return void pushUpdates();
+    if (priority.kind === "sync") return void syncAll();
+    if (priority.kind === "add") onAdd();
+  };
 
   useEffect(() => {
     if (!highlightedDeviceId) return;
     const timer = setTimeout(() => setHighlightedDeviceId(undefined), 1800);
     return () => clearTimeout(timer);
   }, [highlightedDeviceId]);
+
+  if (isLoading) {
+    return (
+      <DashboardScreen
+        header={
+          <ScreenHeader
+            title="Devices"
+            subtitle="Loading Demo device inventory."
+            onBack={onBack}
+          />
+        }
+      >
+        <HStack
+          space="sm"
+          accessibilityLiveRegion="polite"
+          className="min-h-12 items-center rounded-xl border border-border bg-card p-4"
+        >
+          <Spinner size="small" accessibilityLabel="Loading Demo device inventory" />
+          <Text className="text-card-foreground">Loading Demo device inventory…</Text>
+        </HStack>
+      </DashboardScreen>
+    );
+  }
 
   return (
     <DashboardScreen
@@ -106,52 +149,40 @@ export function DeviceHubScreen({
       }
     >
       <VStack space="xl" className="pt-2">
+        <VStack space="md" className="rounded-xl border border-primary bg-primary/10 p-4">
+          <HStack space="sm" className="items-center">
+            <Icon as={RadioTower} className="text-primary" />
+            <VStack className="flex-1">
+              <Text bold className="text-foreground">Current SSP-S1 firmware</Text>
+              <Text size="sm" className="text-muted-foreground">
+                Connect to SportTracker hardware, record, download, and sync.
+              </Text>
+            </VStack>
+          </HStack>
+          <Button onPress={onOpenFirmware} variant="outline" className="min-h-12 w-full">
+            <ButtonText>Open hardware connection</ButtonText>
+          </Button>
+        </VStack>
+
         <DemoModeBanner />
 
-        <Button className="min-h-12 w-full" onPress={onAdd}>
-          <ButtonIcon as={Plus} />
-          <ButtonText>Add device</ButtonText>
-        </Button>
-
-        <HStack space="md" className="items-start">
-          <VStack space="xs" className="flex-1">
-            <Button
-              variant="outline"
-              className="min-h-12 w-full"
-              isDisabled={syncDisabledReason !== undefined}
-              accessibilityHint={
-                syncDisabledReason ?? "Simulates syncing all connected devices."
-              }
-              onPress={() => void syncAll()}
-            >
-              <ButtonText>Sync all</ButtonText>
-            </Button>
-            {syncDisabledReason ? (
-              <Text size="xs" className="text-muted-foreground">
-                {syncDisabledReason}
-              </Text>
-            ) : null}
-          </VStack>
-          <VStack space="xs" className="flex-1">
-            <Button
-              variant="outline"
-              className="min-h-12 w-full"
-              isDisabled={updateDisabledReason !== undefined}
-              accessibilityHint={
-                updateDisabledReason ??
-                "Simulates firmware updates for connected eligible devices."
-              }
-              onPress={() => void pushUpdates()}
-            >
-              <ButtonText>Push updates</ButtonText>
-            </Button>
-            {updateDisabledReason ? (
-              <Text size="xs" className="text-muted-foreground">
-                {updateDisabledReason}
-              </Text>
-            ) : null}
-          </VStack>
-        </HStack>
+        <VStack space="md" className="rounded-xl border border-border bg-card p-4">
+          <SectionHeader title={role === "coach" ? "Organisation readiness" : "My readiness"} />
+          <HStack space="md" className="flex-wrap">
+            <Text size="sm" className="text-foreground">{connectedCount} of {devices.length} connected</Text>
+            <Text size="sm" className="text-muted-foreground">{pendingUploadCount} uploads pending</Text>
+          </HStack>
+          <Button
+            testID="device-hub-priority-action"
+            className="min-h-12 w-full"
+            isDisabled={priority.kind === "busy" || priority.kind === "review"}
+            onPress={runPriorityAction}
+          >
+            {priority.kind === "busy" ? <Spinner size="small" className="text-primary-foreground" /> : null}
+            {priority.kind === "add" ? <ButtonIcon as={Plus} /> : null}
+            <ButtonText>{priority.label}</ButtonText>
+          </Button>
+        </VStack>
 
         {activeOperation ? (
           <HStack
@@ -189,6 +220,15 @@ export function DeviceHubScreen({
           </Pressable>
           {previewBulkStatesOpen ? (
             <VStack space="sm">
+              <Button variant="outline" className="min-h-12 w-full" onPress={onAdd}>
+                <ButtonText>Add device</ButtonText>
+              </Button>
+              <Button variant="outline" className="min-h-12 w-full" isDisabled={syncDisabledReason !== undefined} onPress={handleSyncAll}>
+                <ButtonText>Sync all</ButtonText>
+              </Button>
+              <Button variant="outline" className="min-h-12 w-full" isDisabled={updateDisabledReason !== undefined} onPress={handlePushUpdates}>
+                <ButtonText>Push updates</ButtonText>
+              </Button>
               <Button
                 variant="outline"
                 className="min-h-12 w-full"
@@ -265,12 +305,6 @@ export function DeviceHubScreen({
                 title="No devices yet"
                 subtitle="Add an SSP tracker to see it here."
               />
-              <Button
-                className="min-h-12 w-full"
-                onPress={onAdd}
-              >
-                <ButtonText>Add your first device</ButtonText>
-              </Button>
             </VStack>
           ) : (
             <VStack className="overflow-hidden rounded-xl border border-border bg-card">

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/actionsheet";
 import { Alert, AlertText } from "@/components/ui/alert";
 import { Badge, BadgeText } from "@/components/ui/badge";
-import { Button, ButtonSpinner, ButtonText } from "@/components/ui/button";
+import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
@@ -32,7 +32,8 @@ type UpdateStep =
   | "up-to-date"
   | "ready"
   | "updating"
-  | "success";
+  | "success"
+  | "failure";
 
 const CHECK_DELAY_MS = 1500;
 const UPDATE_DURATION_MS = 3000;
@@ -60,19 +61,30 @@ export function FirmwareUpdateSheet({
 }: FirmwareUpdateSheetProps) {
   const [step, setStep] = useState<UpdateStep>("checking");
   const [progress, setProgress] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined,
+  );
+  const updatingRef = useRef(false);
+  const updateRunRef = useRef(0);
+  const latestCheckRef = useRef({ batteryPercent, hasUpdate });
+
+  useEffect(() => {
+    latestCheckRef.current = { batteryPercent, hasUpdate };
+  }, [batteryPercent, hasUpdate]);
 
   // ponytail: reset state each time sheet opens
   useEffect(() => {
-    if (!isOpen) return;
-    setStep("checking");
-    setProgress(0);
+    if (!isOpen) {
+      updateRunRef.current += 1;
+      updatingRef.current = false;
+      return;
+    }
 
     timerRef.current = setTimeout(() => {
-      if (batteryPercent < MIN_BATTERY_PERCENT) {
+      if (latestCheckRef.current.batteryPercent < MIN_BATTERY_PERCENT) {
         setStep("low-battery");
-      } else if (hasUpdate) {
+      } else if (latestCheckRef.current.hasUpdate) {
         setStep("ready");
       } else {
         setStep("up-to-date");
@@ -82,10 +94,15 @@ export function FirmwareUpdateSheet({
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       if (intervalRef.current) clearInterval(intervalRef.current);
+      updateRunRef.current += 1;
+      updatingRef.current = false;
     };
-  }, [isOpen, batteryPercent, hasUpdate]);
+  }, [isOpen]);
 
   const startUpdate = useCallback(async () => {
+    if (updatingRef.current) return;
+    updatingRef.current = true;
+    const runId = ++updateRunRef.current;
     setStep("updating");
     setProgress(0);
 
@@ -102,19 +119,42 @@ export function FirmwareUpdateSheet({
       }
     }, PROGRESS_INTERVAL_MS);
 
-    await onUpdate();
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = undefined;
+    try {
+      await onUpdate();
+      if (runId !== updateRunRef.current) return;
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = undefined;
+      }
+      setProgress(100);
+      setStep("success");
+    } catch {
+      if (runId !== updateRunRef.current) return;
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = undefined;
+      }
+      setProgress(0);
+      setStep("failure");
+    } finally {
+      if (runId === updateRunRef.current) {
+        updatingRef.current = false;
+      }
     }
-    setProgress(100);
-    setStep("success");
   }, [onUpdate]);
 
   const dismissable = step !== "updating";
 
   const handleClose = () => {
     if (!dismissable) return;
+    updateRunRef.current += 1;
+    updatingRef.current = false;
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = undefined;
+    }
+    setStep("checking");
+    setProgress(0);
     onClose();
   };
 
@@ -155,6 +195,9 @@ export function FirmwareUpdateSheet({
             newVersion={availableFirmwareVersion ?? firmwareVersion}
             onClose={handleClose}
           />
+        )}
+        {step === "failure" && (
+          <FailureView onRetry={startUpdate} onClose={handleClose} />
         )}
       </ActionsheetContent>
     </Actionsheet>
@@ -267,7 +310,7 @@ function ReadyView({
         </HStack>
         <HStack className="items-center justify-between">
           <Text className="text-muted-foreground">Available</Text>
-          <Badge variant="solid">
+          <Badge variant="default">
             <BadgeText>{availableFirmwareVersion}</BadgeText>
           </Badge>
         </HStack>
@@ -296,7 +339,13 @@ function UpdatingView({ progress }: { progress: number }) {
       </Heading>
 
       <VStack space="sm" className="w-full">
-        <Progress value={progress} className="w-full">
+        <Progress
+          value={progress}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Firmware update progress"
+          accessibilityValue={{ min: 0, max: 100, now: progress }}
+          className="w-full"
+        >
           <ProgressFilledTrack />
         </Progress>
         <Text size="sm" className="text-center text-muted-foreground">
@@ -314,6 +363,47 @@ function UpdatingView({ progress }: { progress: number }) {
   );
 }
 
+function FailureView({
+  onRetry,
+  onClose,
+}: {
+  onRetry: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <VStack space="lg" className="w-full py-4">
+      <HStack space="md" className="items-center">
+        <Icon as={AlertTriangle} size="xl" className="text-destructive" />
+        <Heading size="md" className="text-foreground">
+          Update failed
+        </Heading>
+      </HStack>
+      <Alert
+        variant="destructive"
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+      >
+        <AlertText>
+          The firmware update did not complete. Keep the tracker connected,
+          then try again.
+        </AlertText>
+      </Alert>
+      <VStack space="sm">
+        <Button className="min-h-12 w-full" onPress={onRetry}>
+          <ButtonText>Retry update</ButtonText>
+        </Button>
+        <Button
+          variant="outline"
+          className="min-h-12 w-full"
+          onPress={onClose}
+        >
+          <ButtonText>Close</ButtonText>
+        </Button>
+      </VStack>
+    </VStack>
+  );
+}
+
 function SuccessView({
   newVersion,
   onClose,
@@ -327,7 +417,7 @@ function SuccessView({
       <Heading size="md" className="text-foreground">
         Update Complete
       </Heading>
-      <Badge variant="solid">
+      <Badge variant="default">
         <BadgeText>{newVersion}</BadgeText>
       </Badge>
       <Text size="sm" className="text-center text-muted-foreground">

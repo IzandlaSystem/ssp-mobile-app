@@ -10,6 +10,8 @@ import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { EmptyState } from "./EmptyState";
+import { MessageSquareText } from "lucide-react-native";
 
 import { formatFeedbackDate } from "./coach-feedback";
 import type { CoachFeedback } from "./mock-data";
@@ -19,6 +21,9 @@ type CoachFeedbackFeedProps = {
 };
 
 export function CoachFeedbackFeed({ entries }: CoachFeedbackFeedProps) {
+  if (entries.length === 0) {
+    return <EmptyState icon={MessageSquareText} title="No coach feedback yet" subtitle="Feedback will appear after your coach shares it." />;
+  }
   return (
     <VStack space="md">
       <Heading size="md" className="text-foreground">

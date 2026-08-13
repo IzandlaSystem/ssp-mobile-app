@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Building2, Users, CreditCard, BadgeCheck } from "lucide-react-native";
 
 import { VStack } from "@/components/ui/vstack";
+import { Text } from "@/components/ui/text";
 
 import { FadeIn } from "../../components/get-started/motion";
 import {
@@ -43,6 +44,7 @@ export default function PlayerOrganisationScreen() {
         </FadeIn>
 
         <FadeIn delay={0.08}>
+          <Text size="sm" className="text-muted-foreground">Not available in SSP. Contact your organisation administrator for billing or member changes.</Text>
           <SettingsGroup title="Manage">
             <InfoRow
               icon={CreditCard}

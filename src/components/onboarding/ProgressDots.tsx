@@ -7,8 +7,7 @@ type ProgressDotsProps = {
   onPress: (index: number) => void;
 };
 
-// Tappable progress indicator. Each dot is a 44pt-friendly target via hitSlop;
-// the active dot widens to signal position (motion conveys meaning, not decoration).
+// Each visible dot sits inside a complete 48dp target and exposes selection.
 export function ProgressDots({ count, active, onPress }: ProgressDotsProps) {
   return (
     <HStack space="xs" className="items-center self-center">
@@ -19,16 +18,20 @@ export function ProgressDots({ count, active, onPress }: ProgressDotsProps) {
             key={i}
             onPress={() => onPress(i)}
             accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
             accessibilityLabel={`Step ${i + 1} of ${count}${
               isActive ? ", current" : ""
             }`}
-            hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-            className={
-              isActive
-                ? "h-2 w-8 rounded-full bg-primary"
-                : "h-2 w-2 rounded-full bg-border"
-            }
-          />
+            className="min-h-12 min-w-12 items-center justify-center rounded-lg"
+          >
+            <HStack
+              className={
+                isActive
+                  ? "h-2 w-8 rounded-full bg-primary"
+                  : "h-2 w-2 rounded-full bg-border"
+              }
+            />
+          </Pressable>
         );
       })}
     </HStack>

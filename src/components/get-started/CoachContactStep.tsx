@@ -14,7 +14,11 @@ import { FadeIn } from "./motion";
 
 const COACH_EMAIL = "onboarding@ssp.co.za";
 
-export function CoachContactStep() {
+type CoachContactStepProps = {
+  onRegisterCoach?: () => void;
+};
+
+export function CoachContactStep({ onRegisterCoach }: CoachContactStepProps) {
   const [mailError, setMailError] = useState(false);
 
   const handleEmail = async () => {
@@ -35,22 +39,21 @@ export function CoachContactStep() {
   return (
     <VStack space="xl" style={{ flex: 1 }}>
       <FadeIn>
-        <VStack space="xs" className="items-center">
-          <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-            <Icon as={Mail} size="xl" className="h-12 w-12 text-primary" />
+        <VStack space="sm">
+          <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Mail} size="lg" className="text-primary" />
           </Box>
-          <Heading size="xl" className="text-center text-foreground">
-            Coach accounts are by invitation
+          <Heading size="xl" className="text-foreground">
+            Coach accounts & registration
           </Heading>
-          <Text size="md" className="text-center text-muted-foreground">
-            To keep player data safe, coaches are added by organisations. Reach out
-            to us and we&apos;ll help you get set up.
+          <Text size="md" className="text-muted-foreground">
+            Coaches can register their account directly or reach out to their organisation administrator for access.
           </Text>
         </VStack>
       </FadeIn>
 
       <FadeIn delay={0.06}>
-        <Box className="rounded-2xl border border-border bg-card p-5">
+        <Box className="rounded-2xl border border-border bg-card p-4">
           <VStack space="xs">
             <Text size="sm" className="text-muted-foreground">
               Contact email
@@ -72,17 +75,32 @@ export function CoachContactStep() {
         </Alert>
       ) : null}
 
-      <FadeIn delay={0.12}>
-        <Button
-          variant="outline"
-          size="lg"
-          className="min-h-12"
-          onPress={handleEmail}
-        >
-          <ButtonIcon as={Mail} />
-          <ButtonText>Email us</ButtonText>
-        </Button>
-      </FadeIn>
+      <VStack space="sm">
+        {onRegisterCoach ? (
+          <FadeIn delay={0.1}>
+            <Button
+              variant="default"
+              size="lg"
+              className="min-h-12"
+              onPress={onRegisterCoach}
+            >
+              <ButtonText>Create coach account</ButtonText>
+            </Button>
+          </FadeIn>
+        ) : null}
+
+        <FadeIn delay={0.12}>
+          <Button
+            variant="outline"
+            size="lg"
+            className="min-h-12"
+            onPress={handleEmail}
+          >
+            <ButtonIcon as={Mail} />
+            <ButtonText>Email admin</ButtonText>
+          </Button>
+        </FadeIn>
+      </VStack>
     </VStack>
   );
 }

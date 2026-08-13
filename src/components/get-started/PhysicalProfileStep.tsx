@@ -60,14 +60,14 @@ export function PhysicalProfileStep({
   return (
     <VStack space="xl" style={{ flex: 1 }}>
       <FadeIn>
-        <VStack space="xs" className="items-center">
-          <Box className="items-center justify-center rounded-3xl bg-primary/10 p-5">
-            <Icon as={Activity} size="xl" className="h-12 w-12 text-primary" />
+        <VStack space="sm">
+          <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Activity} size="lg" className="text-primary" />
           </Box>
-          <Heading size="xl" className="text-center text-foreground">
+          <Heading size="xl" className="text-foreground">
             Physical profile
           </Heading>
-          <Text size="md" className="text-center text-muted-foreground">
+          <Text size="md" className="text-muted-foreground">
             Add your measurements and select the sports you play.
           </Text>
         </VStack>
@@ -81,7 +81,7 @@ export function PhysicalProfileStep({
                 Height (cm)
               </FormControlLabelText>
             </FormControlLabel>
-            <Input>
+            <Input className="min-h-12 bg-card">
               <InputSlot>
                 <InputIcon as={Ruler} className="text-muted-foreground" />
               </InputSlot>
@@ -102,7 +102,7 @@ export function PhysicalProfileStep({
                 Weight (kg)
               </FormControlLabelText>
             </FormControlLabel>
-            <Input>
+            <Input className="min-h-12 bg-card">
               <InputSlot>
                 <InputIcon as={Weight} className="text-muted-foreground" />
               </InputSlot>
@@ -134,7 +134,7 @@ export function PhysicalProfileStep({
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   accessibilityLabel={sport}
-                  className={`rounded-full border px-4 py-2 ${
+                  className={`min-h-12 justify-center rounded-full border px-4 py-2 ${
                     selected
                       ? "border-primary bg-primary"
                       : "border-border bg-card"

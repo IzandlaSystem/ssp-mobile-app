@@ -1,14 +1,18 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { router } from "expo-router";
 import {
   Smartphone,
   Shield,
   Building2,
-  LogOut,
   Mail,
   Phone,
   Users,
+  MapPin,
+  Ruler,
+  Weight,
+  Trophy,
 } from "lucide-react-native";
+import type { User } from "@supabase/supabase-js";
 
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
@@ -16,7 +20,6 @@ import { Heading } from "@/components/ui/heading";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { Badge, BadgeText } from "@/components/ui/badge";
-import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
 
 import { FadeIn } from "../../../components/get-started/motion";
 import {
@@ -25,11 +28,31 @@ import {
   SettingsGroup,
   SettingsRow,
   InfoRow,
-  DevRoleSwitcher,
   MOCK_PLAYER_PROFILE,
+  LogoutSettingsRow,
 } from "../../../components/dashboard";
+import { useApiMe } from "../../../hooks/use-api-me";
+import { supabase } from "../../../lib/supabase";
 
 export default function PlayerProfileScreen() {
+  const profile = useApiMe();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) setUser(data.user);
+    });
+  }, []);
+
+  const meta = user?.user_metadata ?? {};
+  const name = profile.data?.full_name || meta.full_name || MOCK_PLAYER_PROFILE.name;
+  const email = profile.data?.email || user?.email || MOCK_PLAYER_PROFILE.email;
+  const location = meta.location || "Not specified";
+  const playerType = meta.player_type ? String(meta.player_type).toUpperCase() : "INDIVIDUAL";
+  const height = meta.height_cm ? `${meta.height_cm} cm` : "Not set";
+  const weight = meta.weight_kg ? `${meta.weight_kg} kg` : "Not set";
+  const sports = Array.isArray(meta.sports) && meta.sports.length > 0 ? meta.sports.join(", ") : "Rugby, Track";
+
   return (
     <DashboardScreen
       edges={["top"]}
@@ -42,15 +65,19 @@ export default function PlayerProfileScreen() {
             <VStack className="items-center gap-2">
               <Avatar className="h-16 w-16 bg-primary/15">
                 <AvatarFallbackText className="text-lg text-foreground">
-                  {MOCK_PLAYER_PROFILE.initials}
+                  {name
+                    .split(/\s+/)
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)}
                 </AvatarFallbackText>
               </Avatar>
               <Heading size="xl" className="text-foreground">
-                {MOCK_PLAYER_PROFILE.name}
+                {name}
               </Heading>
               <Badge variant="default">
                 <BadgeText className="text-primary-foreground">
-                  {MOCK_PLAYER_PROFILE.role}
+                  Athlete • {playerType}
                 </BadgeText>
               </Badge>
               <Text size="sm" className="text-muted-foreground">
@@ -60,18 +87,44 @@ export default function PlayerProfileScreen() {
           </Card>
         </FadeIn>
 
-        {/* 2. Info group — read-only label/value rows */}
-        <FadeIn delay={0.08}>
-          <SettingsGroup title="Details">
+        {/* 2. Physical Profile group */}
+        <FadeIn delay={0.06}>
+          <SettingsGroup title="Physical Profile">
+            <InfoRow
+              icon={Ruler}
+              label="Height"
+              value={height}
+            />
+            <InfoRow
+              icon={Weight}
+              label="Weight"
+              value={weight}
+            />
+            <InfoRow
+              icon={Trophy}
+              label="Sports"
+              value={sports}
+            />
+          </SettingsGroup>
+        </FadeIn>
+
+        {/* 3. Info group — read-only label/value rows */}
+        <FadeIn delay={0.12}>
+          <SettingsGroup title="Account Details">
             <InfoRow
               icon={Mail}
               label="Email"
-              value={MOCK_PLAYER_PROFILE.email}
+              value={email}
             />
             <InfoRow
               icon={Phone}
               label="Phone"
-              value={MOCK_PLAYER_PROFILE.phone}
+              value={profile.data?.phone ?? "Not provided"}
+            />
+            <InfoRow
+              icon={MapPin}
+              label="Location"
+              value={location}
             />
             <InfoRow
               icon={Users}
@@ -86,8 +139,8 @@ export default function PlayerProfileScreen() {
           </SettingsGroup>
         </FadeIn>
 
-        {/* 3. Settings group — push rows */}
-        <FadeIn delay={0.16}>
+        {/* 4. Settings group — push rows */}
+        <FadeIn delay={0.18}>
           <SettingsGroup title="Settings">
             <SettingsRow
               icon={Smartphone}
@@ -104,34 +157,17 @@ export default function PlayerProfileScreen() {
               label="Organisation"
               onPress={() => router.push("/(player)/organisation")}
             />
+            <LogoutSettingsRow />
           </SettingsGroup>
         </FadeIn>
 
-        {/* 4. Dev role switcher — switches to coach */}
-        <FadeIn delay={0.24}>
-          <VStack className="gap-2">
-            <Text size="xs" className="pl-1 uppercase text-muted-foreground">
-              Developer
+        {profile.error ? (
+          <FadeIn delay={0.32}>
+            <Text size="xs" className="text-destructive">
+              {profile.error}
             </Text>
-            <DevRoleSwitcher />
-          </VStack>
-        </FadeIn>
-
-        {/* 5. Sign out — mock only */}
-        <FadeIn delay={0.32}>
-          <Button
-            variant="ghost"
-            className="h-11 self-start bg-destructive/10"
-            isDisabled
-            accessibilityLabel="Sign out unavailable in preview"
-          >
-            <ButtonIcon as={LogOut} className="text-destructive" />
-            <ButtonText className="text-destructive">Sign out</ButtonText>
-          </Button>
-          <Text size="xs" className="text-muted-foreground">
-            Authentication is not connected in this preview.
-          </Text>
-        </FadeIn>
+          </FadeIn>
+        ) : null}
       </VStack>
     </DashboardScreen>
   );

@@ -6,6 +6,8 @@ export type PerformanceSummary = {
   supportingMetric: { label: string; value: string };
 };
 
+export const DASHBOARD_MAX_FONT_SIZE_MULTIPLIER = 1.5;
+
 export function finiteOrZero(value: number) {
   return Number.isFinite(value) ? value : 0;
 }

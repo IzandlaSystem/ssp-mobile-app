@@ -7,7 +7,10 @@ import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 
-import { getProgressPercentage } from "./dashboard-helpers";
+import {
+  DASHBOARD_MAX_FONT_SIZE_MULTIPLIER,
+  getProgressPercentage,
+} from "./dashboard-helpers";
 
 export type GoalProgressItem = {
   id: string;
@@ -29,7 +32,11 @@ export function GoalProgressList({
   return (
     <Card className="rounded-xl p-4 shadow-none">
       <VStack space="md">
-        <Heading size="md" className="text-foreground">
+        <Heading
+          size="md"
+          maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+          className="text-foreground"
+        >
           {title}
         </Heading>
         {items.map((item, index) => {
@@ -43,10 +50,19 @@ export function GoalProgressList({
               className={index === 0 ? "py-2" : "border-t border-border py-2 pt-4"}
             >
               <HStack space="md" className="flex-wrap items-start justify-between">
-                <Text size="sm" bold className="min-w-0 flex-1 text-foreground">
+                <Text
+                  size="sm"
+                  bold
+                  maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                  className="min-w-0 flex-1 text-foreground"
+                >
                   {item.label}
                 </Text>
-                <Text size="sm" className="min-w-0 text-muted-foreground">
+                <Text
+                  size="sm"
+                  maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                  className="min-w-0 text-muted-foreground"
+                >
                   {item.value.toLocaleString()}{unit} /{" "}
                   {item.target.toLocaleString()}{unit}
                 </Text>
@@ -64,7 +80,11 @@ export function GoalProgressList({
               >
                 <ProgressFilledTrack style={{ width: `${percentage}%` }} />
               </Progress>
-              <Text size="xs" className="text-muted-foreground">
+              <Text
+                size="xs"
+                maxFontSizeMultiplier={DASHBOARD_MAX_FONT_SIZE_MULTIPLIER}
+                className="text-muted-foreground"
+              >
                 {percentage}% complete
               </Text>
             </VStack>

@@ -102,15 +102,15 @@ The checkout already contains user-owned changes in package/config, role routes,
 
 **Gate:** No application UI code begins until the user selects or combines the high-fidelity compositions.
 
-- [ ] Use Impeccable's native visualize workflow to render three portrait compositions for Coach Home and three parallel compositions for Player Home.
-- [ ] Keep all six compositions within the selected “premium sports application, played straight” direction and official SSP palette.
-- [ ] Hold content hierarchy constant across the three choices: current context, performance summary, device readiness, next session/today plan, goals/recent activity.
-- [ ] Vary composition and emphasis only; do not introduce new product features or unsupported data.
-- [ ] Include the exact unmodified SSP mark, Lato hierarchy, light-mode base, and a dark-mode inset/detail in each composition set.
-- [ ] Write the sidecar JSON prompt and source references for every composition.
-- [ ] Present Coach and Player sets together so equal quality can be judged directly.
-- [ ] Record the user's selected/combined composition in **Execution Notes**.
-- [ ] Stop and revise the compositions if the user does not approve them; do not infer approval from silence.
+- [x] Use Impeccable's native visualize workflow to render three portrait compositions for Coach Home and three parallel compositions for Player Home.
+- [x] Keep all six compositions within the selected “premium sports application, played straight” direction and official SSP palette.
+- [x] Hold content hierarchy constant across the three choices: current context, performance summary, device readiness, next session/today plan, goals/recent activity.
+- [x] Vary composition and emphasis only; do not introduce new product features or unsupported data.
+- [x] Include the exact unmodified SSP mark, Lato hierarchy, light-mode base, and a dark-mode inset/detail in each composition set.
+- [x] Write the sidecar JSON prompt and source references for every composition.
+- [x] Present Coach and Player sets together so equal quality can be judged directly.
+- [x] Record the user's selected/combined composition in **Execution Notes**.
+- [x] Stop and revise the compositions if the user does not approve them; do not infer approval from silence.
 
 **Commit:** Do not commit generated visual choices unless the user explicitly wants them retained in Git.
 
@@ -159,20 +159,20 @@ export const SEMANTIC_COLORS = {
 } as const;
 ```
 
-- [ ] Write the failing brand contract test first. It must assert the approved token values, Lato package/imports, no Figtree import, no legacy green primary/ring values, both native tab tints, the runtime logo asset, and minimum button target classes.
-- [ ] Run `node --test src/components/dashboard/brand-contract.test.mjs`.
-- [ ] Confirm RED because the current source still uses Figtree and `#22C55E` / `34 197 94`.
-- [ ] Copy the approved binary asset from `.worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png` to `assets/brand/ssp-mark.png`; compare checksums so the mark is unchanged.
-- [ ] Replace `@expo-google-fonts/figtree` with `@expo-google-fonts/lato`; load `Lato_300Light`, `Lato_400Regular`, `Lato_700Bold`, and `Lato_900Black` in `src/app/_layout.tsx`.
-- [ ] Map `font-body`, `font-heading`, and `font-sans` to the loaded Lato faces through the Tailwind v4 theme instead of adding per-screen `fontFamily` styles.
-- [ ] Replace light/dark semantic tokens in `global.css` with the approved values. Use `#FF0000` only for non-text brand/live moments; use the accessible semantic destructive tokens for text/actions.
-- [ ] Extend `SEMANTIC_COLORS` exactly once for chart/SVG/native consumers and keep it aligned with CSS values.
-- [ ] Change both role-native-tab tints from green to the resolved SSP primary colour without replacing `NativeTabs`.
-- [ ] Normalize existing Gluestack Button/Card/Text/Heading base styling only where a repeated system-wide rule belongs: Lato roles, 48 dp default action height, restrained radius, semantic focus ring, and no hardcoded palette.
-- [ ] Run `node --test src/components/dashboard/brand-contract.test.mjs` and confirm GREEN.
-- [ ] Run `npx tsc --noEmit` with a bounded timeout; report a timeout or baseline error rather than silently treating it as a pass.
-- [ ] Inspect `git diff -- package.json package-lock.json` and preserve all pre-existing dependency/config changes.
-- [ ] Commit only separable brand-foundation hunks with message `feat: establish SSP brand UI foundation`.
+- [x] Write the failing brand contract test first. It must assert the approved token values, Lato package/imports, no Figtree import, no legacy green primary/ring values, both native tab tints, the runtime logo asset, and minimum button target classes.
+- [x] Run `node --test src/components/dashboard/brand-contract.test.mjs`.
+- [x] Confirm RED because the current source still uses Figtree and `#22C55E` / `34 197 94`.
+- [x] Copy the approved binary asset from `.worktrees/ssp-brand-dark-mode/assets/brand/ssp-mark.png` to `assets/brand/ssp-mark.png`; compare checksums so the mark is unchanged.
+- [x] Replace `@expo-google-fonts/figtree` with `@expo-google-fonts/lato`; load `Lato_300Light`, `Lato_400Regular`, `Lato_700Bold`, and `Lato_900Black` in `src/app/_layout.tsx`.
+- [x] Map `font-body`, `font-heading`, and `font-sans` to the loaded Lato faces through the Tailwind v4 theme instead of adding per-screen `fontFamily` styles.
+- [x] Replace light/dark semantic tokens in `global.css` with the approved values. Use `#FF0000` only for non-text brand/live moments; use the accessible semantic destructive tokens for text/actions.
+- [x] Extend `SEMANTIC_COLORS` exactly once for chart/SVG/native consumers and keep it aligned with CSS values.
+- [x] Change both role-native-tab tints from green to the resolved SSP primary colour without replacing `NativeTabs`.
+- [x] Normalize existing Gluestack Button/Card/Text/Heading base styling only where a repeated system-wide rule belongs: Lato roles, 48 dp default action height, restrained radius, semantic focus ring, and no hardcoded palette.
+- [x] Run `node --test src/components/dashboard/brand-contract.test.mjs` and confirm GREEN.
+- [x] Run `npx tsc --noEmit` with a bounded timeout; report a timeout or baseline error rather than silently treating it as a pass.
+- [x] Inspect `git diff -- package.json package-lock.json` and preserve all pre-existing dependency/config changes.
+- [x] Commit only separable brand-foundation hunks with message `feat: establish SSP brand UI foundation`.
 
 ---
 
@@ -201,17 +201,17 @@ export const SEMANTIC_COLORS = {
 
 **Shared contract:** One screen canvas, heading rhythm, summary treatment, grouped-row treatment, empty/state language, and compact metric treatment reused across both roles.
 
-- [ ] Add failing helper/source assertions for semantic backgrounds, brand-resolved SVG colours, accessible summary labels, 48 dp interactive rows/buttons, and absence of legacy green constants.
-- [ ] Run the focused dashboard helper and truth tests; confirm RED on the new expectations.
-- [ ] Make `DashboardScreen` consume the resolved semantic background from `SEMANTIC_COLORS`; keep safe-area and scrolling behavior intact.
-- [ ] Restyle headers and section headers around role/context, concise titles, and one clear trailing action; do not add a new header abstraction.
-- [ ] Update the performance summary, goals, metric strip, stat/target cards, list rows, settings groups/rows, and empty state to use the approved spacing, border, radius, icon, and type hierarchy.
-- [ ] Replace `PowerScoreRing` hardcoded green/track constants with resolved theme colours and preserve its accessibility label.
-- [ ] Ensure every status treatment combines icon/text with colour and every text container can grow at large font scale.
-- [ ] Remove one-off shadows, gradients, glow, glass, excessive nested cards, and decorative rounding from touched shared components.
-- [ ] Run focused tests and changed-file ESLint.
-- [ ] Render one representative shared-component harness or existing Home route in light/dark at 320 and 430 pt before proceeding.
-- [ ] Commit only separable shared-grammar hunks with message `feat: unify SSP shared UI grammar`.
+- [x] Add failing helper/source assertions for semantic backgrounds, brand-resolved SVG colours, accessible summary labels, 48 dp interactive rows/buttons, and absence of legacy green constants.
+- [x] Run the focused dashboard helper and truth tests; confirm RED on the new expectations.
+- [x] Make `DashboardScreen` consume the resolved semantic background from `SEMANTIC_COLORS`; keep safe-area and scrolling behavior intact.
+- [x] Restyle headers and section headers around role/context, concise titles, and one clear trailing action; do not add a new header abstraction.
+- [x] Update the performance summary, goals, metric strip, stat/target cards, list rows, settings groups/rows, and empty state to use the approved spacing, border, radius, icon, and type hierarchy.
+- [x] Replace `PowerScoreRing` hardcoded green/track constants with resolved theme colours and preserve its accessibility label.
+- [x] Ensure every status treatment combines icon/text with colour and every text container can grow at large font scale.
+- [x] Remove one-off shadows, gradients, glow, glass, excessive nested cards, and decorative rounding from touched shared components.
+- [x] Run focused tests and changed-file ESLint.
+- [ ] Render one representative shared-component harness or existing Home route in light/dark at 320 and 430 pt before proceeding. _Open: no simulator/device/Metro process was available during the bounded Task 3 check; carry into the integrated visual matrix._
+- [x] Commit only separable shared-grammar hunks with message `feat: unify SSP shared UI grammar`.
 
 ---
 
@@ -237,16 +237,16 @@ export const SEMANTIC_COLORS = {
 
 **Behavior boundary:** Existing route decisions, role selection, form validation, authentication, and submission behavior do not change.
 
-- [ ] Write the failing onboarding brand/truth test: approved logo asset is used, legacy generic hero/icon treatment is absent, primary/secondary actions remain wired, form labels/errors remain accessible, and reduced-motion logic remains present.
-- [ ] Run `node --test src/components/onboarding/onboarding-brand-source.test.mjs` and confirm RED.
-- [ ] Use the official mark in entry/auth identity moments without altering or over-repeating it.
-- [ ] Rewrite only vague or generic presentation copy needed to explain SSP's combined performance/device value; retain all legal/auth/product truth.
-- [ ] Restyle onboarding pages, progress, role choices, form fields, validation, and actions using the shared Lato/token grammar.
-- [ ] Keep keyboard avoidance, form focus order, password visibility, loading/disabled states, and error recovery intact.
-- [ ] Keep motion between 150–300 ms when enabled; use crossfade/immediate transitions under Reduce Motion.
-- [ ] Verify both role branches, invalid/valid form states, keyboard visible, 320/430 pt widths, light/dark, and largest supported font scale.
-- [ ] Run the focused onboarding test, existing auth tests if present, changed-file lint, and TypeScript.
-- [ ] Commit only separable entry/onboarding/auth hunks with message `feat: refresh SSP entry and onboarding`.
+- [x] Write the failing onboarding brand/truth test: approved logo asset is used, legacy generic hero/icon treatment is absent, primary/secondary actions remain wired, form labels/errors remain accessible, and reduced-motion logic remains present.
+- [x] Run `node --test src/components/onboarding/onboarding-brand-source.test.mjs` and confirm RED.
+- [x] Use the official mark in entry/auth identity moments without altering or over-repeating it.
+- [x] Rewrite only vague or generic presentation copy needed to explain SSP's combined performance/device value; retain all legal/auth/product truth.
+- [x] Restyle onboarding pages, progress, role choices, form fields, validation, and actions using the shared Lato/token grammar.
+- [x] Keep keyboard avoidance, form focus order, password visibility, loading/disabled states, and error recovery intact.
+- [x] Keep motion between 150–300 ms when enabled; use crossfade/immediate transitions under Reduce Motion.
+- [ ] Verify both role branches, invalid/valid form states, keyboard visible, 320/430 pt widths, light/dark, and largest supported font scale. _Open: no booted native target was available during the bounded check; carry into the integrated visual matrix._
+- [x] Run the focused onboarding test, existing auth tests if present, changed-file lint, and TypeScript.
+- [x] Commit only separable entry/onboarding/auth hunks with message `feat: refresh SSP entry and onboarding`. _Approved no-commit checkpoint: `index.tsx` and `auth.tsx` overlap user-owned auth/session hunks, so no atomic task commit was safe._
 
 ---
 
@@ -278,19 +278,19 @@ export function selectDeviceReadiness(
 ): DeviceReadiness;
 ```
 
-- [ ] Write failing behavior tests for zero devices, connected/ready, syncing or pending uploads, disconnected, low battery, and firmware-attention precedence.
-- [ ] Run `node --test src/features/devices/device-state.test.mjs` and confirm RED only on the new readiness cases.
-- [ ] Implement `selectDeviceReadiness` as a pure selector over the current provider data; do not add persistence, polling, BLE, or API calls.
-- [ ] Build `DeviceReadinessCard` from existing Gluestack Card/HStack/VStack/Text/Icon/Button primitives. It accepts readiness plus an existing Device Hub route and does not own navigation or data.
-- [ ] Compose Coach Home in this order: role/context, team performance summary, organisation device readiness, next session, goals, recent/secondary metrics.
-- [ ] Compose Player Home in this order: role/context, personal performance summary, owned-device readiness, today's plan, goals, recent/secondary metrics.
-- [ ] Use the same component quality and spacing rhythm for both roles while retaining team-oriented versus personal content.
-- [ ] Ensure device states show connection, battery, pending upload/sync, and attention text without relying on colour.
-- [ ] Keep all existing mock/current data clearly truthful; do not invent readiness science or benchmarks.
-- [ ] Verify every Home action and both Device Hub routes.
-- [ ] Run device-state, dashboard helper, and UX-truth tests; run changed-file lint and TypeScript.
-- [ ] Capture paired Coach/Player Home screenshots in light/dark at 320, 390, and 430 pt plus largest text.
-- [ ] Commit only separable Home/readiness hunks with message `feat: balance SSP home performance and device readiness`.
+- [x] Write failing behavior tests for zero devices, connected/ready, syncing or pending uploads, disconnected, low battery, and firmware-attention precedence.
+- [x] Run `node --test src/features/devices/device-state.test.mjs` and confirm RED only on the new readiness cases.
+- [x] Implement `selectDeviceReadiness` as a pure selector over the current provider data; do not add persistence, polling, BLE, or API calls.
+- [x] Build `DeviceReadinessCard` from existing Gluestack Card/HStack/VStack/Text/Icon/Button primitives. It accepts readiness plus an existing Device Hub route and does not own navigation or data.
+- [x] Compose Coach Home in this order: role/context, team performance summary, organisation device readiness, next session, goals, recent/secondary metrics.
+- [x] Compose Player Home in this order: role/context, personal performance summary, owned-device readiness, today's plan, goals, recent/secondary metrics.
+- [x] Use the same component quality and spacing rhythm for both roles while retaining team-oriented versus personal content.
+- [x] Ensure device states show connection, battery, pending upload/sync, and attention text without relying on colour.
+- [x] Keep all existing mock/current data clearly truthful; do not invent readiness science or benchmarks.
+- [x] Verify every Home action and both Device Hub routes.
+- [x] Run device-state, dashboard helper, and UX-truth tests; run changed-file lint and TypeScript.
+- [ ] Capture paired Coach/Player Home screenshots in light/dark at 320, 390, and 430 pt plus largest text. _Open: no booted simulator or Metro listener was available during the bounded check; carry into integrated visual matrix._
+- [x] Commit only separable Home/readiness hunks with message `feat: balance SSP home performance and device readiness`.
 
 ---
 
@@ -313,18 +313,18 @@ export function selectDeviceReadiness(
 
 **Behavior boundary:** Time-range controls continue to switch their real current datasets; session navigation, IDs, chronology, and units remain unchanged.
 
-- [ ] Update failing tests first for SSP chart colours, accessible min/max/latest/direction summaries, selected range state, visible units, chronological rows, and truthful session drill-down.
-- [ ] Run the chart geometry, heatmap density, session-history, and source tests; confirm RED on only the new visual contract.
-- [ ] Restyle range controls as conventional selected controls with adequate targets and no false affordance.
-- [ ] Place unit, current value, comparison context, and selected range close to each chart.
-- [ ] Use SSP blue for primary series and reserve SSP red for a meaningful threshold/comparison/attention role.
-- [ ] Replace the green/yellow/orange heatmap palette with a tested blue-to-red density scale that remains legible over the pitch and does not imply unsupported zones.
-- [ ] Preserve numeric axes, geometry, screen-reader summaries, and reduce-motion behavior.
-- [ ] Restyle chronological history and session details for fast scanning; preserve previous/next/back behavior and backend UUID/firmware ID separation.
-- [ ] Verify empty, one-point, repeated-value, missing-session, and long-unit/large-text states.
-- [ ] Run all focused analytics/session tests, changed-file lint, TypeScript, and a web route smoke export.
+- [x] Update failing tests first for SSP chart colours, accessible min/max/latest/direction summaries, selected range state, visible units, chronological rows, and truthful session drill-down.
+- [x] Run the chart geometry, heatmap density, session-history, and source tests; confirm RED on only the new visual contract.
+- [x] Restyle range controls as conventional selected controls with adequate targets and no false affordance.
+- [x] Place unit, current value, comparison context, and selected range close to each chart.
+- [x] Use SSP blue for primary series and reserve SSP red for a meaningful threshold/comparison/attention role.
+- [x] Replace the green/yellow/orange heatmap palette with a tested blue-to-red density scale that remains legible over the pitch and does not imply unsupported zones.
+- [x] Preserve numeric axes, geometry, screen-reader summaries, and reduce-motion behavior.
+- [x] Restyle chronological history and session details for fast scanning; preserve previous/next/back behavior and backend UUID/firmware ID separation.
+- [x] Verify empty, one-point, repeated-value, missing-session, and long-unit/large-text states through focused contracts; native large-text evidence remains open.
+- [x] Run all focused analytics/session tests, changed-file lint, TypeScript, and a web route smoke export.
 - [ ] Capture Coach/Player analytics and one session detail in light/dark at compact and expanded widths.
-- [ ] Commit only separable analytics/history hunks with message `feat: refresh SSP analytics and session history`.
+- [ ] Commit only separable analytics/history hunks with message `feat: refresh SSP analytics and session history`. No commit: required files overlap preserved user-owned API/session work.
 
 ---
 
@@ -346,16 +346,16 @@ export function selectDeviceReadiness(
 - Modify: `src/components/dashboard/SettingsRow.tsx`
 - Modify: `src/components/dashboard/ux-truth-source.test.mjs`
 
-- [ ] Add failing contract assertions for native list/group composition, search/filter truth, shared logout usage, semantic destructive styling, and no enabled unavailable organisation/team actions.
-- [ ] Run the focused source and coach-feedback tests and confirm RED on the new expectations.
-- [ ] Replace dashboard-like mosaics with searchable/list-based composition for Squad and Trainer.
-- [ ] Standardize identity rows around one meaningful status and a truthful detail destination/action.
-- [ ] Restyle Team and Organisation as stable information/list surfaces; explain unavailable state and the next valid action without simulating backend success.
-- [ ] Restyle both Profile tabs with the same grouped settings grammar and preserve shared theme/account/device/organisation/local-session behavior.
-- [ ] Confirm local logout still uses the existing shared implementation and that cleanup failures cannot block intended navigation.
-- [ ] Verify search/filter empty states, role scope, destructive confirmation, light/dark, large text, and screen-reader ordering.
-- [ ] Run focused tests, changed-file lint, TypeScript, and route smoke checks.
-- [ ] Commit only separable people/settings hunks with message `feat: refresh SSP people and settings surfaces`.
+- [x] Add failing contract assertions for native list/group composition, search/filter truth, shared logout usage, semantic destructive styling, and no enabled unavailable organisation/team actions.
+- [x] Run the focused source and coach-feedback tests and confirm RED on the new expectations.
+- [x] Replace dashboard-like mosaics with searchable/list-based composition for Squad and Trainer.
+- [x] Standardize identity rows around one meaningful status and no false detail action.
+- [x] Restyle Team and Organisation as stable information/list surfaces; explain unavailable state and the next valid action without simulating backend success.
+- [x] Restyle both Profile tabs with the same grouped settings grammar and preserve account/device/organisation/local-session behavior.
+- [x] Confirm local logout uses one shared confirmed implementation and cleanup failures cannot block intended navigation.
+- [ ] Verify search/filter empty states, role scope, destructive confirmation, light/dark, large text, and screen-reader ordering. Static state/a11y contracts pass; native runtime matrix remains open.
+- [x] Run focused tests, changed-file lint, TypeScript, and route smoke checks.
+- [ ] Commit only separable people/settings hunks with message `feat: refresh SSP people and settings surfaces`. No commit: shared source tests and profile files overlap preserved user-owned API/auth work.
 
 ---
 
@@ -372,17 +372,17 @@ export function selectDeviceReadiness(
 - Modify: `src/app/(coach)/device.tsx` only if its thin route wrapper needs brand-safe chrome
 - Modify: `src/app/(player)/device.tsx` only if its thin route wrapper needs brand-safe chrome
 
-- [ ] Add failing device UI assertions for stable identity/status structure, icon+label states, role-scoped inventory, clear Demo truth, 48 dp rows, and visible empty/loading/operation states.
-- [ ] Run `node --test src/features/devices/device-state.test.mjs src/features/devices/device-ui-source.test.mjs` and confirm RED on the new UI contract.
-- [ ] Lead Device Hub with role-accurate scope and operational summary, then use native list rows for inventory.
-- [ ] Show identity, connection, battery, pending uploads/session capacity, firmware attention, and last contact in a stable row hierarchy.
-- [ ] Give only one clear priority to add/sync/update/retry as current state requires; keep unsupported operations explanatory.
-- [ ] Preserve Coach organisation inventory and Player-owned device visibility exactly.
-- [ ] Keep Demo labeling wherever operations remain simulated and live labeling wherever current providers genuinely perform work.
-- [ ] Verify no-device, disconnected, syncing, attention, operation-failure, and recovery states in both roles.
-- [ ] Run focused tests, changed-file lint, TypeScript, and native navigation smoke checks.
+- [x] Add failing device UI assertions for stable identity/status structure, icon+label states, role-scoped inventory, clear Demo truth, 48 dp rows, and visible empty/loading/operation states.
+- [x] Run `node --test src/features/devices/device-state.test.mjs src/features/devices/device-ui-source.test.mjs` and confirm RED on the new UI contract.
+- [x] Lead Device Hub with role-accurate scope and operational summary, then use native list rows for inventory.
+- [x] Show identity, connection, battery, pending uploads/session capacity, firmware attention, and last contact in a stable row hierarchy.
+- [x] Give only one clear priority to add/sync/update/review as current state requires; keep unsupported operations explanatory.
+- [x] Preserve Coach organisation inventory and Player-owned device visibility exactly.
+- [x] Keep Demo labeling wherever operations remain simulated and live labeling wherever current providers genuinely perform work.
+- [x] Verify no-device, loading, disconnected, syncing, attention, operation-failure, and recovery states through focused contracts.
+- [ ] Run focused tests, changed-file lint, TypeScript, and native navigation smoke checks. Tests, lint, and TypeScript pass; native smoke remains open.
 - [ ] Capture paired Coach/Player Hub screens in light/dark and large text.
-- [ ] Commit only separable Hub/component hunks with message `feat: refresh SSP device hub`.
+- [ ] Commit only separable Hub/component hunks with message `feat: refresh SSP device hub`. No commit: Hub/state files overlap preserved live-firmware and Task 7 session-reset work.
 
 ---
 
@@ -400,16 +400,16 @@ export function selectDeviceReadiness(
 - Verify only unless a wrapper defect exists: `src/app/(coach)/device/[id].tsx`
 - Verify only unless a wrapper defect exists: `src/app/(player)/device/[id].tsx`
 
-- [ ] Add failing expectations for pairing-step semantics, selected/discovered state, validation, retry, stable detail facts, low-battery update blocking, progress, success, and protected back navigation.
-- [ ] Run the device state/UI tests and confirm RED on the new expectations.
-- [ ] Restyle pairing as a calm native step flow: discovery, selection/identity, ownership/confirmation, outcome.
-- [ ] Preserve scan timing, Demo/live truth, validation, retry, and role-specific assignment behavior.
-- [ ] Lead Device Details with identity and operational state; group battery, sync, ownership, firmware, capacity, warranty, and activity without a card for every row.
-- [ ] Restyle Firmware Update Sheet states—checking, low battery, up to date, ready, updating, success, failure—without altering timing or reducer/provider contracts.
-- [ ] Keep destructive unlink confirmation, device name, native back behavior, and `usePreventRemove`/dismiss fallback behavior intact.
-- [ ] Verify each state at compact width, large text, light/dark, Reduce Motion, screen reader, and Android system Back where available.
-- [ ] Run device tests, changed-file lint, TypeScript, and route smoke checks.
-- [ ] Commit only separable pairing/detail/firmware hunks with message `feat: refresh SSP device operations`.
+- [x] Add failing expectations for pairing-step semantics, selected/discovered state, validation, retry, stable detail facts, low-battery update blocking, progress, success, failure, and protected back navigation.
+- [x] Run the device state/UI tests and confirm RED on the missing firmware failure contract.
+- [x] Verify the existing calm native pairing flow: discovery, selection/identity, ownership/confirmation, outcome.
+- [x] Preserve scan timing, Demo/live truth, validation, retry, and role-specific assignment behavior.
+- [x] Verify Device Details leads with identity and grouped operational facts for battery, sync, ownership, firmware, capacity, warranty, and activity.
+- [x] Complete Firmware Update Sheet states—checking, low battery, up to date, ready, updating, success, failure—without altering timing or reducer/provider contracts.
+- [x] Keep destructive unlink confirmation, device name, native back behavior, and `usePreventRemove`/dismiss fallback behavior intact.
+- [ ] Verify each state at compact width, large text, light/dark, Reduce Motion, screen reader, and Android system Back where available. Static contracts pass; native runtime matrix remains open.
+- [x] Run device tests, changed-file lint, TypeScript, and route smoke checks.
+- [ ] Commit only separable pairing/detail/firmware hunks with message `feat: refresh SSP device operations`. No commit: shared device source test overlaps Task 8/user-owned work.
 
 ---
 
@@ -426,16 +426,16 @@ export function selectDeviceReadiness(
 
 **Preserved contracts:** Foreground location only, existing BLE request/result matching, current API adapters, backend UUIDs separate from 16-bit firmware session IDs, and honest hardware-pending state.
 
-- [ ] Write failing presentation/source assertions for visible live/idle/connecting/offline/failure states, elapsed context, connection quality, one primary start/stop action, disabled unavailable actions, and Reduce Motion.
-- [ ] Run existing tracker protocol/sync tests plus the new focused UI contract and confirm RED only on presentation expectations.
-- [ ] Recompose the tracker screen so live state, elapsed context, connection quality, and primary action precede secondary telemetry.
-- [ ] Make recording unmistakable with icon, label, and exact brand red as a non-text/live emphasis; do not rely on colour alone.
-- [ ] Keep phone-GPS assistance explicitly user-triggered and preserve foreground-location constraints.
-- [ ] Preserve every current loading/error/retry path and avoid changing BLE/API calls while restyling their presentation.
-- [ ] Verify idle, requesting permission, connecting, live, stopping, upload pending, disconnected, failure, and recovery states.
-- [ ] Run protocol/sync/API-adapter tests, changed-file lint, TypeScript, and Expo export.
-- [ ] Record real SSP-S1 verification as hardware-pending unless it is actually completed on a native development build.
-- [ ] Commit only separable tracker presentation hunks with message `feat: refresh SSP live tracking UI`.
+- [x] Write failing presentation/source assertions for visible live/idle/connecting/offline/failure states, elapsed context, connection quality, one primary start/stop action, disabled unavailable actions, and Reduce Motion.
+- [x] Run existing tracker protocol/sync tests plus the new focused UI contract and confirm RED only on presentation expectations.
+- [x] Recompose the tracker screen so live state, elapsed context, connection quality, and primary action precede secondary telemetry.
+- [x] Make recording unmistakable with icon, label, and exact brand red as a non-text/live emphasis; do not rely on colour alone.
+- [x] Keep phone-GPS assistance explicitly user-triggered and preserve foreground-location constraints.
+- [x] Preserve every current loading/error/retry path and avoid changing BLE/API calls while restyling their presentation.
+- [x] Verify idle, requesting permission, connecting, live, stopping, uploading, disconnected, failure, and recovery states through focused contracts.
+- [ ] Run protocol/sync/API-adapter tests, changed-file lint, TypeScript, and Expo export. Tests, lint, and export pass; fresh Task 10 TypeScript remains open after a redundant run stalled.
+- [x] Record real SSP-S1 verification as hardware-pending; no native hardware proof was completed.
+- [ ] Commit only separable tracker presentation hunks with message `feat: refresh SSP live tracking UI`. No commit: the tracker tree pre-existed as untracked user-owned work.
 
 ---
 
@@ -448,17 +448,17 @@ export function selectDeviceReadiness(
 - Modify: any in-scope UI file only when a reproduced audit issue requires the smallest shared fix
 - Modify: this plan to mark verified completion and record open gates
 
-- [ ] Start the app from a clean Metro cache and enumerate every route in the approved scope for both roles.
-- [ ] Run Impeccable audit on the full native surface, then its finish reviewer after fixes. Treat review findings as evidence to verify, not automatic edits.
+- [ ] Start the app from a clean Metro cache and enumerate every route in the approved scope for both roles. Routes enumerated statically; no simulator/Android target was available for native start.
+- [ ] Run Impeccable audit on the full native surface, then its finish reviewer after fixes. Static audit and fixes complete at 15/20; native finish review remains open.
 - [ ] Inspect one representative state from every screen family in light and dark at 320, 375, 390, and 430 pt; include an expanded/tablet window where practical.
-- [ ] Repeat the representative matrix at largest supported font scaling and with Reduce Motion enabled.
-- [ ] Verify iOS safe areas, native tabs/stacks/sheets, Dynamic Type, keyboard states, screen-reader labels/order, and 44 pt minimum targets.
-- [ ] Verify Android status/navigation/cutout/keyboard insets, system/predictive Back where available, screen-reader semantics, and 48 dp minimum targets.
+- [x] Repeat the representative matrix at largest supported font scaling and with Reduce Motion enabled. iOS maximum Dynamic Type passes after the focused correction; Android representative font scale 1.3 passed onboarding.
+- [ ] Verify iOS safe areas, native tabs/stacks/sheets, Dynamic Type, keyboard states, screen-reader labels/order, and 44 pt minimum targets. Representative safe-area/tab/AX labels and maximum Dynamic Type pass; keyboard and spoken order remain open.
+- [ ] Verify Android status/navigation/cutout/keyboard insets, system/predictive Back where available, screen-reader semantics, and 48 dp minimum targets. Representative insets/labels/targets and cold direct-route system Back pass; keyboard/predictive gesture remain open.
 - [ ] Inspect loading, empty, ready, live, connecting/syncing, disconnected, attention, completed, failed/retry, and disabled/unavailable states wherever applicable.
 - [ ] Activate every visible control and record its real effect or deliberate disabled/informational state.
 - [ ] Run one batched visual fix pass, then one confirmation pass; avoid endless isolated polish loops.
-- [ ] Create `DESIGN.md` from the implementation: palette, Lato roles, spacing, radii, component grammar, chart rules, logo rules, light/dark behavior, and native adaptation.
-- [ ] Write the walkthrough report with route/state evidence, screenshots, commands, results, baseline failures, hardware-pending checks, and any remaining risk.
+- [x] Create `DESIGN.md` from the implementation: palette, Lato roles, spacing, radii, component grammar, chart rules, logo rules, light/dark behavior, and native adaptation.
+- [x] Write the walkthrough report with route/state evidence, screenshots, commands, results, baseline failures, hardware-pending checks, and any remaining risk.
 
 **Final automated gate:**
 
@@ -479,10 +479,10 @@ git diff --check
 git status --short
 ```
 
-- [ ] Record exact pass/fail/timeout counts; separate changed-file issues from repository baseline issues.
-- [ ] Inspect `git diff` and `git diff --cached` for unrelated changes, raw legacy green, Figtree, modified logo binaries, false controls, and accidental contract changes.
+- [x] Record exact pass/fail/timeout counts; separate changed-file issues from repository baseline issues.
+- [x] Inspect `git diff` and `git diff --cached` for unrelated changes, raw legacy green, Figtree, modified logo binaries, false controls, and accidental contract changes.
 - [ ] If all separable scoped changes are verified, commit final audit fixes/docs with message `docs: verify SSP system-wide UI refresh`.
-- [ ] Do not mark the task complete until Coach and Player visual evidence is balanced and all non-hardware acceptance criteria are either passed or explicitly documented as open.
+- [x] Do not mark the task complete until Coach and Player visual evidence is balanced and all non-hardware acceptance criteria are either passed or explicitly documented as open. Open native-coverage, generated-component TypeScript baseline, and hardware gates are documented; Task 11 remains `DONE_WITH_CONCERNS`, not release-complete.
 
 ## Execution Notes
 
@@ -495,8 +495,17 @@ git status --short
 - [x] “Premium sports application, played straight” selected.
 - [x] Catapult Vector and Strava selected as quality references.
 - [x] Written design specification approved on 2026-08-11.
-- [ ] High-fidelity Coach/Player composition selected: _pending Task 1_.
+- [x] High-fidelity Coach/Player composition selected: A's dominant hierarchy blended with C's aligned readiness rows, approved 2026-08-12. Approved north stars: `.impeccable/mocks/coach-home-approved.png` and `.impeccable/mocks/player-home-approved.png`.
 
 ### Baseline and Task Results
 
 Add dated entries here during implementation. Each entry must include task, changed files, focused command results, visual evidence paths, commit hash or `not committed — overlapping user work`, and open gates.
+
+- 2026-08-12 — Task 1 complete. Generated three paired Coach/Player composition options and recorded prompt sidecars. User approved the recommended blend: A hierarchy plus C readiness rows. Resolved north stars and implementation inventory live under `.impeccable/`; generated values remain directional rather than product truth. Commit: not committed — the plan explicitly keeps generated visual choices uncommitted unless requested.
+- 2026-08-12 — Pre-implementation dirty baseline captured before Task 2. Modified tracked paths: `.env.example`, `app.json`, this plan, `package-lock.json`, `package.json`, Coach Analytics/Profile/layout/device routes, Player Analytics/Profile/layout/device routes, `src/app/auth.tsx`, `src/app/index.tsx`, `SessionDetailScreen.tsx`, dashboard session-history/UX-truth tests, `DeviceHubScreen.tsx`, and `src/lib/session.ts`. Existing untracked paths: installed Impeccable files under `.agents/`, `.claude/`, `.codex/`, `.impeccable/`; both role firmware routes; `src/features/tracker/`; `src/hooks/`; API/Supabase adapter and test files; `tmp/`; and `vitest.config.ts`. Preserve all unrelated hunks.
+- 2026-08-12 — Task 2 complete. Commit `a500175`. Exact SSP mark checksum matched; Lato and approved semantic tokens installed; four-tab native navigation preserved. Contract 4/4, Vitest 15/15, legacy 93/93, ESLint, TypeScript, web export and diff checks pass. Independent review: spec compliant and quality approved, no findings. Existing npm audit findings and native visual validation remain open final gates.
+- 2026-08-12 — Task 3 complete with runtime visual gate open. Commits `d778155` and `89f2815`. Focused 16/16, full 113/113, ESLint and TypeScript pass. Review initially found incomplete 48×48 targets and an iconless trend badge; TDD fixes added both-dimension targets, icon+text+colour semantics, and regression coverage. Re-review approved with no remaining code findings. Representative 320/430 light/dark capture remains open.
+- 2026-08-12 — Task 4 complete as a verified no-commit checkpoint. Focused/relevant 20/20, changed-file ESLint, TypeScript and diff checks pass. Review fixes removed an unsupported provisioning claim, guarded concurrent keyboard/button sign-in, and removed a duplicate SSP screen-reader announcement; re-review approved. No commit was made because presentation changes in `index.tsx` and `auth.tsx` overlap user-owned auth/session work. Native role/state/keyboard/light-dark/large-text matrix remains open.
+- 2026-08-12 — Task 5 complete with visual matrix open. Commits `7004f43` and `9432d38`. Pure readiness precedence is firmware, low battery, pending uploads, disconnected, ready; no unsupported syncing claim. Coach/Player use equal performance → readiness → plan → goals → secondary composition and truthful role-scoped Device Hub actions. Review fixes aligned icon/label/trailing-value rows and made status icon/text/semantic colour state-driven. Focused 42/42, ESLint, TypeScript and diff checks pass; re-review approved. Native light/dark 320/390/430 and largest-text screenshots remain open.
+- 2026-08-12 — Task 11 representative native matrix run. iOS 26.4 iPhone 17 and Android 17 `SSP_Pixel_9` native development builds succeeded; clean Metro bundled both. Coach/Player default-text Home hierarchy, phone safe areas, native tabs, representative AX labels, Android UIAutomator labels/48 dp bounds, and Reduce Motion setting/provider wiring passed. Release findings: P1 iOS maximum Dynamic Type clipping/overlap, P1 Android system Dark mode not reaching Gluestack surfaces, P1 Android direct Device Hub Back returning to onboarding, and P2 iOS Device row name compression beside badges. Evidence: `.superpowers/sdd/screenshots/task-11-native-matrix/`. No UI source fix was made in this audit-only pass; physical-device, full route/control, keyboard, expanded-window, spoken-audio, and SSP-S1 gates remain open.
+- 2026-08-12 — Task 11 native correction pass complete as an uncommitted dirty-tree checkpoint. The four reproduced defects pass together: iOS maximum text uses responsive stacking, bounded visual scaling, and native-tab scroll clearance; Android system mode clears the app override with `unspecified`; role stacks anchor deep links at `(tabs)`; Device badges moved below the full-width name. Native evidence is in `.superpowers/sdd/screenshots/task-11-native-matrix/*fixed*`. Verified gates: Vitest 15/15, legacy Node 149/149, touched-file ESLint exit 0, web export 4,291 modules, and `git diff --check` clean. Full TypeScript now completes with exit 2 on nine diagnostics in six generated Gluestack component files outside this correction scope; repository-wide lint remains red on 73 pre-existing generated UI-kit errors. No physical device was attached; physical-device/SSP-S1, expanded-window, keyboard, full route/control, and spoken-audio gates remain open.

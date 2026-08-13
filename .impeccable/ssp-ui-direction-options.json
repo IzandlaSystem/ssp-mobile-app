@@ -1,0 +1,60 @@
+{
+  "title": "Choose SSP's visual world",
+  "question": "Which system should govern the complete Coach and Player app?",
+  "options": [
+    {
+      "id": "field-lab",
+      "label": "Biomechanics Field Lab",
+      "kicker": "RECOMMENDED DIRECTION",
+      "lineage": "sports-science assessment sheets and biomechanical force diagrams",
+      "thesis": "Performance evidence and device health read as one precise field assessment.",
+      "palette": ["#FFFFFF", "#003399", "#FF0000", "#B2B2B2"],
+      "materials": ["assessment paper", "calibration lines", "force vectors"],
+      "viewport": "A decisive status header leads into one performance signal, one device signal, and the next action, joined by restrained measurement lines.",
+      "risk": "Can feel clinical unless athlete imagery, motion, and confident red moments add human energy.",
+      "sketch": ".impeccable/sketches/field-lab.webp"
+    },
+    {
+      "id": "session-sequencer",
+      "label": "Session Sequencer",
+      "kicker": "CHALLENGER",
+      "lineage": "early-80s rhythm-machine step rows translated into training intervals",
+      "thesis": "Sessions become playable sequences with an unmistakable now-position and clear armed states.",
+      "palette": ["#16181D", "#003399", "#FF0000", "#F4F5F7"],
+      "materials": ["charcoal instrument panel", "silkscreen labels", "status lamps"],
+      "viewport": "A full-width training sequence anchors performance and device readiness around the current interval.",
+      "risk": "Excellent for live tracking, but the instrument metaphor needs restraint on profile and historical screens.",
+      "case": "Audience identification: strong in training rhythm. Product clarity: strongest for sessions and hardware, weaker for administration.",
+      "sketch": ".impeccable/sketches/session-sequencer.webp",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row.webp"
+    },
+    {
+      "id": "tension-network",
+      "label": "Tension Network",
+      "kicker": "CHALLENGER",
+      "lineage": "tensegrity structures and force-balance engineering diagrams",
+      "thesis": "Athlete load, recovery, device state, and coaching action become one balanced system.",
+      "palette": ["#F2F1EE", "#15171A", "#FF0000", "#003399"],
+      "materials": ["pale concrete", "carbon struts", "red tension cord"],
+      "viewport": "A central readiness state connects to performance, device, and next-action nodes without becoming a generic card grid.",
+      "risk": "Memorable and product-specific, but network layouts demand careful simplification for small screens and large text.",
+      "case": "Audience identification: moderate but distinctive. Product clarity: strong when the network stays sparse and task-led.",
+      "sketch": ".impeccable/sketches/tension-network.webp",
+      "hero": "https://impeccable.style/worlds/cards/kinetic-sculpture-automata-tensegrity-breathing-column-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/kinetic-sculpture-automata-tensegrity-breathing-column.webp"
+    }
+  ],
+  "reroll": true,
+  "canon": true,
+  "canonCard": {
+    "label": "Premium sports dashboard",
+    "thesis": "Familiar cards, charts, native tabs, and brand accents executed at a high level.",
+    "palette": ["#F8FAFC", "#003399", "#FF0000", "#FFFFFF"],
+    "materials": ["clean cards", "native controls", "conventional charts"],
+    "viewport": "A conventional greeting, summary card, activity chart, and next-action stack.",
+    "risk": "Immediately usable, but less distinctive and less expressive of SSP's combined performance-device mechanism.",
+    "sketch": ".impeccable/sketches/canon.webp"
+  },
+  "steer": true
+}

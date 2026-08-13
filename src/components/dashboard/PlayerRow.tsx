@@ -51,6 +51,7 @@ export function PlayerRow({
     <Pressable
       onPress={onPress}
       accessibilityRole={onPress ? "button" : undefined}
+      role="listitem"
       accessibilityState={onPress ? { selected } : undefined}
       accessibilityLabel={
         onPress
@@ -84,7 +85,7 @@ export function PlayerRow({
                 className={status === "active" ? "text-primary" : "text-muted-foreground"}
               />
               <Text size="xs" className="text-muted-foreground">
-                {status === "active" ? "Active" : "Resting"}
+                {status === "active" ? "Available" : "Resting"}
               </Text>
             </HStack>
           </HStack>

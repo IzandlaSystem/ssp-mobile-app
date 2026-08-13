@@ -23,8 +23,9 @@ export function SessionCapacity({ device }: SessionCapacityProps) {
         : undefined;
 
   return (
-    <VStack space="sm">
-      <Text>{remaining} of {total} session slots available</Text>
+    <VStack space="sm" className="min-h-12 justify-center">
+      <Text size="xs" className="text-muted-foreground">Session capacity</Text>
+      <Text size="sm" className="text-foreground">{remaining} of {total} session slots available</Text>
       <Progress
         value={value}
         accessibilityRole="progressbar"

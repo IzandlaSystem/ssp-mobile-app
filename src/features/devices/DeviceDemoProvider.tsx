@@ -46,6 +46,7 @@ export type DeviceDemoContextValue = {
   updateDevice: (deviceId: string) => Promise<void>;
   syncAll: () => Promise<void>;
   pushUpdates: () => Promise<void>;
+  clearDevices: () => Promise<void>;
 };
 
 const DeviceDemoContext = createContext<DeviceDemoContextValue | undefined>(undefined);
@@ -213,6 +214,9 @@ export function DeviceDemoProvider({
       await runOperation("update-all", ids, (at) => {
         ids.forEach((deviceId) => dispatch({ type: "deviceUpdated", deviceId, at }));
       });
+    },
+    clearDevices: async () => {
+      dispatch({ type: "sessionCleared" });
     },
   };
 

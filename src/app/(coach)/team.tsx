@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Shield, CalendarDays, Users, Target, LayoutGrid } from "lucide-react-native";
 
 import { VStack } from "@/components/ui/vstack";
+import { Text } from "@/components/ui/text";
 
 import { FadeIn } from "../../components/get-started/motion";
 import {
@@ -49,6 +50,7 @@ export default function CoachTeamScreen() {
             />
           </SettingsGroup>
         </FadeIn>
+        <Text size="sm" className="text-muted-foreground">Team settings are read-only in SSP. Contact your organisation administrator to request changes.</Text>
       </VStack>
     </DashboardScreen>
   );

@@ -35,6 +35,10 @@ export function sortSessionsChronologically(sessions: MockTrainingSession[]) {
   );
 }
 
+export function sortSessionsNewestFirst(sessions: MockTrainingSession[]) {
+  return sortSessionsChronologically(sessions).reverse();
+}
+
 export function getSessionById(sessions: MockTrainingSession[], id: string) {
   return sessions.find((session) => session.id === id);
 }

@@ -18,6 +18,9 @@ export default function PlayerDeviceScreen() {
           : router.replace("/(player)/(tabs)/profile")
       }
       onAdd={() => router.push("/(player)/device/add" as Href)}
+      onOpenFirmware={() =>
+        router.push("/(player)/device/firmware" as Href)
+      }
       highlightedDeviceId={addedDeviceId}
       onOpenDevice={(id) =>
         router.push({

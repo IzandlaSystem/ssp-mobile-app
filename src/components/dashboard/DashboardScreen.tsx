@@ -9,6 +9,9 @@ import { Box } from "@/components/ui/box";
 import { ReduceMotionProvider } from "../get-started/motion";
 import { SEMANTIC_COLORS, useTheme } from "../../theme";
 
+const PUSH_SCREEN_BOTTOM_PADDING = 24;
+const TAB_SCREEN_BOTTOM_PADDING = 112;
+
 type DashboardScreenProps = {
   /**
    * Safe-area edges to apply. Defaults to `["top", "bottom"]` for push/detail
@@ -82,7 +85,9 @@ export function DashboardScreen({
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: 16,
-          paddingBottom: 24,
+          paddingBottom: edges.includes("bottom")
+            ? PUSH_SCREEN_BOTTOM_PADDING
+            : TAB_SCREEN_BOTTOM_PADDING,
         }}
         showsVerticalScrollIndicator={false}
       >

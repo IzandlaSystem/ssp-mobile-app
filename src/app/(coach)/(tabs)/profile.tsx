@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { router } from "expo-router";
-import { Smartphone, Shield, Building2, LogOut, Mail, Phone, Users } from "lucide-react-native";
+import { Smartphone, Shield, Building2, Mail, Phone, Users, MapPin } from "lucide-react-native";
+import type { User } from "@supabase/supabase-js";
 
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
@@ -8,7 +9,6 @@ import { Heading } from "@/components/ui/heading";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { Badge, BadgeText } from "@/components/ui/badge";
-import { Button, ButtonText, ButtonIcon } from "@/components/ui/button";
 
 import { FadeIn } from "../../../components/get-started/motion";
 import {
@@ -17,11 +17,28 @@ import {
   SettingsGroup,
   SettingsRow,
   InfoRow,
-  DevRoleSwitcher,
   MOCK_COACH_PROFILE,
+  LogoutSettingsRow,
 } from "../../../components/dashboard";
+import { useApiMe } from "../../../hooks/use-api-me";
+import { supabase } from "../../../lib/supabase";
 
 export default function CoachProfileScreen() {
+  const profile = useApiMe();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) setUser(data.user);
+    });
+  }, []);
+
+  const meta = user?.user_metadata ?? {};
+  const name = profile.data?.full_name || meta.full_name || MOCK_COACH_PROFILE.name;
+  const email = profile.data?.email || user?.email || MOCK_COACH_PROFILE.email;
+  const location = meta.location || "Not specified";
+  const organisation = meta.organisation_id || MOCK_COACH_PROFILE.organisation;
+
   return (
     <DashboardScreen
       edges={["top"]}
@@ -34,19 +51,23 @@ export default function CoachProfileScreen() {
             <VStack className="items-center gap-2">
               <Avatar className="h-16 w-16 bg-primary/15">
                 <AvatarFallbackText className="text-lg text-foreground">
-                  {MOCK_COACH_PROFILE.initials}
+                  {name
+                    .split(/\s+/)
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)}
                 </AvatarFallbackText>
               </Avatar>
               <Heading size="xl" className="text-foreground">
-                {MOCK_COACH_PROFILE.name}
+                {name}
               </Heading>
               <Badge variant="default">
                 <BadgeText className="text-primary-foreground">
-                  {MOCK_COACH_PROFILE.role}
+                  Head Coach
                 </BadgeText>
               </Badge>
               <Text size="sm" className="text-muted-foreground">
-                {MOCK_COACH_PROFILE.organisation}
+                {organisation}
               </Text>
             </VStack>
           </Card>
@@ -58,18 +79,23 @@ export default function CoachProfileScreen() {
             <InfoRow
               icon={Mail}
               label="Email"
-              value={MOCK_COACH_PROFILE.email}
+              value={email}
             />
             <InfoRow
               icon={Phone}
               label="Phone"
-              value={MOCK_COACH_PROFILE.phone}
+              value={profile.data?.phone ?? "Not provided"}
+            />
+            <InfoRow
+              icon={MapPin}
+              label="Location"
+              value={location}
             />
             <InfoRow icon={Users} label="Team" value={MOCK_COACH_PROFILE.team} />
             <InfoRow
               icon={Building2}
               label="Organisation"
-              value={MOCK_COACH_PROFILE.organisation}
+              value={organisation}
             />
           </SettingsGroup>
         </FadeIn>
@@ -92,34 +118,17 @@ export default function CoachProfileScreen() {
               label="Organisation"
               onPress={() => router.push("/(coach)/organisation")}
             />
+            <LogoutSettingsRow />
           </SettingsGroup>
         </FadeIn>
 
-        {/* 4. Dev role switcher */}
-        <FadeIn delay={0.24}>
-          <VStack className="gap-2">
-            <Text size="xs" className="pl-1 uppercase text-muted-foreground">
-              Developer
+        {profile.error ? (
+          <FadeIn delay={0.32}>
+            <Text size="xs" className="text-destructive">
+              {profile.error}
             </Text>
-            <DevRoleSwitcher />
-          </VStack>
-        </FadeIn>
-
-        {/* 5. Sign out — mock only */}
-        <FadeIn delay={0.32}>
-          <Button
-            variant="ghost"
-            className="h-11 self-start bg-destructive/10"
-            isDisabled
-            accessibilityLabel="Sign out unavailable in preview"
-          >
-            <ButtonIcon as={LogOut} className="text-destructive" />
-            <ButtonText className="text-destructive">Sign out</ButtonText>
-          </Button>
-          <Text size="xs" className="text-muted-foreground">
-            Authentication is not connected in this preview.
-          </Text>
-        </FadeIn>
+          </FadeIn>
+        ) : null}
       </VStack>
     </DashboardScreen>
   );

@@ -249,6 +249,66 @@ test("Hub has add, sync-all, and push-update actions with Demo disclosure", () =
   assert.match(source, /activeOperation/);
 });
 
+test("Hub presents one state-driven priority action above role-scoped inventory", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+
+  assert.match(source, /selectDeviceHubPriority\(state, role\)/);
+  assert.match(source, /testID="device-hub-priority-action"/);
+  assert.match(source, /priority\.kind === "update"/);
+  assert.match(source, /priority\.kind === "sync"/);
+  assert.match(source, /priority\.kind === "add"/);
+  assert.match(source, /priority\.kind === "review"/);
+  assert.match(source, /role === "coach" \? "Organisation readiness" : "My readiness"/);
+  assert.match(source, /connectedCount/);
+  assert.match(source, /pendingUploadCount/);
+  assert.equal(
+    (source.match(/testID="device-hub-priority-action"/g) ?? []).length,
+    1,
+  );
+});
+
+test("empty and loading Hub states remain singular and truthful", () => {
+  const source = read("src/features/devices/DeviceHubScreen.tsx");
+
+  assert.match(source, /isLoading\?: boolean/);
+  assert.match(source, /isLoading = false/);
+  assert.match(source, /if \(isLoading\)/);
+  assert.match(source, /Loading Demo device inventory/);
+  assert.match(source, /<Spinner/);
+  assert.equal((source.match(/Add your first device/g) ?? []).length, 0);
+  assert.match(source, /onPress=\{onOpenFirmware\}[\s\S]*?variant="outline"/);
+});
+
+test("device rows keep identity and operational status in a stable labelled hierarchy", () => {
+  const source = read("src/features/devices/components/DeviceRow.tsx");
+
+  for (const label of [
+    "Battery",
+    "Pending uploads",
+    "Session capacity",
+    "Firmware",
+    "Last contact",
+  ]) {
+    assert.match(source, new RegExp(label));
+  }
+  assert.match(source, /\{device\.model\} · \{device\.serialNumber\}/);
+  assert.match(source, /SessionCapacity/);
+  assert.match(source, /device\.pendingSessionUploads/);
+  assert.match(source, /availableFirmwareVersion/);
+  assert.match(source, /session slots available/);
+  assert.match(source, /Last contact \$\{lastContact\}/);
+  assert.match(source, /\$\{device\.model\}/);
+  assert.match(source, /\$\{device\.pendingSessionUploads\} pending uploads/);
+  assert.match(source, /min-h-12/);
+});
+
+test("Demo banner draws a truthful boundary around live hardware connection", () => {
+  const source = read("src/features/devices/components/DemoModeBanner.tsx");
+
+  assert.match(source, /Device inventory and actions below are simulated/);
+  assert.match(source, /Hardware connection opens the live firmware flow/);
+});
+
 test("role route wrappers provide explicit navigation destinations", () => {
   const coach = read("src/app/(coach)/device.tsx");
   const player = read("src/app/(player)/device.tsx");
@@ -382,12 +442,11 @@ test("Add and Details routes collapse to one Hub with direct-entry fallback", ()
   }
 });
 
-test("empty Hub action is a real 48-point button wired to add", () => {
+test("empty Hub relies on the single priority Add action", () => {
   const source = read("src/features/devices/DeviceHubScreen.tsx");
-  assert.match(
-    source,
-    /<EmptyState[\s\S]*?<Button[\s\S]*?className="[^"]*min-h-12[^"]*"[\s\S]*?onPress=\{onAdd\}[\s\S]*?<ButtonText>Add your first device<\/ButtonText>/,
-  );
+  assert.match(source, /title="No devices yet"/);
+  assert.doesNotMatch(source, /Add your first device/);
+  assert.equal((source.match(/testID="device-hub-priority-action"/g) ?? []).length, 1);
 });
 
 test("pairing name errors are announced and associated with the input", () => {
@@ -419,15 +478,33 @@ test("long tracker and player names wrap without truncation contracts", () => {
     row,
     /isTruncated|numberOfLines|ellipsizeMode|line-clamp|\btruncate\b/,
   );
-  assert.match(row, /className="flex-1 flex-wrap/);
+  assert.match(
+    row,
+    /<VStack space="sm">[\s\S]*?\{device\.name\}[\s\S]*?<DeviceStatusBadge/,
+  );
+  assert.doesNotMatch(
+    row,
+    /<HStack space="sm" className="flex-1 flex-wrap items-start justify-between">/,
+  );
 });
 
-test("device rows show last sync, active operation, attention, and connection text", () => {
+test("role stacks anchor direct Device Hub links inside the active role", () => {
+  for (const role of ["coach", "player"]) {
+    const layout = read(`src/app/(${role})/_layout.tsx`);
+
+    assert.match(
+      layout,
+      /export const unstable_settings = \{\s*initialRouteName: "\(tabs\)",\s*\};/,
+    );
+  }
+});
+
+test("device rows show last contact, active operation, attention, and connection text", () => {
   const row = read("src/features/devices/components/DeviceRow.tsx");
   const hub = read("src/features/devices/DeviceHubScreen.tsx");
   const state = read("src/features/devices/device-state.ts");
 
-  assert.match(row, /Last sync/);
+  assert.match(row, /Last contact/);
   assert.match(row, /getDeviceOperationLabel/);
   assert.match(state, /Syncing/);
   assert.match(state, /Updating/);
@@ -593,4 +670,100 @@ test("management dialogs have device-specific names and supported initial focus"
   assert.match(source, /accessibilityLabel=\{`Unlink \$\{device\.name\}`\}/);
   assert.match(source, /initialFocusRef=\{cancelUnlinkRef\}/);
   assert.doesNotMatch(source, /leastDestructiveRef/);
+});
+
+test("device operations keep pairing, detail, firmware, and exit states explicit", () => {
+  const pairing = read("src/features/devices/AddDeviceScreen.tsx");
+  const details = read("src/features/devices/DeviceDetailsScreen.tsx");
+  const firmware = read(
+    "src/features/devices/components/FirmwareUpdateSheet.tsx",
+  );
+
+  for (const label of [
+    "Switch on your tracker",
+    "Choose a nearby tracker",
+    "Confirm device",
+    "Available",
+    "Already registered",
+    "Rescan demo",
+  ]) assert.match(pairing, new RegExp(label));
+  assert.match(pairing, /validateDeviceName/);
+  assert.match(pairing, /usePreventRemove\(!allowRemoval/);
+  assert.match(pairing, /Discard pairing changes\?/);
+
+  for (const fact of [
+    "Battery",
+    "Connection",
+    "Last sync",
+    "Firmware",
+    "Sessions recorded",
+    "Pending sync",
+    "Session storage",
+    "Registration",
+    "Warranty",
+    "Recent activity",
+  ]) assert.match(details, new RegExp(fact));
+  assert.match(details, /Unlink \{device\.name\}\?/);
+  assert.match(details, /onPress=\{confirmUnlink\}/);
+
+  for (const step of [
+    '"checking"',
+    '"low-battery"',
+    '"up-to-date"',
+    '"ready"',
+    '"updating"',
+    '"success"',
+    '"failure"',
+  ]) assert.match(firmware, new RegExp(step));
+  assert.match(firmware, /batteryPercent < MIN_BATTERY_PERCENT/);
+  assert.match(firmware, /accessibilityValue=\{\{[\s\S]*?min: 0,[\s\S]*?max: 100,[\s\S]*?now: progress/);
+  assert.match(firmware, /catch[\s\S]*?setStep\("failure"\)/);
+  assert.match(firmware, /Retry update/);
+  assert.match(firmware, /dismissable = step !== "updating"/);
+});
+
+test("firmware update rejects immediate duplicate starts and stale completions", () => {
+  const source = read(
+    "src/features/devices/components/FirmwareUpdateSheet.tsx",
+  );
+
+  assert.match(source, /const updatingRef = useRef\(false\)/);
+  assert.match(source, /const updateRunRef = useRef\(0\)/);
+  assert.match(
+    source,
+    /const startUpdate = useCallback\(async \(\) => \{\s*if \(updatingRef\.current\) return;\s*updatingRef\.current = true;/,
+  );
+  assert.ok(
+    source.indexOf("if (updatingRef.current) return") <
+      source.indexOf("await onUpdate()"),
+  );
+  assert.match(
+    source,
+    /finally \{[\s\S]*?runId === updateRunRef\.current[\s\S]*?updatingRef\.current = false/,
+  );
+  assert.match(source, /updateRunRef\.current \+= 1/);
+  assert.match(source, /accessibilityRole="progressbar"/);
+});
+
+test("firmware success is not replaced when update availability props change", () => {
+  const source = read(
+    "src/features/devices/components/FirmwareUpdateSheet.tsx",
+  );
+
+  assert.match(
+    source,
+    /const latestCheckRef = useRef\(\{ batteryPercent, hasUpdate \}\)/,
+  );
+  assert.match(
+    source,
+    /latestCheckRef\.current = \{ batteryPercent, hasUpdate \};[\s\S]*?\[batteryPercent, hasUpdate\]/,
+  );
+  assert.match(source, /latestCheckRef\.current\.batteryPercent/);
+  assert.match(source, /latestCheckRef\.current\.hasUpdate/);
+  assert.match(
+    source,
+    /timerRef\.current = setTimeout\([\s\S]*?\}, CHECK_DELAY_MS\);[\s\S]*?\}, \[isOpen\]\);/,
+  );
+  assert.doesNotMatch(source, /\[isOpen, batteryPercent, hasUpdate\]/);
+  assert.match(source, /setStep\("success"\)/);
 });

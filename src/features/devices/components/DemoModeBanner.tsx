@@ -18,7 +18,7 @@ export function DemoModeBanner({ compact = false }: DemoModeBannerProps) {
     >
       <AlertIcon as={Info} className="text-foreground" />
       <AlertText className="text-foreground">
-        Demo mode — Bluetooth actions are simulated in this preview.
+        Demo mode — Bluetooth actions are simulated in this preview. Device inventory and actions below are simulated. Hardware connection opens the live firmware flow.
       </AlertText>
     </Alert>
   );

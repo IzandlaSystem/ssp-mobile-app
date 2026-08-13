@@ -22,10 +22,10 @@ import {
   BarChartMock,
   MOCK_COACH_ANALYTICS,
   MOCK_LEADERBOARD,
-  MOCK_TRAINING_SESSIONS,
   SessionHistorySection,
   type TimeRange,
 } from "../../../components/dashboard";
+import { useApiSessions } from "../../../hooks/use-api-sessions";
 
 const TIME_RANGES: { value: TimeRange; label: string }[] = [
   { value: "day", label: "Day" },
@@ -36,6 +36,7 @@ const TIME_RANGES: { value: TimeRange; label: string }[] = [
 export default function CoachAnalyticsScreen() {
   const [range, setRange] = useState<TimeRange>("week");
   const analytics = MOCK_COACH_ANALYTICS[range];
+  const sessions = useApiSessions();
   const latest = (series: { value: number }[]) => series.at(-1)?.value ?? 0;
 
   return (
@@ -53,7 +54,13 @@ export default function CoachAnalyticsScreen() {
             <TabsList>
               <TabsIndicator />
               {TIME_RANGES.map((r) => (
-                <TabsTrigger key={r.value} value={r.value} className="h-11">
+                <TabsTrigger
+                  key={r.value}
+                  value={r.value}
+                  accessibilityLabel={`${r.label} range`}
+                  accessibilityState={{ selected: range === r.value }}
+                  className="h-12 flex-1"
+                >
                   <TabsTriggerText>{r.label}</TabsTriggerText>
                 </TabsTrigger>
               ))}
@@ -67,7 +74,12 @@ export default function CoachAnalyticsScreen() {
             subtitle={`${analytics.meta} · Latest ${latest(analytics.trainingLoad).toLocaleString()} AU`}
             rightMeta="AU"
           >
-            <TimeSeriesChart data={analytics.trainingLoad} unit="AU" variant="area" />
+            <TimeSeriesChart
+              data={analytics.trainingLoad}
+              unit="AU"
+              variant="area"
+              rangeLabel={analytics.meta}
+            />
           </ChartCard>
         </FadeIn>
 
@@ -77,7 +89,12 @@ export default function CoachAnalyticsScreen() {
             subtitle={`${analytics.meta} · Latest ${latest(analytics.intensity)}%`}
             rightMeta="%"
           >
-            <TimeSeriesChart data={analytics.intensity} unit="%" variant="line" />
+            <TimeSeriesChart
+              data={analytics.intensity}
+              unit="%"
+              variant="line"
+              rangeLabel={analytics.meta}
+            />
           </ChartCard>
         </FadeIn>
 
@@ -87,7 +104,12 @@ export default function CoachAnalyticsScreen() {
             subtitle={`${analytics.meta} · Latest ${latest(analytics.distance)} km`}
             rightMeta="km"
           >
-            <TimeSeriesChart data={analytics.distance} unit="km" variant="line" />
+            <TimeSeriesChart
+              data={analytics.distance}
+              unit="km"
+              variant="line"
+              rangeLabel={analytics.meta}
+            />
           </ChartCard>
         </FadeIn>
 
@@ -103,7 +125,9 @@ export default function CoachAnalyticsScreen() {
 
         <FadeIn delay={0.32}>
           <SessionHistorySection
-            sessions={MOCK_TRAINING_SESSIONS}
+            sessions={sessions.data}
+            loading={sessions.loading}
+            error={sessions.error}
             onSelect={(id) =>
               router.push({ pathname: "/(coach)/session/[id]", params: { id } })
             }

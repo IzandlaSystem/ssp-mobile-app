@@ -76,7 +76,7 @@ test("smooth cubic controls stay inside each segment endpoint range", () => {
   }
 });
 
-test("accessibility summary names range, unit, minimum, maximum, and latest", () => {
+test("accessibility summary names selected range, unit, extrema, latest, and direction", () => {
   const { buildTimeSeriesAccessibilityLabel } = chartModule;
   assert.equal(
     buildTimeSeriesAccessibilityLabel(
@@ -86,8 +86,10 @@ test("accessibility summary names range, unit, minimum, maximum, and latest", ()
         { label: "Wed", value: 10 },
       ],
       "km",
+      undefined,
+      "This week · daily",
     ),
-    "Time series. Range Mon to Wed. Minimum -5 km. Maximum 10 km. Latest 10 km.",
+    "Time series for This week · daily. Range Mon to Wed. Minimum -5 km. Maximum 10 km. Latest 10 km. Overall direction up.",
   );
   assert.equal(
     buildTimeSeriesAccessibilityLabel([], "AU"),
@@ -95,10 +97,62 @@ test("accessibility summary names range, unit, minimum, maximum, and latest", ()
   );
 });
 
-test("both roles expose truthful day, week, and month chart datasets", () => {
-  const { MOCK_COACH_ANALYTICS, MOCK_PLAYER_ANALYTICS } = mockDataModule;
+test("direction summary distinguishes down, unchanged, and unsupported series", () => {
+  const { buildTimeSeriesAccessibilityLabel } = chartModule;
+  assert.match(
+    buildTimeSeriesAccessibilityLabel(
+      [{ label: "A", value: 8 }, { label: "B", value: 2 }],
+      "%",
+    ),
+    /Overall direction down\.$/,
+  );
+  assert.match(
+    buildTimeSeriesAccessibilityLabel(
+      [{ label: "A", value: 4 }, { label: "B", value: 4 }],
+      "AU",
+    ),
+    /Overall direction unchanged\.$/,
+  );
+  assert.doesNotMatch(
+    buildTimeSeriesAccessibilityLabel([{ label: "Now", value: 4 }], "AU"),
+    /Overall direction/,
+  );
+});
 
-  for (const roleData of [MOCK_COACH_ANALYTICS, MOCK_PLAYER_ANALYTICS]) {
+test("visible comparison truthfully describes latest versus previous sample", () => {
+  const { buildLatestComparisonLabel } = chartModule;
+  assert.equal(buildLatestComparisonLabel([], "km"), "Comparison unavailable");
+  assert.equal(
+    buildLatestComparisonLabel([{ label: "Now", value: 4 }], "AU"),
+    "Previous sample unavailable",
+  );
+  assert.equal(
+    buildLatestComparisonLabel(
+      [{ label: "Mon", value: 7 }, { label: "Tue", value: 10 }],
+      "km",
+    ),
+    "Up 3 km vs Mon",
+  );
+  assert.equal(
+    buildLatestComparisonLabel(
+      [{ label: "Mon", value: 10 }, { label: "Tue", value: 7 }],
+      "%",
+    ),
+    "Down 3% vs Mon",
+  );
+  assert.equal(
+    buildLatestComparisonLabel(
+      [{ label: "Mon", value: 7 }, { label: "Tue", value: 7 }],
+      "AU",
+    ),
+    "Unchanged vs Mon",
+  );
+});
+
+test("both roles expose truthful day, week, and month chart datasets", () => {
+  const { FIXTURE_COACH_ANALYTICS, FIXTURE_PLAYER_ANALYTICS } = mockDataModule;
+
+  for (const roleData of [FIXTURE_COACH_ANALYTICS, FIXTURE_PLAYER_ANALYTICS]) {
     assert.deepEqual(Object.keys(roleData), ["day", "week", "month"]);
     assert.equal(new Set(Object.values(roleData).map(({ meta }) => meta)).size, 3);
 

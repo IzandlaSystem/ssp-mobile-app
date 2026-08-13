@@ -79,4 +79,5 @@ export type DeviceAction =
   | { type: "deviceUpdated"; deviceId: string; at: string }
   | { type: "deviceUnlinked"; deviceId: string }
   | { type: "operationStarted"; operation: DeviceOperation }
-  | { type: "operationFinished"; operation: DeviceOperation };
+  | { type: "operationFinished"; operation: DeviceOperation }
+  | { type: "sessionCleared" };

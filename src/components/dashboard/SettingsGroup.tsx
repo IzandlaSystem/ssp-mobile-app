@@ -25,9 +25,9 @@ export function SettingsGroup({ title, children }: SettingsGroupProps) {
           {title}
         </Text>
       ) : null}
-      <Card className="rounded-xl p-0 shadow-none">
+      <Card accessibilityRole="list" className="rounded-xl p-0 shadow-none">
         {items.map((child, i) => (
-          <VStack key={i}>
+          <VStack key={i} role="listitem">
             {child}
             {i < items.length - 1 ? <Divider className="bg-border" /> : null}
           </VStack>
