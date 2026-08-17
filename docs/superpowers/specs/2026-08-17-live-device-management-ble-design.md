@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-17
 
-**Status:** Approved design, awaiting written-spec review
+**Status:** Approved for implementation planning
 
 **Scope:** SSP Mobile App and SSP API integration for live BLE device management on Coach and Player flows
 
