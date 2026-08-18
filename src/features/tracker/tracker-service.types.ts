@@ -22,7 +22,7 @@ export type TrackerServiceEvents = {
 export interface TrackerService {
   startScan(onDevice: (device: DiscoveredTracker) => void): Promise<void>;
   stopScan(): void;
-  connect(deviceId: string): Promise<void>;
+  connect(deviceId: string): Promise<TrackerStatus>;
   disconnect(): Promise<void>;
   startSession(): Promise<TrackerStatus>;
   stopSession(): Promise<TrackerStatus>;

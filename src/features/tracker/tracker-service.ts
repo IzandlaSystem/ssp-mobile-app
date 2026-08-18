@@ -62,24 +62,25 @@ function asError(error: unknown, fallback: string) {
 
 async function requestPermissions() {
   if (Platform.OS !== "android") return;
+  // ponytail: location is required for scan results on every Android API because
+  // the ble-plx plugin does not declare BLUETOOTH_SCAN neverForLocation; the OS
+  // still gates scan callbacks on ACCESS_FINE_LOCATION. Upgrade path: drop it only
+  // if the manifest sets neverForLocation and the app never derives location.
+  const permissions = [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
   if (Number(Platform.Version) >= 31) {
-    const result = await PermissionsAndroid.requestMultiple([
+    permissions.push(
       PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
       PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-    ]);
-    const granted = Object.values(result).every(
-      (value) => value === PermissionsAndroid.RESULTS.GRANTED,
     );
-    if (!granted) {
-      throw new Error("Bluetooth scan and connect permissions are required.");
-    }
-    return;
   }
-  const result = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  const result = await PermissionsAndroid.requestMultiple(permissions);
+  const granted = Object.values(result).every(
+    (value) => value === PermissionsAndroid.RESULTS.GRANTED,
   );
-  if (result !== PermissionsAndroid.RESULTS.GRANTED) {
-    throw new Error("Location permission is required to scan for Bluetooth trackers.");
+  if (!granted) {
+    throw new Error(
+      "Bluetooth and location permissions are required to scan for SSP trackers.",
+    );
   }
 }
 
@@ -155,9 +156,22 @@ class NativeTrackerService implements TrackerService {
         this.events.onError(asError(error, "Bluetooth scan failed."));
         return;
       }
-      const name = device?.name ?? device?.localName;
-      if (!device || name !== TRACKER_NAME) return;
-      onDevice({ id: device.id, name, rssi: device.rssi });
+      if (!device) return;
+      // Android frequently leaves device.name null until a connection resolves the
+      // GATT name, so accept the advertised local name OR the SSP service UUID
+      // rather than hard-rejecting on a missing cached name.
+      const advertisedName = device.name ?? device.localName;
+      const advertisedServices = device.serviceUUIDs ?? [];
+      const matchesName = advertisedName === TRACKER_NAME;
+      const matchesService = advertisedServices.some(
+        (uuid: string) => uuid?.toLowerCase() === TRACKER_SERVICE_UUID.toLowerCase(),
+      );
+      if (!matchesName && !matchesService) return;
+      onDevice({
+        id: device.id,
+        name: advertisedName ?? TRACKER_NAME,
+        rssi: device.rssi,
+      });
     });
   }
 
@@ -165,7 +179,7 @@ class NativeTrackerService implements TrackerService {
     this.manager.stopDeviceScan();
   }
 
-  async connect(deviceId: string) {
+  async connect(deviceId: string): Promise<TrackerStatus> {
     this.stopScan();
     await this.disconnect();
     try {
@@ -185,7 +199,10 @@ class NativeTrackerService implements TrackerService {
         TRACKER_SERVICE_UUID,
         STATUS_CHARACTERISTIC_UUID,
       );
-      if (characteristic.value) this.receiveStatus(characteristic.value);
+      if (!characteristic.value) {
+        throw new Error("Tracker returned no Device Status.");
+      }
+      return this.receiveStatus(characteristic.value);
     } catch (error) {
       await this.disconnect();
       throw asError(error, "Could not connect to the tracker.");
@@ -199,7 +216,12 @@ class NativeTrackerService implements TrackerService {
         STATUS_CHARACTERISTIC_UUID,
         (error, characteristic) => {
           if (error) return this.events.onError(asError(error, "Status stream failed."));
-          if (characteristic?.value) this.receiveStatus(characteristic.value);
+          if (!characteristic?.value) return;
+          try {
+            this.receiveStatus(characteristic.value);
+          } catch (parseError) {
+            this.events.onError(asError(parseError, "Invalid status packet."));
+          }
         },
       ),
       device.monitorCharacteristicForService(
@@ -308,20 +330,17 @@ class NativeTrackerService implements TrackerService {
     );
   }
 
-  private receiveStatus(value: string) {
-    try {
-      const status = parseStatus(fromBase64(value));
-      this.currentStatus = status;
-      this.events.onStatus(status);
-      for (const waiter of this.statusWaiters) {
-        if (!waiter.predicate(status)) continue;
-        clearTimeout(waiter.timer);
-        this.statusWaiters.delete(waiter);
-        waiter.resolve(status);
-      }
-    } catch (error) {
-      this.events.onError(asError(error, "Invalid status packet."));
+  private receiveStatus(value: string): TrackerStatus {
+    const status = parseStatus(fromBase64(value));
+    this.currentStatus = status;
+    this.events.onStatus(status);
+    for (const waiter of this.statusWaiters) {
+      if (!waiter.predicate(status)) continue;
+      clearTimeout(waiter.timer);
+      this.statusWaiters.delete(waiter);
+      waiter.resolve(status);
     }
+    return status;
   }
 
   private waitForStatus(predicate: (status: TrackerStatus) => boolean) {
@@ -528,7 +547,7 @@ class FallbackTrackerService implements TrackerService {
     throw error;
   }
   stopScan() {}
-  async connect() {
+  async connect(): Promise<TrackerStatus> {
     const error = new Error(this.reason);
     this.events.onError(error);
     throw error;

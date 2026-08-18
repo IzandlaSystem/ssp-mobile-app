@@ -7,6 +7,8 @@ const source = fs.readFileSync(
   "utf8",
 );
 
+const read = (path) => fs.readFileSync(path, "utf8");
+
 test("live tracking leads with truthful state, elapsed time, connection quality, and one primary action", () => {
   for (const label of [
     "Offline",
@@ -62,4 +64,17 @@ test("device and API-session Pressables expose and enforce blocked state", () =>
   assert.match(source, /accessibilityState=\{\{\s*selected:[\s\S]*?disabled: blocked/);
   assert.match(source, /if \(!blocked\) void tracker\.connect\(device\.id\)/);
   assert.match(source, /if \(!blocked\) setSelectedApiSessionId\(session\.id\)/);
+});
+
+test("connect resolves only after a valid Device Status read", () => {
+  const service = read("src/features/tracker/tracker-service.ts");
+  const types = read("src/features/tracker/tracker-service.types.ts");
+  const provider = read("src/features/tracker/TrackerProvider.tsx");
+  assert.match(types, /connect\(deviceId: string\): Promise<TrackerStatus>/);
+  assert.match(
+    service,
+    /if \(!characteristic\.value\)[\s\S]*?throw new Error\("Tracker returned no Device Status\."\)/,
+  );
+  assert.match(service, /return this\.receiveStatus\(characteristic\.value\)/);
+  assert.match(provider, /connect: \(deviceId: string\) => Promise<TrackerStatus>/);
 });

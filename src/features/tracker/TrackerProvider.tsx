@@ -31,7 +31,7 @@ type TrackerContextValue = {
   error: string | null;
   scan: () => Promise<void>;
   stopScan: () => void;
-  connect: (deviceId: string) => Promise<void>;
+  connect: (deviceId: string) => Promise<TrackerStatus>;
   disconnect: () => Promise<void>;
   startSession: () => Promise<TrackerStatus>;
   stopSession: () => Promise<TrackerStatus>;
@@ -71,7 +71,10 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
         },
         onStatus: setStatus,
         onLiveSample: setLiveSample,
-        onError: (nextError) => setError(nextError.message),
+        onError: (nextError) => {
+          setScanning(false);
+          setError(nextError.message);
+        },
       }),
     [],
   );
@@ -125,7 +128,7 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
     (deviceId: string) =>
       run("Connecting", async () => {
         stopScan();
-        await service.connect(deviceId);
+        return service.connect(deviceId);
       }),
     [run, service, stopScan],
   );
