@@ -140,7 +140,20 @@ describe("SSP API client", () => {
       [() => client.getSyncRecords("s1"), "GET", "/sessions/s1/sync"],
       [() => client.getTelemetry("s1"), "GET", "/sessions/s1/telemetry"],
       [client.listDevices, "GET", "/devices"],
+      [client.listMyDevices, "GET", "/devices/mine"],
       [() => client.getDevice("d1"), "GET", "/devices/d1"],
+      [
+        () =>
+          client.claimDevice({
+            app_instance_id: "app1",
+            ble_device_id: "ble1",
+            display_name: "Match Tracker",
+            ble_device_name: "SportTracker",
+          }),
+        "POST",
+        "/devices/claim",
+      ],
+      [() => client.renameDevice("d1", "New Name"), "PATCH", "/devices/d1/name"],
       [() => client.pairDevice("d1", { app_instance_id: "app1" }), "POST", "/devices/d1/pair"],
       [() => client.unpairDevice("d1"), "POST", "/devices/d1/unpair"],
       [() => client.assignDevice("d1", "a1"), "POST", "/devices/d1/assign"],

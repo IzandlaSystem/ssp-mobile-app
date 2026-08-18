@@ -5,9 +5,12 @@ import { Alert, AlertIcon, AlertText } from "@/components/ui/alert";
 
 type DemoModeBannerProps = {
   compact?: boolean;
+  visible?: boolean;
 };
 
-export function DemoModeBanner({ compact = false }: DemoModeBannerProps) {
+export function DemoModeBanner({ compact = false, visible = false }: DemoModeBannerProps) {
+  if (!visible) return null;
+
   return (
     <Alert
       className={

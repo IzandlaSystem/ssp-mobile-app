@@ -9,13 +9,16 @@
     "experiments": {
       "typedRoutes": true
     },
+    "icon": "./assets/brand/ssp-mark.png",
     "plugins": [
       "expo-router",
       [
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": false,
-          "modes": ["central"],
+          "modes": [
+            "central"
+          ],
           "bluetoothAlwaysPermission": "Allow SSP Mobile App to connect to your SSP tracker."
         }
       ],
@@ -30,7 +33,32 @@
       "bundleIdentifier": "com.izandla.sspmobileapp"
     },
     "android": {
-      "package": "com.izandla.sspmobileapp"
-    }
+      "package": "com.izandla.sspmobileapp",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/ssp-mark.png",
+        "backgroundColor": "#000000"
+      },
+      "permissions": [
+        "BLUETOOTH",
+        "BLUETOOTH_ADMIN",
+        "BLUETOOTH_CONNECT",
+        "BLUETOOTH_SCAN",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1c082f1a-d05c-41ee-a642-73ddd4562f97"
+      }
+    },
+    "owner": "izandlasystems-dev"
   }
 }

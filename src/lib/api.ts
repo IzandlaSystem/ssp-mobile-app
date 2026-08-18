@@ -345,7 +345,28 @@ export function createApiClient({
       ),
 
     listDevices: () => request<{ devices: ApiDevice[] }>("/devices"),
+    listMyDevices: () => request<{ devices: ApiDevice[] }>("/devices/mine"),
     getDevice: (id: string) => request<ApiDevice>(`/devices/${id}`),
+    claimDevice: (body: {
+      app_instance_id: string;
+      ble_device_id: string;
+      display_name: string;
+      ble_device_name: "SportTracker";
+      assign_to_athlete_id?: string;
+    }) =>
+      request<{
+        device: ApiDevice;
+        pairing: Record<string, unknown>;
+        assignment?: Record<string, unknown> | null;
+      }>("/devices/claim", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    renameDevice: (id: string, displayName: string) =>
+      request<ApiDevice>(`/devices/${id}/name`, {
+        method: "PATCH",
+        body: JSON.stringify({ display_name: displayName }),
+      }),
     pairDevice: (
       id: string,
       body: {

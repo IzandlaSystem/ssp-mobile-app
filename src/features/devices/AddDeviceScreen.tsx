@@ -65,6 +65,7 @@ import { DashboardScreen, EmptyState } from "../../components/dashboard";
 import { validateDeviceName } from "./device-state";
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { useDeviceDemo } from "./DeviceDemoProvider";
+import { useTracker } from "../tracker";
 import type { DeviceRole, DiscoveredDevice } from "./types";
 
 const SCAN_DELAY_MS = 650;
@@ -131,6 +132,12 @@ export function AddDeviceScreen({
   onComplete,
 }: AddDeviceScreenProps) {
   const { discoveredDevices, players, addDevice } = useDeviceDemo();
+  let tracker: ReturnType<typeof useTracker> | null = null;
+  try {
+    tracker = useTracker();
+  } catch {
+    tracker = null;
+  }
   const navigation = useNavigation();
   const toast = useToast();
   const keepPairingRef = useRef<React.ElementRef<typeof Button>>(null);
@@ -151,11 +158,36 @@ export function AddDeviceScreen({
   const [pendingNavigationAction, setPendingNavigationAction] =
     useState<NavigationAction>();
 
-  const selectedDevice = discoveredDevices.find(
+  const liveDiscovered: DiscoveredDevice[] = (tracker?.discoveredDevices ?? []).map((dev) => {
+    const rssi = dev.rssi ?? -85;
+    return {
+      id: dev.id,
+      model: "SSP-S1" as const,
+      serialNumber: dev.name.replace(/\D/g, "") || dev.id.slice(-4),
+      signal: rssi >= -60 ? ("strong" as const) : rssi >= -75 ? ("nearby" as const) : ("weak" as const),
+      registered: false,
+    };
+  });
+  const effectiveDiscovered = tracker ? liveDiscovered : discoveredDevices;
+
+  const selectedDevice = effectiveDiscovered.find(
     (device) => device.id === selectedId,
   );
   const selectedPlayerName =
     players.find((player) => player.id === playerId)?.name ?? "Unassigned";
+
+  const scannedRef = useRef(false);
+
+  useEffect(() => {
+    if (step !== 2) {
+      scannedRef.current = false;
+      return;
+    }
+    if (!scannedRef.current && tracker) {
+      scannedRef.current = true;
+      tracker.scan().catch(() => {});
+    }
+  }, [step, tracker]);
 
   useEffect(() => {
     if (step !== 2 || scanState !== "scanning") return;
@@ -369,11 +401,13 @@ export function AddDeviceScreen({
                     Choose a nearby tracker
                   </Heading>
                   <Badge variant="outline">
-                    <BadgeText>Simulated scan</BadgeText>
+                    <BadgeText>{tracker?.scanning ? "Bluetooth scan" : (tracker ? "Available" : "Simulated scan")}</BadgeText>
                   </Badge>
                 </HStack>
                 <Text className="text-muted-foreground">
-                  These deterministic Demo results do not come from Bluetooth hardware.
+                  {tracker?.scanning
+                    ? "Searching for SportTracker devices via Bluetooth…"
+                    : "Select an available tracker to connect."}
                 </Text>
               </VStack>
 
@@ -385,25 +419,45 @@ export function AddDeviceScreen({
                 >
                   <Spinner
                     size="large"
-                    accessibilityLabel="Scanning simulated devices"
+                    accessibilityLabel="Scanning for devices"
                     className="text-primary"
                   />
                   <Text className="text-muted-foreground">
-                    Scanning simulated devices
+                    Scanning for Bluetooth devices…
                   </Text>
                 </VStack>
               ) : null}
 
               {scanState === "results" ? (
-                <VStack space="sm">
-                  {discoveredDevices.map((device) => (
-                    <DiscoveryRow
-                      key={device.id}
-                      device={device}
-                      onSelect={handleSelect}
+                effectiveDiscovered.length > 0 ? (
+                  <VStack space="sm">
+                    {effectiveDiscovered.map((device) => (
+                      <DiscoveryRow
+                        key={device.id}
+                        device={device}
+                        onSelect={handleSelect}
+                      />
+                    ))}
+                  </VStack>
+                ) : (
+                  <VStack space="md">
+                    <EmptyState
+                      icon={RadioTower}
+                      title="No trackers found"
+                      subtitle="Ensure your SportTracker / Thingy:91X is powered on and advertising. (Note: Android Emulators cannot access host Bluetooth—pair on a physical device)."
                     />
-                  ))}
-                </VStack>
+                    <Button
+                      variant="outline"
+                      className="min-h-12 w-full"
+                      onPress={() => {
+                        setScanState("scanning");
+                        if (tracker) void tracker.scan().catch(() => {});
+                      }}
+                    >
+                      <ButtonText>Rescan Bluetooth</ButtonText>
+                    </Button>
+                  </VStack>
+                )
               ) : null}
 
               {scanState === "empty" ? (

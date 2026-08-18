@@ -18,6 +18,7 @@ import {
   SettingsRow,
   InfoRow,
   MOCK_COACH_PROFILE,
+  LegalSettingsRows,
   LogoutSettingsRow,
 } from "../../../components/dashboard";
 import { useApiMe } from "../../../hooks/use-api-me";
@@ -53,7 +54,7 @@ export default function CoachProfileScreen() {
                 <AvatarFallbackText className="text-lg text-foreground">
                   {name
                     .split(/\s+/)
-                    .map((part) => part[0])
+                    .map((part: string) => part[0])
                     .join("")
                     .slice(0, 2)}
                 </AvatarFallbackText>
@@ -118,6 +119,7 @@ export default function CoachProfileScreen() {
               label="Organisation"
               onPress={() => router.push("/(coach)/organisation")}
             />
+            <LegalSettingsRows />
             <LogoutSettingsRow />
           </SettingsGroup>
         </FadeIn>
