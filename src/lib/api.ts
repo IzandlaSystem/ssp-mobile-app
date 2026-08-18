@@ -101,14 +101,47 @@ export type ApiSyncRecord = {
   updated_at: string;
 };
 
+export type ApiDeviceAssignment = {
+  id: string;
+  athlete_id: string;
+  unassigned_at: string | null;
+};
+
+export type ApiPairingState = {
+  id: string;
+  paired_user_id: string;
+  app_instance_id: string | null;
+  revoked_at: string | null;
+};
+
 export type ApiDevice = {
   id: string;
-  serial_number?: string | null;
-  name?: string | null;
-  status?: string | null;
-  firmware_version?: string | null;
-  battery_level?: number | null;
-  last_seen_at?: string | null;
+  organisation_id: string;
+  serial_number: string;
+  display_name: string | null;
+  hardware_model: string;
+  ble_device_name: string | null;
+  status: string | null;
+  firmware_version: string | null;
+  last_battery_pct: number | null;
+  last_seen_at: string | null;
+  created_at: string | null;
+  device_assignments?: ApiDeviceAssignment[];
+  pairing_states?: ApiPairingState[];
+};
+
+export type ApiAthlete = {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  squad_number: number | null;
+};
+
+export type ApiDeviceClaim = {
+  device: ApiDevice;
+  pairing: ApiPairingState;
+  assignment: ApiDeviceAssignment | null;
+  reused: boolean;
 };
 
 export type ApiErrorPayload = {
@@ -354,11 +387,7 @@ export function createApiClient({
       ble_device_name: "SportTracker";
       assign_to_athlete_id?: string;
     }) =>
-      request<{
-        device: ApiDevice;
-        pairing: Record<string, unknown>;
-        assignment?: Record<string, unknown> | null;
-      }>("/devices/claim", {
+      request<ApiDeviceClaim>("/devices/claim", {
         method: "POST",
         body: JSON.stringify(body),
       }),
@@ -367,6 +396,7 @@ export function createApiClient({
         method: "PATCH",
         body: JSON.stringify({ display_name: displayName }),
       }),
+    listAthletes: () => request<{ athletes: ApiAthlete[] }>("/athletes"),
     pairDevice: (
       id: string,
       body: {
