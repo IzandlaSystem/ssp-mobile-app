@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { DeviceDemoProvider } from "../../features/devices";
+import { DeviceProvider } from "../../features/devices";
 import { TrackerProvider } from "../../features/tracker";
 import { useRoleGuard } from "../../hooks/useRoleGuard";
 
@@ -13,7 +13,7 @@ export default function CoachLayout() {
 
   return (
     <TrackerProvider>
-      <DeviceDemoProvider role="coach">
+      <DeviceProvider role="coach">
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="session/[id]" />
@@ -24,7 +24,7 @@ export default function CoachLayout() {
           <Stack.Screen name="team" />
           <Stack.Screen name="organisation" />
         </Stack>
-      </DeviceDemoProvider>
+      </DeviceProvider>
     </TrackerProvider>
   );
 }

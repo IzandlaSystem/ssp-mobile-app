@@ -41,13 +41,6 @@ test("authentication calls Supabase and profiles share sign-out", () => {
   }
 });
 
-test("device actions disclose Demo mode and exact simulated completion", () => {
-  const hub = read("src/features/devices/DeviceHubScreen.tsx");
-  const provider = read("src/features/devices/DeviceDemoProvider.tsx");
-  assert.match(hub, /DemoModeBanner/);
-  assert.match(provider, /Demo complete — no hardware was contacted\./);
-});
-
 test("organisation backend actions are exact informational rows", () => {
   for (const file of [
     "src/app/(coach)/organisation.tsx",
@@ -170,7 +163,6 @@ test("device readiness rows align values at the trailing edge and map every stat
   assert.match(readiness, /disconnected:[\s\S]*icon: WifiOff/);
   assert.match(readiness, /ready:[\s\S]*icon: CheckCircle2[\s\S]*iconClassName: "text-primary"/);
   assert.match(readiness, /empty:[\s\S]*icon: PackagePlus/);
-  assert.match(readiness, /syncing:[\s\S]*icon: RefreshCw/);
   assert.match(readiness, /STATUS_PRESENTATION\[readiness\.state\]/);
 });
 
@@ -187,7 +179,7 @@ test("coach and player homes give performance and device readiness equal order a
   ];
 
   for (const { source, route } of homes) {
-    assert.match(source, /useDeviceDemo\(\)/);
+    assert.match(source, /useDevices\(\)/);
     assert.match(source, /selectDeviceReadiness\(devices\)/);
     assert.ok(source.includes(`router.push("${route}")`));
     assert.ok(source.indexOf("<PerformanceSummaryCard") < source.indexOf("<DeviceReadinessCard"));

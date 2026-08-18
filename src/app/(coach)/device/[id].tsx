@@ -20,6 +20,7 @@ export default function CoachDeviceDetailsRoute() {
       deviceId={deviceId}
       onBack={goToHub}
       onMissingDevice={goToHub}
+      onPairOnThisPhone={() => router.push("/(coach)/device/add")}
     />
   );
 }

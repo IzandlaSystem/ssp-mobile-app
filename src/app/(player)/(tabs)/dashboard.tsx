@@ -27,7 +27,7 @@ import {
 } from "../../../components/dashboard";
 import {
   selectDeviceReadiness,
-  useDeviceDemo,
+  useDevices,
 } from "../../../features/devices";
 
 import { useApiMe } from "../../../hooks/use-api-me";
@@ -54,7 +54,7 @@ const PLAYER_METRICS = MOCK_PLAYER_METRICS.filter(({ label }) =>
 }));
 
 export default function PlayerDashboardScreen() {
-  const { devices } = useDeviceDemo();
+  const { devices } = useDevices();
   const readiness = selectDeviceReadiness(devices);
   const profile = useApiMe();
   const [user, setUser] = React.useState<User | null>(null);

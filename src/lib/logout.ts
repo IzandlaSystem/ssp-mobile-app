@@ -1,6 +1,6 @@
 type LogoutDependencies = {
   signOut: () => Promise<unknown>;
-  clearDevices: () => Promise<void>;
+  clearDeviceSession: () => Promise<void>;
   clearUserRole: () => Promise<void>;
   clearOnboardingComplete: () => Promise<void>;
   navigateToAuth: () => void;
@@ -9,7 +9,7 @@ type LogoutDependencies = {
 export async function logoutLocalSession(deps: LogoutDependencies) {
   await Promise.allSettled([
     deps.signOut(),
-    deps.clearDevices(),
+    deps.clearDeviceSession(),
     deps.clearUserRole(),
     deps.clearOnboardingComplete(),
   ]);

@@ -6,7 +6,6 @@ import {
   CloudUpload,
   PackagePlus,
   Radio,
-  RefreshCw,
   WifiOff,
 } from "lucide-react-native";
 
@@ -50,11 +49,6 @@ const STATUS_PRESENTATION: Record<
     icon: PackagePlus,
     iconClassName: "text-muted-foreground",
     label: "Status",
-  },
-  syncing: {
-    icon: RefreshCw,
-    iconClassName: "text-primary",
-    label: "Sync status",
   },
 };
 
@@ -119,11 +113,13 @@ export function DeviceReadinessCard({
         </Heading>
         <ReadinessRow icon={Radio} label="Connection" value={readiness.label} />
         <ReadinessRow icon={BatteryMedium} label="Battery" value={battery} />
-        <ReadinessRow
-          icon={CloudUpload}
-          label="Uploads pending"
-          value={String(readiness.pendingUploads)}
-        />
+        {readiness.pendingUploads !== undefined ? (
+          <ReadinessRow
+            icon={CloudUpload}
+            label="Uploads pending"
+            value={String(readiness.pendingUploads)}
+          />
+        ) : null}
         <ReadinessRow
           icon={status.icon}
           iconClassName={status.iconClassName}

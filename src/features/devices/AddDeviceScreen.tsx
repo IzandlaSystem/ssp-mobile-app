@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Linking, Platform } from "react-native";
 import { useNavigation } from "expo-router";
 import {
   usePreventRemove,
@@ -14,7 +14,6 @@ import {
   RadioTower,
 } from "lucide-react-native";
 
-import { Badge, BadgeText } from "@/components/ui/badge";
 import { Alert, AlertText } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -24,6 +23,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from "@/components/ui/alert-dialog";
+import { Badge, BadgeText } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
@@ -63,16 +63,10 @@ import { VStack } from "@/components/ui/vstack";
 import { DashboardScreen, EmptyState } from "../../components/dashboard";
 
 import { validateDeviceName } from "./device-state";
-import { DemoModeBanner } from "./components/DemoModeBanner";
-import { useDeviceDemo } from "./DeviceDemoProvider";
-import { useTracker } from "../tracker";
+import { useDevices } from "./DeviceProvider";
 import type { DeviceRole, DiscoveredDevice } from "./types";
 
-const SCAN_DELAY_MS = 650;
-const COMPLETION_MESSAGE =
-  "Device added in Demo mode. No Bluetooth connection was made.";
-const ADD_FAILURE_MESSAGE =
-  "Already registered. Choose another tracker before adding.";
+const LIVE_SCAN_WINDOW_MS = 10_000;
 
 const SIGNAL_LABEL: Record<DiscoveredDevice["signal"], string> = {
   strong: "Strong signal",
@@ -89,22 +83,21 @@ export type AddDeviceScreenProps = {
   onComplete: (deviceId: string) => void;
 };
 
+const getErrorMessage = (reason: unknown) =>
+  reason instanceof Error && reason.message
+    ? reason.message
+    : "Device operation failed.";
+
 type DiscoveryRowProps = {
   device: DiscoveredDevice;
   onSelect: (device: DiscoveredDevice) => void;
 };
 
 function DiscoveryRow({ device, onSelect }: DiscoveryRowProps) {
-  const serialSuffix = device.serialNumber.slice(-4);
-  const registrationLabel = device.registered
-    ? "Already registered"
-    : "Available";
-
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${device.model}, serial ending ${serialSuffix}, ${SIGNAL_LABEL[device.signal]}, ${registrationLabel}`}
-      accessibilityState={{ disabled: device.registered }}
+      accessibilityLabel={`${device.model}, ${SIGNAL_LABEL[device.signal]}, BLE ID ending ${device.bleIdentifierSuffix}`}
       disabled={device.registered}
       onPress={() => onSelect(device)}
       className="min-h-12 rounded-xl border border-border bg-card p-4"
@@ -112,14 +105,14 @@ function DiscoveryRow({ device, onSelect }: DiscoveryRowProps) {
       <HStack space="md" className="items-center justify-between">
         <VStack space="xs" className="flex-1">
           <Text bold className="text-card-foreground">
-            {device.model}
+            {device.name}
           </Text>
           <Text size="sm" className="text-muted-foreground">
-            Serial •••• {serialSuffix} · {SIGNAL_LABEL[device.signal]}
+            {SIGNAL_LABEL[device.signal]} · BLE ID ending {device.bleIdentifierSuffix}
           </Text>
         </VStack>
         <Badge variant="outline">
-          <BadgeText>{registrationLabel}</BadgeText>
+          <BadgeText>{device.registered ? "Paired" : "Available"}</BadgeText>
         </Badge>
       </HStack>
     </Pressable>
@@ -131,13 +124,16 @@ export function AddDeviceScreen({
   onCancel,
   onComplete,
 }: AddDeviceScreenProps) {
-  const { discoveredDevices, players, addDevice } = useDeviceDemo();
-  let tracker: ReturnType<typeof useTracker> | null = null;
-  try {
-    tracker = useTracker();
-  } catch {
-    tracker = null;
-  }
+  const {
+    activeOperation,
+    claimDevice,
+    discoveredDevices,
+    error,
+    players,
+    scan,
+    stopScan,
+    verifyDiscoveredDevice,
+  } = useDevices();
   const navigation = useNavigation();
   const toast = useToast();
   const keepPairingRef = useRef<React.ElementRef<typeof Button>>(null);
@@ -148,8 +144,6 @@ export function AddDeviceScreen({
   const [nameError, setNameError] = useState<string>();
   const [scanState, setScanState] = useState<ScanState>("scanning");
   const [showTroubleshooting, setShowTroubleshooting] = useState(false);
-  const [showScanPreview, setShowScanPreview] = useState(false);
-  const [confirmationDirty, setConfirmationDirty] = useState(false);
   const [addError, setAddError] = useState<string>();
   const [discardOpen, setDiscardOpen] = useState(false);
   const [allowRemoval, setAllowRemoval] = useState(false);
@@ -158,48 +152,50 @@ export function AddDeviceScreen({
   const [pendingNavigationAction, setPendingNavigationAction] =
     useState<NavigationAction>();
 
-  const liveDiscovered: DiscoveredDevice[] = (tracker?.discoveredDevices ?? []).map((dev) => {
-    const rssi = dev.rssi ?? -85;
-    return {
-      id: dev.id,
-      model: "SSP-S1" as const,
-      serialNumber: dev.name.replace(/\D/g, "") || dev.id.slice(-4),
-      signal: rssi >= -60 ? ("strong" as const) : rssi >= -75 ? ("nearby" as const) : ("weak" as const),
-      registered: false,
-    };
-  });
-  const effectiveDiscovered = tracker ? liveDiscovered : discoveredDevices;
+  const discoveredCountRef = useRef(0);
+  const scanTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
-  const selectedDevice = effectiveDiscovered.find(
+  const selectedDevice = discoveredDevices.find(
     (device) => device.id === selectedId,
   );
   const selectedPlayerName =
     players.find((player) => player.id === playerId)?.name ?? "Unassigned";
-
-  const scannedRef = useRef(false);
-
-  useEffect(() => {
-    if (step !== 2) {
-      scannedRef.current = false;
-      return;
-    }
-    if (!scannedRef.current && tracker) {
-      scannedRef.current = true;
-      tracker.scan().catch(() => {});
-    }
-  }, [step, tracker]);
+  const claimBusy = activeOperation?.kind === "claim";
 
   useEffect(() => {
-    if (step !== 2 || scanState !== "scanning") return;
+    discoveredCountRef.current = discoveredDevices.length;
+    if (discoveredDevices.length > 0 && scanState === "scanning") {
+      // Surface scan results as soon as the first tracker is found.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setScanState("results");
+    }
+  }, [discoveredDevices.length, scanState]);
 
-    const timer = setTimeout(() => setScanState("results"), SCAN_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [scanState, step]);
+  useEffect(
+    () => () => {
+      if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+      stopScan();
+    },
+    [stopScan],
+  );
+
+  useEffect(() => {
+    if (!error || step !== 2) return;
+    if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+    stopScan();
+    /* eslint-disable react-hooks/set-state-in-effect -- a native scan failure
+       arrives asynchronously via the provider; surface it as a recoverable state. */
+    setScanState("failed");
+    setAddError(error);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [error, step, stopScan]);
 
   const requestNavigationExit = (action?: NavigationAction) => {
     setPendingNavigationAction(action);
     setExitIntent(action ? "navigation" : "cancel");
-    if (confirmationDirty) {
+    if (step > 1) {
       setDiscardOpen(true);
       return;
     }
@@ -233,70 +229,83 @@ export function AddDeviceScreen({
     pendingNavigationAction,
   ]);
 
-  const requestExit = () => requestNavigationExit();
-
   const handleBack = () => {
     if (step > 1) {
       setStep(step === 3 ? 2 : 1);
       return;
     }
-    requestExit();
+    requestNavigationExit();
   };
 
-  const handleStartScan = () => {
+  const handleStartScan = async () => {
+    if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+    setAddError(undefined);
     setScanState("scanning");
     setStep(2);
+    try {
+      await scan();
+      scanTimeoutRef.current = setTimeout(() => {
+        stopScan();
+        setScanState(discoveredCountRef.current > 0 ? "results" : "empty");
+      }, LIVE_SCAN_WINDOW_MS);
+    } catch (reason) {
+      setScanState("failed");
+      setAddError(getErrorMessage(reason));
+    }
   };
 
-  const handleSelect = (device: DiscoveredDevice) => {
+  const handleSelect = async (device: DiscoveredDevice) => {
     if (device.registered) return;
-    setSelectedId(device.id);
-    setDeviceName(`SSP-S1 ${device.serialNumber.slice(-4)}`);
-    setNameError(undefined);
     setAddError(undefined);
-    setConfirmationDirty(true);
-    setStep(3);
+    if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+    stopScan();
+    try {
+      await verifyDiscoveredDevice(device.id);
+      setSelectedId(device.id);
+      setDeviceName("SSP-S1");
+      setNameError(undefined);
+      setStep(3);
+    } catch (reason) {
+      setScanState("failed");
+      setAddError(getErrorMessage(reason));
+    }
   };
 
-  const handleAddDevice = () => {
+  const handleAddDevice = async () => {
     if (!selectedId) return;
-    const error = validateDeviceName(deviceName);
-    if (error) {
-      setNameError(error);
-      AccessibilityInfo.announceForAccessibility(error);
+    const validation = validateDeviceName(deviceName);
+    if (validation) {
+      setNameError(validation);
+      AccessibilityInfo.announceForAccessibility(validation);
       return;
     }
-
-    const result = addDevice({
-      discoveryId: selectedId,
-      name: deviceName,
-      playerId,
-    });
-    if (!result.ok) {
-      const message =
-        result.reason === "already-registered"
-          ? ADD_FAILURE_MESSAGE
-          : "Device could not be added in Demo mode. Try the simulated scan again.";
+    setAddError(undefined);
+    try {
+      const deviceId = await claimDevice({
+        bleDeviceId: selectedId,
+        name: deviceName,
+        playerId: role === "coach" ? playerId : undefined,
+      });
+      const message = `${deviceName.trim()} is paired and ready.`;
+      toast.show({
+        placement: "top",
+        render: ({ id }) => (
+          <Toast nativeID={`device-added-${id}`} action="success">
+            <ToastTitle>Device paired</ToastTitle>
+            <ToastDescription>{message}</ToastDescription>
+          </Toast>
+        ),
+      });
+      AccessibilityInfo.announceForAccessibility(message);
+      setPendingNavigationAction(undefined);
+      setExitIntent("complete");
+      setCompletedDeviceId(deviceId);
+      setAllowRemoval(true);
+    } catch (reason) {
+      const message = getErrorMessage(reason);
       setAddError(message);
       AccessibilityInfo.announceForAccessibility(message);
-      return;
     }
-    toast.show({
-      placement: "top",
-      render: ({ id }) => (
-        <Toast nativeID={`device-added-${id}`} action="success">
-          <ToastTitle>Device added in Demo mode</ToastTitle>
-          <ToastDescription>{COMPLETION_MESSAGE}</ToastDescription>
-        </Toast>
-      ),
-    });
-    AccessibilityInfo.announceForAccessibility(
-      COMPLETION_MESSAGE,
-    );
-    setPendingNavigationAction(undefined);
-    setExitIntent("complete");
-    setCompletedDeviceId(result.deviceId);
-    setAllowRemoval(true);
   };
 
   const keepPairing = () => {
@@ -309,6 +318,9 @@ export function AddDeviceScreen({
     setDiscardOpen(false);
     setAllowRemoval(true);
   };
+
+  const failureMessage = addError ?? error ?? undefined;
+  const failureIsPermission = /permission/i.test(failureMessage ?? "");
 
   return (
     <KeyboardAvoidingView
@@ -334,8 +346,6 @@ export function AddDeviceScreen({
         }
       >
         <VStack space="xl" className="pt-2">
-          <DemoModeBanner compact />
-
           <Text size="sm" bold className="text-primary">
             Step {step} of 3
           </Text>
@@ -351,7 +361,7 @@ export function AddDeviceScreen({
                     Switch on your tracker
                   </Heading>
                   <Text className="text-center text-muted-foreground">
-                    Hold the tracker power button until its status light turns on.
+                    Hold the tracker power button until its status light turns on. If several trackers are nearby, switch on only the one you want to pair.
                   </Text>
                 </VStack>
               </VStack>
@@ -373,19 +383,19 @@ export function AddDeviceScreen({
                 </Pressable>
                 {showTroubleshooting ? (
                   <Text size="sm" className="text-muted-foreground">
-                    Charge the tracker, then hold the power button again. This preview will not contact Bluetooth hardware.
+                    Charge the tracker, then hold the power button again. Bluetooth scan needs Bluetooth on and, on Android, location permission.
                   </Text>
                 ) : null}
               </VStack>
 
               <VStack space="md">
-                <Button className="min-h-12 w-full" onPress={handleStartScan}>
+                <Button className="min-h-12 w-full" onPress={() => void handleStartScan()}>
                   <ButtonText>Next</ButtonText>
                 </Button>
                 <Button
                   variant="outline"
                   className="min-h-12 w-full"
-                  onPress={requestExit}
+                  onPress={handleBack}
                 >
                   <ButtonText>Cancel</ButtonText>
                 </Button>
@@ -401,11 +411,11 @@ export function AddDeviceScreen({
                     Choose a nearby tracker
                   </Heading>
                   <Badge variant="outline">
-                    <BadgeText>{tracker?.scanning ? "Bluetooth scan" : (tracker ? "Available" : "Simulated scan")}</BadgeText>
+                    <BadgeText>{scanState === "scanning" ? "Scanning" : "Available"}</BadgeText>
                   </Badge>
                 </HStack>
                 <Text className="text-muted-foreground">
-                  {tracker?.scanning
+                  {scanState === "scanning"
                     ? "Searching for SportTracker devices via Bluetooth…"
                     : "Select an available tracker to connect."}
                 </Text>
@@ -429,9 +439,9 @@ export function AddDeviceScreen({
               ) : null}
 
               {scanState === "results" ? (
-                effectiveDiscovered.length > 0 ? (
+                discoveredDevices.length > 0 ? (
                   <VStack space="sm">
-                    {effectiveDiscovered.map((device) => (
+                    {discoveredDevices.map((device) => (
                       <DiscoveryRow
                         key={device.id}
                         device={device}
@@ -443,18 +453,15 @@ export function AddDeviceScreen({
                   <VStack space="md">
                     <EmptyState
                       icon={RadioTower}
-                      title="No trackers found"
-                      subtitle="Ensure your SportTracker / Thingy:91X is powered on and advertising. (Note: Android Emulators cannot access host Bluetooth—pair on a physical device)."
+                      title="No SSP trackers found"
+                      subtitle="Ensure your SportTracker is powered on and advertising, and that Bluetooth and location are enabled. (Android Emulators cannot access host Bluetooth — pair on a physical device.)"
                     />
                     <Button
                       variant="outline"
                       className="min-h-12 w-full"
-                      onPress={() => {
-                        setScanState("scanning");
-                        if (tracker) void tracker.scan().catch(() => {});
-                      }}
+                      onPress={() => void handleStartScan()}
                     >
-                      <ButtonText>Rescan Bluetooth</ButtonText>
+                      <ButtonText>Rescan</ButtonText>
                     </Button>
                   </VStack>
                 )
@@ -464,15 +471,15 @@ export function AddDeviceScreen({
                 <VStack space="md">
                   <EmptyState
                     icon={RadioTower}
-                    title="No demo trackers found"
-                    subtitle="Move closer to a tracker, then try the simulated scan again."
+                    title="No SSP trackers found"
+                    subtitle="Move closer to the tracker, switch it on, then scan again."
                   />
                   <Button
                     variant="outline"
                     className="min-h-12 w-full"
-                    onPress={() => setScanState("scanning")}
+                    onPress={() => void handleStartScan()}
                   >
-                    <ButtonText>Rescan demo</ButtonText>
+                    <ButtonText>Rescan</ButtonText>
                   </Button>
                 </VStack>
               ) : null}
@@ -481,52 +488,27 @@ export function AddDeviceScreen({
                 <VStack space="md">
                   <EmptyState
                     icon={CircleAlert}
-                    title="Demo scan unavailable"
-                    subtitle="The simulated scan hit a preview error. No Bluetooth request was made."
+                    title="Scan unavailable"
+                    subtitle={failureMessage ?? "Bluetooth scan failed."}
                   />
+                  {failureIsPermission ? (
+                    <Button
+                      variant="outline"
+                      className="min-h-12 w-full"
+                      onPress={() => void Linking.openSettings()}
+                    >
+                      <ButtonText>Open settings</ButtonText>
+                    </Button>
+                  ) : null}
                   <Button
                     variant="outline"
                     className="min-h-12 w-full"
-                    onPress={() => setScanState("scanning")}
+                    onPress={() => void handleStartScan()}
                   >
-                    <ButtonText>Rescan demo</ButtonText>
+                    <ButtonText>Retry scan</ButtonText>
                   </Button>
                 </VStack>
               ) : null}
-
-              <VStack space="sm" className="border-t border-border pt-2">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: showScanPreview }}
-                  onPress={() => setShowScanPreview((visible) => !visible)}
-                  className="min-h-12 justify-center"
-                >
-                  <HStack space="sm" className="items-center">
-                    <Text size="sm" bold className="flex-1 text-muted-foreground">
-                      Preview scan states
-                    </Text>
-                    <Icon as={ChevronDown} size="sm" className="text-muted-foreground" />
-                  </HStack>
-                </Pressable>
-                {showScanPreview ? (
-                  <HStack space="sm">
-                    <Button
-                      variant="ghost"
-                      className="min-h-12 flex-1"
-                      onPress={() => setScanState("empty")}
-                    >
-                      <ButtonText>Show empty state</ButtonText>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="min-h-12 flex-1"
-                      onPress={() => setScanState("failed")}
-                    >
-                      <ButtonText>Show scan error</ButtonText>
-                    </Button>
-                  </HStack>
-                ) : null}
-              </VStack>
             </VStack>
           ) : null}
 
@@ -537,16 +519,18 @@ export function AddDeviceScreen({
                   Confirm device
                 </Heading>
                 <Text className="text-muted-foreground">
-                  Review the simulated tracker details before adding it in Demo mode.
+                  Verified via Bluetooth. Name this tracker before pairing it.
                 </Text>
               </VStack>
 
               <VStack space="xs" className="rounded-xl border border-border bg-card p-4">
                 <Text bold className="text-card-foreground">
-                  {selectedDevice?.model ?? "No tracker selected"}
+                  {selectedDevice?.name ?? "No tracker selected"}
                 </Text>
                 <Text size="sm" className="text-muted-foreground">
-                  {selectedDevice?.serialNumber ?? "Select a tracker to continue"}
+                  {selectedDevice
+                    ? `BLE ID ending ${selectedDevice.bleIdentifierSuffix}`
+                    : "Select a tracker to continue"}
                 </Text>
               </VStack>
 
@@ -578,9 +562,8 @@ export function AddDeviceScreen({
                       setDeviceName(value);
                       setNameError(undefined);
                       setAddError(undefined);
-                      setConfirmationDirty(true);
                     }}
-                    onSubmitEditing={handleAddDevice}
+                    onSubmitEditing={() => void handleAddDevice()}
                   />
                 </Input>
                 {nameError ? (
@@ -603,7 +586,6 @@ export function AddDeviceScreen({
                     onValueChange={(value) => {
                       setPlayerId(value === "unassigned" ? undefined : value);
                       setAddError(undefined);
-                      setConfirmationDirty(true);
                     }}
                   >
                     <SelectTrigger
@@ -657,10 +639,11 @@ export function AddDeviceScreen({
 
               <Button
                 className="min-h-12 w-full"
-                isDisabled={!selectedDevice}
-                onPress={handleAddDevice}
+                isDisabled={!selectedDevice || claimBusy}
+                onPress={() => void handleAddDevice()}
               >
-                <ButtonText>Add device</ButtonText>
+                {claimBusy ? <Spinner size="small" className="text-primary-foreground" /> : null}
+                <ButtonText>{claimBusy ? "Pairing…" : "Add device"}</ButtonText>
               </Button>
             </VStack>
           ) : null}
