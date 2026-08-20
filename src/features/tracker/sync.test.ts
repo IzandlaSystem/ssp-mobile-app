@@ -9,6 +9,7 @@ describe("firmware session API upload", () => {
       version: 2,
       startUptimeMs: 100,
       unixEpochSeconds: 1_750_000_000,
+      totalSteps: 0,
       byteLength: 49,
       records: [
         {

@@ -67,6 +67,8 @@ export type StoredSessionInfo = {
   recordCount: number;
   unixEpochSeconds: number;
   fileSizeBytes: number;
+  /** Saturates at 0xFFFF; the downloaded session header carries the full count. */
+  totalSteps: number;
 };
 
 export type SessionDownloadEvent =
@@ -100,6 +102,7 @@ export type ParsedFirmwareSession = {
   version: 2;
   startUptimeMs: number;
   unixEpochSeconds: number;
+  totalSteps: number;
   records: StoredRecord[];
   byteLength: number;
 };
@@ -200,6 +203,17 @@ export function parseReferenceLocationResult(
   };
 }
 
+const GNSS_STATE_LABELS: Record<number, string> = {
+  0: "Off",
+  1: "Searching",
+  2: "Fix",
+  3: "Timeout",
+};
+
+export function gnssStateLabel(gnssState: number): string {
+  return GNSS_STATE_LABELS[gnssState] ?? `Unknown (${gnssState})`;
+}
+
 export function parseStatus(bytes: Uint8Array): TrackerStatus {
   requireLength(bytes, 8, "Status");
   const data = view(bytes);
@@ -261,6 +275,7 @@ export function parseSessionListEntry(bytes: Uint8Array): StoredSessionInfo | nu
     recordCount: data.getUint32(2, true),
     unixEpochSeconds: data.getUint32(6, true),
     fileSizeBytes: data.getUint16(10, true),
+    totalSteps: data.getUint16(12, true),
   };
 }
 
@@ -350,6 +365,7 @@ export function parseFirmwareSession(bytes: Uint8Array): ParsedFirmwareSession {
     version: 2,
     startUptimeMs,
     unixEpochSeconds: data.getUint32(12, true),
+    totalSteps: data.getUint32(16, true),
     records,
     byteLength: bytes.byteLength,
   };

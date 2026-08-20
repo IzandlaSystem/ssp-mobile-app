@@ -11,7 +11,10 @@ import * as Location from "expo-location";
 import {
   createTrackerService,
 } from "./tracker-service";
+import { LiveStepDetector } from "./step-detector";
 import type {
+  LiveGnssSample,
+  LiveImuSample,
   LiveSample,
   ParsedFirmwareSession,
   StoredSessionInfo,
@@ -25,6 +28,14 @@ type TrackerContextValue = {
   discoveredDevices: DiscoveredTracker[];
   status: TrackerStatus | null;
   liveSample: LiveSample | null;
+  /** Last IMU sample, held independently so a fast IMU stream doesn't drown out GNSS. */
+  lastImuSample: LiveImuSample | null;
+  /** Last GNSS fix, held independently of the IMU stream (see lastImuSample). */
+  lastGnssSample: LiveGnssSample | null;
+  /** Live step count from LiveStepDetector, run client-side against lastImuSample.
+   * Resets to 0 whenever startSession() is called — an estimate for real-time
+   * feedback, not the authoritative count (see StoredSessionInfo.totalSteps). */
+  liveSteps: number;
   firmwareSessions: StoredSessionInfo[];
   downloads: Record<number, ParsedFirmwareSession>;
   busy: string | null;
@@ -54,10 +65,18 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
   const [discoveredDevices, setDiscoveredDevices] = useState<DiscoveredTracker[]>([]);
   const [status, setStatus] = useState<TrackerStatus | null>(null);
   const [liveSample, setLiveSample] = useState<LiveSample | null>(null);
+  const [lastImuSample, setLastImuSample] = useState<LiveImuSample | null>(null);
+  const [lastGnssSample, setLastGnssSample] = useState<LiveGnssSample | null>(null);
+  const [liveSteps, setLiveSteps] = useState(0);
   const [firmwareSessions, setFirmwareSessions] = useState<StoredSessionInfo[]>([]);
   const [downloads, setDownloads] = useState<Record<number, ParsedFirmwareSession>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Not a ref: the detector's mutable state (baseline, armed, refractory
+  // window) must survive across renders the same way `service` below does,
+  // but it's read from inside callbacks constructed during render, which
+  // the refs lint rule disallows for useRef.
+  const stepDetector = useMemo(() => new LiveStepDetector(), []);
 
   const service = useMemo(
     () =>
@@ -67,16 +86,30 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
           if (!connected) {
             setStatus(null);
             setLiveSample(null);
+            setLastImuSample(null);
+            setLastGnssSample(null);
+            stepDetector.reset();
+            setLiveSteps(0);
           }
         },
         onStatus: setStatus,
-        onLiveSample: setLiveSample,
+        onLiveSample: (sample) => {
+          setLiveSample(sample);
+          if (sample.kind === "imu") {
+            setLastImuSample(sample);
+            const { x, y, z } = sample.accelerationMg;
+            stepDetector.feed(x, y, z);
+            setLiveSteps(stepDetector.total);
+          } else {
+            setLastGnssSample(sample);
+          }
+        },
         onError: (nextError) => {
           setScanning(false);
           setError(nextError.message);
         },
       }),
-    [],
+    [stepDetector],
   );
 
   useEffect(() => () => service.destroy(), [service]);
@@ -140,8 +173,13 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
     [run, service],
   );
   const startSession = useCallback(
-    () => run("Starting recording", () => service.startSession()),
-    [run, service],
+    () =>
+      run("Starting recording", () => {
+        stepDetector.reset();
+        setLiveSteps(0);
+        return service.startSession();
+      }),
+    [run, service, stepDetector],
   );
   const stopSession = useCallback(
     () => run("Stopping recording", () => service.stopSession()),
@@ -194,6 +232,9 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       discoveredDevices,
       status,
       liveSample,
+      lastImuSample,
+      lastGnssSample,
+      liveSteps,
       firmwareSessions,
       downloads,
       busy,
@@ -215,6 +256,9 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       discoveredDevices,
       status,
       liveSample,
+      lastImuSample,
+      lastGnssSample,
+      liveSteps,
       firmwareSessions,
       downloads,
       busy,

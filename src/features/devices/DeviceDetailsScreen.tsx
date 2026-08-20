@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { Circle, RadioTower, X } from "lucide-react-native";
+import { Circle, Download, RadioTower, RefreshCw, X } from "lucide-react-native";
 
 import { Alert, AlertText } from "@/components/ui/alert";
 import {
@@ -11,7 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from "@/components/ui/alert-dialog";
-import { Button, ButtonSpinner, ButtonText } from "@/components/ui/button";
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
   FormControlError,
@@ -51,7 +51,14 @@ import {
 import { getAssignmentLabel, validateDeviceName } from "./device-state";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
 import { useDevices } from "./DeviceProvider";
+import { useTracker } from "../tracker";
+import { gnssStateLabel } from "../tracker/protocol";
 import type { DeviceRole } from "./types";
+
+const SESSION_DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 const UNASSIGNED = "unassigned";
 const DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" });
@@ -64,6 +71,26 @@ const formatDate = (value?: string) =>
   value ? DATE_FORMAT.format(new Date(value)) : "Not reported";
 const formatDateTime = (value?: string) =>
   value ? DATE_TIME_FORMAT.format(new Date(value)) : "Not reported";
+
+function formatImuSample(sample: { accelerationMg: { x: number; y: number; z: number } } | null) {
+  if (!sample) return "Waiting for IMU…";
+  const { x, y, z } = sample.accelerationMg;
+  return `${Math.hypot(x, y, z).toFixed(0)} mg`;
+}
+
+function formatGnssSample(
+  sample: {
+    valid: boolean;
+    satellites: number;
+    speedMps: number;
+    latitude: number;
+    longitude: number;
+  } | null,
+) {
+  if (!sample) return "No fix yet";
+  if (!sample.valid) return `No fix · ${sample.satellites} satellites`;
+  return `Fix · ${sample.satellites} sats · ${sample.speedMps.toFixed(1)} m/s`;
+}
 
 type DeviceInfoRowProps = {
   label: string;
@@ -119,6 +146,7 @@ export function DeviceDetailsScreen({
     error,
   } = useDevices();
   const device = getDevice(deviceId);
+  const tracker = useTracker();
   const cancelUnlinkRef = useRef<React.ElementRef<typeof Button>>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState("");
@@ -128,10 +156,21 @@ export function DeviceDetailsScreen({
   const [unlinkOpen, setUnlinkOpen] = useState(false);
   const [actionError, setActionError] = useState<string>();
   const [connectError, setConnectError] = useState(false);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
 
   useEffect(() => {
     if (!device) onMissingDevice();
   }, [device, onMissingDevice]);
+
+  useEffect(() => {
+    if (device?.connectionStatus !== "connected") {
+      setSessionsLoaded(false);
+      return;
+    }
+    if (sessionsLoaded) return;
+    setSessionsLoaded(true);
+    tracker.listSessions().catch(() => undefined);
+  }, [device?.connectionStatus, sessionsLoaded, tracker.listSessions]);
 
   if (!device) {
     return (
@@ -349,6 +388,103 @@ export function DeviceDetailsScreen({
             </VStack>
           ) : null}
         </VStack>
+
+        {device.connectionStatus === "connected" ? (
+          <VStack space="sm">
+            <SectionHeader title="Live telemetry" />
+            <VStack className="overflow-hidden rounded-xl border border-border bg-card">
+              <DeviceInfoRow
+                label="GNSS"
+                value={
+                  tracker.status ? gnssStateLabel(tracker.status.gnssState) : "Not reported"
+                }
+              />
+              <HStack
+                space="md"
+                className="min-h-12 flex-wrap items-center justify-between border-t border-border px-4 py-3"
+              >
+                <Text className="min-w-24 flex-1 text-muted-foreground">Recording</Text>
+                <Text size="md" bold className="text-foreground">
+                  {tracker.status?.isRecording
+                    ? `Yes (session ${tracker.status.firmwareSessionId ?? "—"})`
+                    : "No"}
+                </Text>
+              </HStack>
+              <DeviceInfoRow
+                label="IMU"
+                value={formatImuSample(tracker.lastImuSample)}
+              />
+              <DeviceInfoRow
+                label="GPS"
+                value={formatGnssSample(tracker.lastGnssSample)}
+              />
+              <DeviceInfoRow
+                label="Steps"
+                value={`${tracker.liveSteps}`}
+                valueSuffix="resets on start"
+              />
+            </VStack>
+          </VStack>
+        ) : null}
+
+        {device.connectionStatus === "connected" ? (
+          <VStack space="sm">
+            <SectionHeader title="Recorded sessions" />
+            <Button
+              variant="outline"
+              className="min-h-12 w-full"
+              isDisabled={tracker.busy !== null}
+              onPress={() => void tracker.listSessions()}
+            >
+              {tracker.busy === "Loading sessions" ? (
+                <ButtonSpinner />
+              ) : (
+                <ButtonIcon as={RefreshCw} />
+              )}
+              <ButtonText>Refresh sessions</ButtonText>
+            </Button>
+            {tracker.firmwareSessions.length === 0 ? (
+              <EmptyState
+                icon={Download}
+                title={sessionsLoaded ? "No sessions recorded" : "Sessions not loaded"}
+                subtitle={
+                  sessionsLoaded
+                    ? "Record a session on the tracker, then refresh."
+                    : "Tap Refresh sessions to read the tracker's storage."
+                }
+              />
+            ) : (
+              <VStack className="overflow-hidden rounded-xl border border-border bg-card">
+                {[...tracker.firmwareSessions]
+                  .sort((a, b) => b.firmwareSessionId - a.firmwareSessionId)
+                  .map((session) => (
+                    <HStack
+                      key={session.firmwareSessionId}
+                      space="md"
+                      className="min-h-12 flex-wrap items-center justify-between border-t border-border px-4 py-3 first:border-t-0"
+                    >
+                      <VStack space="xs" className="flex-1">
+                        <Text bold className="text-foreground">
+                          Session {session.firmwareSessionId}
+                        </Text>
+                        <Text size="sm" className="text-muted-foreground">
+                          {session.recordCount.toLocaleString()} records ·{" "}
+                          {session.totalSteps.toLocaleString()} steps
+                        </Text>
+                      </VStack>
+                      <Text size="sm" className="text-muted-foreground">
+                        {session.unixEpochSeconds
+                          ? SESSION_DATE_FORMAT.format(
+                              new Date(session.unixEpochSeconds * 1000),
+                            )
+                          : "No GPS/UTC anchor"}
+                      </Text>
+                    </HStack>
+                  ))}
+              </VStack>
+            )}
+          </VStack>
+        ) : null}
 
         <VStack space="md" className="border-t border-border pt-4">
           <Button
