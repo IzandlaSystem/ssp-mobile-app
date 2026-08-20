@@ -122,6 +122,7 @@ class NativeTrackerService implements TrackerService {
         timer: ReturnType<typeof setTimeout>;
       }
     | undefined;
+  private listPromise: Promise<StoredSessionInfo[]> | undefined;
   private downloadOperation:
     | {
         sessionId: number;
@@ -425,7 +426,7 @@ class NativeTrackerService implements TrackerService {
   }
 
   async listSessions() {
-    if (this.listOperation) throw new Error("A session list request is already running.");
+    if (this.listPromise) return this.listPromise;
     const promise = new Promise<StoredSessionInfo[]>((resolve, reject) => {
       this.listOperation = {
         entries: [],
@@ -436,7 +437,10 @@ class NativeTrackerService implements TrackerService {
           30_000,
         ),
       };
+    }).finally(() => {
+      this.listPromise = undefined;
     });
+    this.listPromise = promise;
     try {
       await this.writeControl(SESSION_COMMAND.list);
     } catch (error) {
@@ -572,7 +576,7 @@ class FallbackTrackerService implements TrackerService {
 }
 
 export const createTrackerService: TrackerServiceFactory = (events) => {
-  if (Platform.OS !== "web" && !NativeModules.BleClientManager) {
+  if (Platform.OS !== "web" && !NativeModules.BlePlx) {
     return new FallbackTrackerService(
       events,
       "Bluetooth tracker access is only available in a native development build (not Expo Go).",

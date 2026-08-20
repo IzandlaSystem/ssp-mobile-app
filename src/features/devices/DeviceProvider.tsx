@@ -136,9 +136,9 @@ export function DeviceProvider({
   const scan = useCallback(async () => {
     setError(null);
     await tracker.scan();
-  }, [tracker]);
+  }, [tracker.scan]);
 
-  const stopScan = useCallback(() => tracker.stopScan(), [tracker]);
+  const stopScan = useCallback(() => tracker.stopScan(), [tracker.stopScan]);
 
   const verifyDiscoveredDevice = useCallback(
     async (bleDeviceId: string) => {
