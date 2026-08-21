@@ -20,7 +20,7 @@ import type {
   StoredSessionInfo,
   TrackerStatus,
 } from "./protocol";
-import type { DiscoveredTracker } from "./tracker-service.types";
+import type { DfuImageSlot, DiscoveredTracker } from "./tracker-service.types";
 
 type TrackerContextValue = {
   scanning: boolean;
@@ -38,6 +38,11 @@ type TrackerContextValue = {
   liveSteps: number;
   firmwareSessions: StoredSessionInfo[];
   downloads: Record<number, ParsedFirmwareSession>;
+  /** MCUmgr image slots from the tracker's own boot state - not cached
+   * client state - refreshed by calling listFirmwareImages(). */
+  dfuImages: DfuImageSlot[];
+  /** Set only while an upload is in flight; null the rest of the time. */
+  dfuProgress: { sent: number; total: number } | null;
   busy: string | null;
   error: string | null;
   scan: () => Promise<void>;
@@ -49,6 +54,10 @@ type TrackerContextValue = {
   assistGps: () => Promise<void>;
   listSessions: () => Promise<StoredSessionInfo[]>;
   downloadSession: (sessionId: number) => Promise<ParsedFirmwareSession>;
+  listFirmwareImages: () => Promise<DfuImageSlot[]>;
+  uploadFirmwareImage: (imageIndex: number, data: Uint8Array) => Promise<Uint8Array>;
+  setFirmwareImageState: (hash: Uint8Array | null, confirm: boolean) => Promise<void>;
+  resetDevice: () => Promise<void>;
   clearError: () => void;
 };
 
@@ -70,6 +79,8 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
   const [liveSteps, setLiveSteps] = useState(0);
   const [firmwareSessions, setFirmwareSessions] = useState<StoredSessionInfo[]>([]);
   const [downloads, setDownloads] = useState<Record<number, ParsedFirmwareSession>>({});
+  const [dfuImages, setDfuImages] = useState<DfuImageSlot[]>([]);
+  const [dfuProgress, setDfuProgress] = useState<{ sent: number; total: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Not a ref: the detector's mutable state (baseline, armed, refractory
@@ -90,6 +101,8 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
             setLastGnssSample(null);
             stepDetector.reset();
             setLiveSteps(0);
+            setDfuImages([]);
+            setDfuProgress(null);
           }
         },
         onStatus: setStatus,
@@ -225,6 +238,41 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
     [run, service],
   );
 
+  const listFirmwareImages = useCallback(
+    () =>
+      run("Reading firmware images", async () => {
+        const images = await service.listFirmwareImages();
+        setDfuImages(images);
+        return images;
+      }),
+    [run, service],
+  );
+  const uploadFirmwareImage = useCallback(
+    (imageIndex: number, data: Uint8Array) =>
+      run("Uploading firmware", async () => {
+        setDfuProgress({ sent: 0, total: data.byteLength });
+        try {
+          return await service.uploadFirmwareImage(imageIndex, data, (sent, total) =>
+            setDfuProgress({ sent, total }),
+          );
+        } finally {
+          setDfuProgress(null);
+        }
+      }),
+    [run, service],
+  );
+  const setFirmwareImageState = useCallback(
+    (hash: Uint8Array | null, confirm: boolean) =>
+      run(confirm ? "Confirming firmware" : "Marking firmware for test", () =>
+        service.setFirmwareImageState(hash, confirm),
+      ),
+    [run, service],
+  );
+  const resetDevice = useCallback(
+    () => run("Rebooting tracker", () => service.resetDevice()),
+    [run, service],
+  );
+
   const value = useMemo<TrackerContextValue>(
     () => ({
       scanning,
@@ -237,6 +285,8 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       liveSteps,
       firmwareSessions,
       downloads,
+      dfuImages,
+      dfuProgress,
       busy,
       error,
       scan,
@@ -248,6 +298,10 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       assistGps,
       listSessions,
       downloadSession,
+      listFirmwareImages,
+      uploadFirmwareImage,
+      setFirmwareImageState,
+      resetDevice,
       clearError: () => setError(null),
     }),
     [
@@ -261,6 +315,8 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       liveSteps,
       firmwareSessions,
       downloads,
+      dfuImages,
+      dfuProgress,
       busy,
       error,
       scan,
@@ -272,6 +328,10 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
       assistGps,
       listSessions,
       downloadSession,
+      listFirmwareImages,
+      uploadFirmwareImage,
+      setFirmwareImageState,
+      resetDevice,
     ],
   );
 

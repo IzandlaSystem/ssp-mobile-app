@@ -35,6 +35,8 @@ import type {
   TrackerServiceEvents,
   TrackerServiceFactory,
 } from "./tracker-service.types";
+import { SmpClient } from "./dfu/smp-client";
+import type { ImageSlot as DfuImageSlot } from "./dfu/smp";
 
 function fromBase64(value: string) {
   const binary = globalThis.atob(value);
@@ -107,6 +109,7 @@ class NativeTrackerService implements TrackerService {
   private device: Device | null = null;
   private subscriptions: Subscription[] = [];
   private disconnectSubscription: Subscription | null = null;
+  private smpClient: SmpClient | null = null;
   private currentStatus: TrackerStatus | null = null;
   private statusWaiters = new Set<{
     predicate: (status: TrackerStatus) => boolean;
@@ -471,6 +474,60 @@ class NativeTrackerService implements TrackerService {
     return promise;
   }
 
+  /** Lazily starts an SmpClient bound to the current connection the first
+   * time any DFU method is called - most connections never touch DFU, so
+   * there's no reason to subscribe to the SMP characteristic on every
+   * connect. Torn down in clearConnection() alongside everything else. */
+  private async getSmpClient(): Promise<SmpClient> {
+    if (!this.device) throw new Error("Connect to the tracker first.");
+    if (!this.smpClient) {
+      const client = new SmpClient(this.device);
+      await client.start();
+      this.smpClient = client;
+    }
+    return this.smpClient;
+  }
+
+  async listFirmwareImages(): Promise<DfuImageSlot[]> {
+    try {
+      const client = await this.getSmpClient();
+      return await client.listImages();
+    } catch (error) {
+      throw asError(error, "Could not read the tracker's firmware image list.");
+    }
+  }
+
+  async uploadFirmwareImage(
+    imageIndex: number,
+    data: Uint8Array,
+    onProgress?: (sent: number, total: number) => void,
+  ): Promise<Uint8Array> {
+    try {
+      const client = await this.getSmpClient();
+      return await client.uploadImage(imageIndex, data, onProgress);
+    } catch (error) {
+      throw asError(error, "Firmware upload failed.");
+    }
+  }
+
+  async setFirmwareImageState(hash: Uint8Array | null, confirm: boolean): Promise<void> {
+    try {
+      const client = await this.getSmpClient();
+      await client.setImageState(hash, confirm);
+    } catch (error) {
+      throw asError(error, "Could not update the firmware image state.");
+    }
+  }
+
+  async resetDevice(): Promise<void> {
+    try {
+      const client = await this.getSmpClient();
+      await client.reset();
+    } catch (error) {
+      throw asError(error, "Could not reset the tracker.");
+    }
+  }
+
   private failList(error: Error) {
     if (!this.listOperation) {
       this.events.onError(error);
@@ -520,6 +577,8 @@ class NativeTrackerService implements TrackerService {
     this.subscriptions = [];
     this.disconnectSubscription?.remove();
     this.disconnectSubscription = null;
+    this.smpClient?.stop();
+    this.smpClient = null;
     if (this.listOperation) this.failList(reason);
     if (this.downloadOperation) this.failDownload(reason);
     if (this.referenceOperation) this.failReference(reason);
@@ -570,6 +629,18 @@ class FallbackTrackerService implements TrackerService {
     throw new Error(this.reason);
   }
   async downloadSession(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async listFirmwareImages(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async uploadFirmwareImage(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async setFirmwareImageState(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async resetDevice(): Promise<never> {
     throw new Error(this.reason);
   }
   destroy() {}

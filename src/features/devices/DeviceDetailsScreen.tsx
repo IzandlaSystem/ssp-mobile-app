@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { Circle, Download, RadioTower, RefreshCw, X } from "lucide-react-native";
+import {
+  Circle,
+  Download,
+  Play,
+  RadioTower,
+  RefreshCw,
+  Square,
+  X,
+} from "lucide-react-native";
 
 import { Alert, AlertText } from "@/components/ui/alert";
 import {
@@ -50,6 +58,7 @@ import {
 
 import { getAssignmentLabel, validateDeviceName } from "./device-state";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
+import { FirmwareUpdatePanel } from "./components/FirmwareUpdatePanel";
 import { useDevices } from "./DeviceProvider";
 import { useTracker } from "../tracker";
 import { gnssStateLabel } from "../tracker/protocol";
@@ -218,6 +227,19 @@ export function DeviceDetailsScreen({
     } catch (reason) {
       announceError(reason);
       setConnectError(true);
+    }
+  };
+
+  const runSessionAction = async () => {
+    setActionError(undefined);
+    try {
+      if (tracker.status?.isRecording) {
+        await tracker.stopSession();
+      } else {
+        await tracker.startSession();
+      }
+    } catch (reason) {
+      announceError(reason);
     }
   };
 
@@ -424,6 +446,22 @@ export function DeviceDetailsScreen({
                 valueSuffix="resets on start"
               />
             </VStack>
+            <Button
+              variant={tracker.status?.isRecording ? "destructive" : "default"}
+              className="min-h-12 w-full"
+              isDisabled={tracker.busy !== null}
+              onPress={() => void runSessionAction()}
+            >
+              {tracker.busy === "Starting recording" ||
+              tracker.busy === "Stopping recording" ? (
+                <ButtonSpinner />
+              ) : (
+                <ButtonIcon as={tracker.status?.isRecording ? Square : Play} />
+              )}
+              <ButtonText>
+                {tracker.status?.isRecording ? "Stop session" : "Start session"}
+              </ButtonText>
+            </Button>
           </VStack>
         ) : null}
 
@@ -483,6 +521,13 @@ export function DeviceDetailsScreen({
                   ))}
               </VStack>
             )}
+          </VStack>
+        ) : null}
+
+        {device.connectionStatus === "connected" ? (
+          <VStack space="sm">
+            <SectionHeader title="Firmware update" />
+            <FirmwareUpdatePanel />
           </VStack>
         ) : null}
 
