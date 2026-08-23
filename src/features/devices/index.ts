@@ -7,3 +7,7 @@ export {
   DeviceDetailsScreen,
   type DeviceDetailsScreenProps,
 } from "./DeviceDetailsScreen";
+export {
+  DeviceSessionDetailScreen,
+  type DeviceSessionDetailScreenProps,
+} from "./DeviceSessionDetailScreen";

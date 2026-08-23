@@ -58,11 +58,22 @@ export function FirmwareUpdatePanel() {
     null,
   );
   const [pendingHash, setPendingHash] = useState<Uint8Array | null>(null);
+  /** Hash of the last successful upload, kept even if the follow-up
+   * mark-for-test call fails - lets retryMarkForTest() re-send just the
+   * state-write without re-uploading the whole image again. */
+  const [uploadedHash, setUploadedHash] = useState<Uint8Array | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [panelError, setPanelError] = useState<string | null>(null);
 
   const blocked = tracker.busy !== null;
   const pendingSlot = tracker.dfuImages.find((slot) => slot.pending && !slot.confirmed);
+  /** A fully-uploaded image sitting in a secondary slot that was never
+   * successfully marked for test - found via the device's own image list
+   * (not local component state), so this survives an app reload and lets
+   * retryMarkForTest() skip re-uploading after a state-write failure. */
+  const uploadedButUnmarkedSlot = tracker.dfuImages.find(
+    (slot) => !slot.active && !slot.pending && !slot.confirmed && slot.hash.byteLength > 0,
+  );
 
   const announce = (message: string) => {
     setPanelError(message);
@@ -80,6 +91,7 @@ export function FirmwareUpdatePanel() {
     const asset = result.assets[0];
     setPickedFile({ uri: asset.uri, name: asset.name, size: asset.size ?? 0 });
     setPendingHash(null);
+    setUploadedHash(null);
   };
 
   const uploadAndTest = async () => {
@@ -89,11 +101,30 @@ export function FirmwareUpdatePanel() {
     try {
       const bytes = new Uint8Array(await new File(pickedFile.uri).arrayBuffer());
       const hash = await tracker.uploadFirmwareImage(imageIndex, bytes);
+      setUploadedHash(hash);
       await tracker.setFirmwareImageState(hash, false);
       setPendingHash(hash);
       setNotice("Uploaded and marked for test. Reboot to apply it.");
     } catch (reason) {
       announce(reason instanceof Error ? reason.message : "Firmware upload failed.");
+    }
+  };
+
+  /** Re-sends just the mark-for-test state-write for an image already
+   * fully uploaded (matched by hash), skipping the multi-minute re-upload -
+   * useful when the upload itself succeeded but the state-write failed
+   * (e.g. transiently). Prefers the hash from this session's own upload,
+   * falling back to the device-reported slot (survives an app reload). */
+  const retryMarkForTest = async () => {
+    const hash = uploadedHash ?? uploadedButUnmarkedSlot?.hash ?? null;
+    if (!hash) return;
+    setPanelError(null);
+    try {
+      await tracker.setFirmwareImageState(hash, false);
+      setPendingHash(hash);
+      setNotice("Marked for test. Reboot to apply it.");
+    } catch (reason) {
+      announce(reason instanceof Error ? reason.message : "Could not mark the firmware for test.");
     }
   };
 
@@ -103,6 +134,7 @@ export function FirmwareUpdatePanel() {
       await tracker.resetDevice();
       setNotice("Rebooting into the new firmware — reconnect once it's back to verify.");
       setPendingHash(null);
+      setUploadedHash(null);
       setPickedFile(null);
     } catch (reason) {
       announce(reason instanceof Error ? reason.message : "Could not reboot the tracker.");
@@ -222,6 +254,22 @@ export function FirmwareUpdatePanel() {
             </ButtonText>
           </Button>
         </>
+      ) : null}
+
+      {(uploadedHash || uploadedButUnmarkedSlot) && !pendingHash ? (
+        <Button
+          variant="outline"
+          className="min-h-12 w-full"
+          isDisabled={blocked}
+          onPress={() => void retryMarkForTest()}
+        >
+          {tracker.busy === "Marking firmware for test" ? (
+            <ButtonSpinner />
+          ) : (
+            <ButtonIcon as={RefreshCw} />
+          )}
+          <ButtonText>Retry mark for test (already uploaded)</ButtonText>
+        </Button>
       ) : null}
 
       {pendingHash ? (

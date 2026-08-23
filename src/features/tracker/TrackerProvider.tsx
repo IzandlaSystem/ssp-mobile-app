@@ -12,6 +12,7 @@ import {
   createTrackerService,
 } from "./tracker-service";
 import { LiveStepDetector } from "./step-detector";
+import { loadCachedSession, saveCachedSession } from "./session-cache";
 import type {
   LiveGnssSample,
   LiveImuSample,
@@ -229,13 +230,24 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
     [run, service],
   );
   const downloadSession = useCallback(
-    (sessionId: number) =>
-      run(`Downloading session ${sessionId}`, async () => {
+    async (sessionId: number) => {
+      if (downloads[sessionId]) return downloads[sessionId];
+      const deviceId = connectedDevice?.id;
+      if (deviceId) {
+        const cached = await loadCachedSession(deviceId, sessionId);
+        if (cached) {
+          setDownloads((current) => ({ ...current, [sessionId]: cached }));
+          return cached;
+        }
+      }
+      return run(`Downloading session ${sessionId}`, async () => {
         const session = await service.downloadSession(sessionId);
         setDownloads((current) => ({ ...current, [sessionId]: session }));
+        if (deviceId) await saveCachedSession(deviceId, sessionId, session);
         return session;
-      }),
-    [run, service],
+      });
+    },
+    [run, service, connectedDevice, downloads],
   );
 
   const listFirmwareImages = useCallback(

@@ -27,7 +27,8 @@
         {
           "locationWhenInUsePermission": "Allow SSP Mobile App to use your location to help the tracker acquire GPS faster."
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "ios": {
       "bundleIdentifier": "com.izandla.sspmobileapp"

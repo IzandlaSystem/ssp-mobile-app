@@ -241,11 +241,15 @@ export function createApiClient({
         })}`,
       ),
     getSession: (id: string) => request<ApiSession>(`/sessions/${id}`),
+    /** team_id/sport_id/classification_id are nullable at the DB level and
+     * optional here: omitting team_id creates an individual session,
+     * visible only to its creator (see filterVisibleSessions in the SSP-API
+     * sessions route). */
     createSession: (body: {
       title: string;
-      team_id: string;
-      sport_id: string;
-      classification_id: string;
+      team_id?: string;
+      sport_id?: string;
+      classification_id?: string;
       planned_start_at: string;
       source_device_id?: string;
       description?: string;
