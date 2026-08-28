@@ -35,6 +35,8 @@ import type {
   TrackerServiceEvents,
   TrackerServiceFactory,
 } from "./tracker-service.types";
+import { SmpClient } from "./dfu/smp-client";
+import type { ImageSlot as DfuImageSlot } from "./dfu/smp";
 
 function fromBase64(value: string) {
   const binary = globalThis.atob(value);
@@ -62,24 +64,25 @@ function asError(error: unknown, fallback: string) {
 
 async function requestPermissions() {
   if (Platform.OS !== "android") return;
+  // ponytail: location is required for scan results on every Android API because
+  // the ble-plx plugin does not declare BLUETOOTH_SCAN neverForLocation; the OS
+  // still gates scan callbacks on ACCESS_FINE_LOCATION. Upgrade path: drop it only
+  // if the manifest sets neverForLocation and the app never derives location.
+  const permissions = [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
   if (Number(Platform.Version) >= 31) {
-    const result = await PermissionsAndroid.requestMultiple([
+    permissions.push(
       PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
       PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-    ]);
-    const granted = Object.values(result).every(
-      (value) => value === PermissionsAndroid.RESULTS.GRANTED,
     );
-    if (!granted) {
-      throw new Error("Bluetooth scan and connect permissions are required.");
-    }
-    return;
   }
-  const result = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  const result = await PermissionsAndroid.requestMultiple(permissions);
+  const granted = Object.values(result).every(
+    (value) => value === PermissionsAndroid.RESULTS.GRANTED,
   );
-  if (result !== PermissionsAndroid.RESULTS.GRANTED) {
-    throw new Error("Location permission is required to scan for Bluetooth trackers.");
+  if (!granted) {
+    throw new Error(
+      "Bluetooth and location permissions are required to scan for SSP trackers.",
+    );
   }
 }
 
@@ -105,7 +108,12 @@ class NativeTrackerService implements TrackerService {
   }
   private device: Device | null = null;
   private subscriptions: Subscription[] = [];
+  /** Tracked separately from `subscriptions` so pauseLiveData()/resumeLiveData()
+   * can drop and re-add just this one high-rate (IMU 50Hz + GNSS) stream -
+   * see their doc comment for why. */
+  private liveDataSubscription: Subscription | null = null;
   private disconnectSubscription: Subscription | null = null;
+  private smpClient: SmpClient | null = null;
   private currentStatus: TrackerStatus | null = null;
   private statusWaiters = new Set<{
     predicate: (status: TrackerStatus) => boolean;
@@ -121,6 +129,7 @@ class NativeTrackerService implements TrackerService {
         timer: ReturnType<typeof setTimeout>;
       }
     | undefined;
+  private listPromise: Promise<StoredSessionInfo[]> | undefined;
   private downloadOperation:
     | {
         sessionId: number;
@@ -155,9 +164,22 @@ class NativeTrackerService implements TrackerService {
         this.events.onError(asError(error, "Bluetooth scan failed."));
         return;
       }
-      const name = device?.name ?? device?.localName;
-      if (!device || name !== TRACKER_NAME) return;
-      onDevice({ id: device.id, name, rssi: device.rssi });
+      if (!device) return;
+      // Android frequently leaves device.name null until a connection resolves the
+      // GATT name, so accept the advertised local name OR the SSP service UUID
+      // rather than hard-rejecting on a missing cached name.
+      const advertisedName = device.name ?? device.localName;
+      const advertisedServices = device.serviceUUIDs ?? [];
+      const matchesName = advertisedName === TRACKER_NAME;
+      const matchesService = advertisedServices.some(
+        (uuid: string) => uuid?.toLowerCase() === TRACKER_SERVICE_UUID.toLowerCase(),
+      );
+      if (!matchesName && !matchesService) return;
+      onDevice({
+        id: device.id,
+        name: advertisedName ?? TRACKER_NAME,
+        rssi: device.rssi,
+      });
     });
   }
 
@@ -165,14 +187,20 @@ class NativeTrackerService implements TrackerService {
     this.manager.stopDeviceScan();
   }
 
-  async connect(deviceId: string) {
+  async connect(deviceId: string): Promise<TrackerStatus> {
     this.stopScan();
     await this.disconnect();
     try {
       let device = await this.manager.connectToDevice(deviceId, { timeout: 15_000 });
       device = await device.discoverAllServicesAndCharacteristics();
       if (Platform.OS === "android") {
-        device = await device.requestMTU(65);
+        /* Firmware negotiates up to ATT MTU 100 (CONFIG_BT_L2CAP_TX_MTU in
+         * app/nrf5340/prj.conf) so a 91-byte session-data chunk (1-byte
+         * subtype + 90-byte payload, SSP_MSG_SESSION_DATA_CHUNK_MAX) fits
+         * in a single notification. Requesting only 65 here caps the
+         * negotiated MTU below that, so the firmware's oversized notify
+         * PDUs get silently dropped by the Android BLE stack mid-download. */
+        device = await device.requestMTU(100);
       }
       this.device = device;
       this.subscribe(device);
@@ -185,33 +213,73 @@ class NativeTrackerService implements TrackerService {
         TRACKER_SERVICE_UUID,
         STATUS_CHARACTERISTIC_UUID,
       );
-      if (characteristic.value) this.receiveStatus(characteristic.value);
+      if (!characteristic.value) {
+        throw new Error("Tracker returned no Device Status.");
+      }
+      return this.receiveStatus(characteristic.value);
     } catch (error) {
       await this.disconnect();
       throw asError(error, "Could not connect to the tracker.");
     }
   }
 
+  private monitorLiveData(device: Device): Subscription {
+    return device.monitorCharacteristicForService(
+      TRACKER_SERVICE_UUID,
+      LIVE_DATA_CHARACTERISTIC_UUID,
+      (error, characteristic) => {
+        if (error) return this.events.onError(asError(error, "Live data stream failed."));
+        if (!characteristic?.value) return;
+        try {
+          this.events.onLiveSample(parseLiveSample(fromBase64(characteristic.value)));
+        } catch (parseError) {
+          this.events.onError(asError(parseError, "Invalid live data packet."));
+        }
+      },
+    );
+  }
+
+  /** IMU streams at 50Hz plus GNSS fixes share the tracker's single BLE
+   * connection with DFU (SMP) traffic. Left running during a firmware
+   * operation, the two compete for the same limited notification buffer
+   * pool and DFU requests/responses can get silently dropped (observed as
+   * ENOMEM on the device's GNSS/IMU notify calls, and the phone timing out
+   * waiting for an SMP response that never arrived). Unsubscribing here
+   * writes 0x0000 to the characteristic's CCCD, so the firmware's own
+   * bt_gatt_notify() calls for it return immediately without touching the
+   * TX queue - giving DFU the connection to itself. */
+  private pauseLiveData() {
+    this.liveDataSubscription?.remove();
+    this.liveDataSubscription = null;
+  }
+
+  private resumeLiveData() {
+    if (!this.device || this.liveDataSubscription) return;
+    this.liveDataSubscription = this.monitorLiveData(this.device);
+  }
+
+  private async withLiveDataPaused<T>(operation: () => Promise<T>): Promise<T> {
+    this.pauseLiveData();
+    try {
+      return await operation();
+    } finally {
+      this.resumeLiveData();
+    }
+  }
+
   private subscribe(device: Device) {
+    this.liveDataSubscription = this.monitorLiveData(device);
     this.subscriptions = [
       device.monitorCharacteristicForService(
         TRACKER_SERVICE_UUID,
         STATUS_CHARACTERISTIC_UUID,
         (error, characteristic) => {
           if (error) return this.events.onError(asError(error, "Status stream failed."));
-          if (characteristic?.value) this.receiveStatus(characteristic.value);
-        },
-      ),
-      device.monitorCharacteristicForService(
-        TRACKER_SERVICE_UUID,
-        LIVE_DATA_CHARACTERISTIC_UUID,
-        (error, characteristic) => {
-          if (error) return this.events.onError(asError(error, "Live data stream failed."));
           if (!characteristic?.value) return;
           try {
-            this.events.onLiveSample(parseLiveSample(fromBase64(characteristic.value)));
+            this.receiveStatus(characteristic.value);
           } catch (parseError) {
-            this.events.onError(asError(parseError, "Invalid live data packet."));
+            this.events.onError(asError(parseError, "Invalid status packet."));
           }
         },
       ),
@@ -308,20 +376,17 @@ class NativeTrackerService implements TrackerService {
     );
   }
 
-  private receiveStatus(value: string) {
-    try {
-      const status = parseStatus(fromBase64(value));
-      this.currentStatus = status;
-      this.events.onStatus(status);
-      for (const waiter of this.statusWaiters) {
-        if (!waiter.predicate(status)) continue;
-        clearTimeout(waiter.timer);
-        this.statusWaiters.delete(waiter);
-        waiter.resolve(status);
-      }
-    } catch (error) {
-      this.events.onError(asError(error, "Invalid status packet."));
+  private receiveStatus(value: string): TrackerStatus {
+    const status = parseStatus(fromBase64(value));
+    this.currentStatus = status;
+    this.events.onStatus(status);
+    for (const waiter of this.statusWaiters) {
+      if (!waiter.predicate(status)) continue;
+      clearTimeout(waiter.timer);
+      this.statusWaiters.delete(waiter);
+      waiter.resolve(status);
     }
+    return status;
   }
 
   private waitForStatus(predicate: (status: TrackerStatus) => boolean) {
@@ -406,7 +471,7 @@ class NativeTrackerService implements TrackerService {
   }
 
   async listSessions() {
-    if (this.listOperation) throw new Error("A session list request is already running.");
+    if (this.listPromise) return this.listPromise;
     const promise = new Promise<StoredSessionInfo[]>((resolve, reject) => {
       this.listOperation = {
         entries: [],
@@ -417,7 +482,10 @@ class NativeTrackerService implements TrackerService {
           30_000,
         ),
       };
+    }).finally(() => {
+      this.listPromise = undefined;
     });
+    this.listPromise = promise;
     try {
       await this.writeControl(SESSION_COMMAND.list);
     } catch (error) {
@@ -426,26 +494,96 @@ class NativeTrackerService implements TrackerService {
     return promise;
   }
 
+  /** Wrapped in withLiveDataPaused() - a full session (thousands of raw IMU
+   * records) is proactively streamed as a burst of SESSION_DATA
+   * notifications, and competes with the live IMU/GNSS notify stream for
+   * the same connection's limited buffer pool exactly like DFU traffic
+   * does (see withLiveDataPaused's doc comment) - pausing telemetry for
+   * the duration meaningfully speeds this up rather than timing out. */
   async downloadSession(sessionId: number) {
     if (this.downloadOperation) throw new Error("A session download is already running.");
-    const promise = new Promise<ParsedFirmwareSession>((resolve, reject) => {
-      this.downloadOperation = {
-        sessionId,
-        chunks: [],
-        resolve,
-        reject,
-        timer: setTimeout(
-          () => this.failDownload(new Error("Timed out while downloading the session.")),
-          90_000,
-        ),
-      };
+    return this.withLiveDataPaused(async () => {
+      const promise = new Promise<ParsedFirmwareSession>((resolve, reject) => {
+        this.downloadOperation = {
+          sessionId,
+          chunks: [],
+          resolve,
+          reject,
+          timer: setTimeout(
+            () => this.failDownload(new Error("Timed out while downloading the session.")),
+            120_000,
+          ),
+        };
+      });
+      try {
+        await this.writeControl(SESSION_COMMAND.download(sessionId));
+      } catch (error) {
+        this.failDownload(asError(error, "Could not request the session download."));
+      }
+      return promise;
     });
-    try {
-      await this.writeControl(SESSION_COMMAND.download(sessionId));
-    } catch (error) {
-      this.failDownload(asError(error, "Could not request the session download."));
+  }
+
+  /** Lazily starts an SmpClient bound to the current connection the first
+   * time any DFU method is called - most connections never touch DFU, so
+   * there's no reason to subscribe to the SMP characteristic on every
+   * connect. Torn down in clearConnection() alongside everything else. */
+  private async getSmpClient(): Promise<SmpClient> {
+    if (!this.device) throw new Error("Connect to the tracker first.");
+    if (!this.smpClient) {
+      const client = new SmpClient(this.device);
+      await client.start();
+      this.smpClient = client;
     }
-    return promise;
+    return this.smpClient;
+  }
+
+  async listFirmwareImages(): Promise<DfuImageSlot[]> {
+    return this.withLiveDataPaused(async () => {
+      try {
+        const client = await this.getSmpClient();
+        return await client.listImages();
+      } catch (error) {
+        throw asError(error, "Could not read the tracker's firmware image list.");
+      }
+    });
+  }
+
+  async uploadFirmwareImage(
+    imageIndex: number,
+    data: Uint8Array,
+    onProgress?: (sent: number, total: number) => void,
+  ): Promise<Uint8Array> {
+    return this.withLiveDataPaused(async () => {
+      try {
+        const client = await this.getSmpClient();
+        return await client.uploadImage(imageIndex, data, onProgress);
+      } catch (error) {
+        throw asError(error, "Firmware upload failed.");
+      }
+    });
+  }
+
+  async setFirmwareImageState(hash: Uint8Array | null, confirm: boolean): Promise<void> {
+    return this.withLiveDataPaused(async () => {
+      try {
+        const client = await this.getSmpClient();
+        await client.setImageState(hash, confirm);
+      } catch (error) {
+        throw asError(error, "Could not update the firmware image state.");
+      }
+    });
+  }
+
+  async resetDevice(): Promise<void> {
+    return this.withLiveDataPaused(async () => {
+      try {
+        const client = await this.getSmpClient();
+        await client.reset();
+      } catch (error) {
+        throw asError(error, "Could not reset the tracker.");
+      }
+    });
   }
 
   private failList(error: Error) {
@@ -495,8 +633,12 @@ class NativeTrackerService implements TrackerService {
     this.currentStatus = null;
     this.subscriptions.forEach((subscription) => subscription.remove());
     this.subscriptions = [];
+    this.liveDataSubscription?.remove();
+    this.liveDataSubscription = null;
     this.disconnectSubscription?.remove();
     this.disconnectSubscription = null;
+    this.smpClient?.stop();
+    this.smpClient = null;
     if (this.listOperation) this.failList(reason);
     if (this.downloadOperation) this.failDownload(reason);
     if (this.referenceOperation) this.failReference(reason);
@@ -528,7 +670,7 @@ class FallbackTrackerService implements TrackerService {
     throw error;
   }
   stopScan() {}
-  async connect() {
+  async connect(): Promise<TrackerStatus> {
     const error = new Error(this.reason);
     this.events.onError(error);
     throw error;
@@ -549,11 +691,23 @@ class FallbackTrackerService implements TrackerService {
   async downloadSession(): Promise<never> {
     throw new Error(this.reason);
   }
+  async listFirmwareImages(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async uploadFirmwareImage(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async setFirmwareImageState(): Promise<never> {
+    throw new Error(this.reason);
+  }
+  async resetDevice(): Promise<never> {
+    throw new Error(this.reason);
+  }
   destroy() {}
 }
 
 export const createTrackerService: TrackerServiceFactory = (events) => {
-  if (Platform.OS !== "web" && !NativeModules.BleClientManager) {
+  if (Platform.OS !== "web" && !NativeModules.BlePlx) {
     return new FallbackTrackerService(
       events,
       "Bluetooth tracker access is only available in a native development build (not Expo Go).",

@@ -29,7 +29,7 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
-import { api, ApiError } from "../lib/api";
+import { api, ApiError, type ApiRole } from "../lib/api";
 import { setOnboardingComplete } from "../lib/onboarding";
 import { setRememberSession, setUserRole } from "../lib/session";
 import { supabase } from "../lib/supabase";
@@ -60,7 +60,7 @@ export default function Auth() {
         password,
       });
       if (error) throw error;
-      const me = await api.getMe().catch(() => ({ roles: [] }));
+      const me = await api.getMe().catch(() => ({ roles: [] as ApiRole[] }));
       const role = me.roles.includes("athlete") ? "player" : "coach";
       await setOnboardingComplete();
       await setRememberSession(rememberMe);

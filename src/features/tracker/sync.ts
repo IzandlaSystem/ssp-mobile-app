@@ -4,6 +4,41 @@ import {
   toTelemetryEnvelope,
   type ParsedFirmwareSession,
 } from "./protocol";
+import { loadBackendSessionId, saveBackendSessionId } from "./session-cache";
+
+/** Pushes a downloaded firmware session to SSP-API as an individual session
+ * (no team_id) owned by the caller - the only backend session type an
+ * athlete with no team/organisation-scoped role can create. Reuses the
+ * backend session id from a prior push instead of creating a duplicate. */
+export async function pushFirmwareSessionToApi(
+  deviceId: string,
+  firmwareSessionId: number,
+  session: ParsedFirmwareSession,
+  client: Pick<
+    ApiClient,
+    "createSession" | "createIngestUrl" | "uploadToSignedUrl" | "completeIngest"
+  > | undefined = undefined,
+): Promise<{ backendSessionId: string; pointCount: number }> {
+  const resolvedClient = client ?? (await import("../../lib/api")).api;
+  let backendSessionId = await loadBackendSessionId(deviceId, firmwareSessionId);
+  if (!backendSessionId) {
+    const created = await resolvedClient.createSession({
+      title: `Session ${firmwareSessionId}`,
+      planned_start_at: session.unixEpochSeconds
+        ? new Date(session.unixEpochSeconds * 1000).toISOString()
+        : new Date().toISOString(),
+    });
+    backendSessionId = created.id;
+    await saveBackendSessionId(deviceId, firmwareSessionId, backendSessionId);
+  }
+  const pointCount = await uploadFirmwareSession(
+    backendSessionId,
+    firmwareSessionId,
+    session,
+    resolvedClient,
+  );
+  return { backendSessionId, pointCount };
+}
 
 export async function uploadFirmwareSession(
   backendSessionId: string,

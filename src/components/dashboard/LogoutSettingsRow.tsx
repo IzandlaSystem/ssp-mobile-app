@@ -9,7 +9,7 @@ import {
   AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent,
   AlertDialogFooter, AlertDialogHeader,
 } from "@/components/ui/alert-dialog";
-import { useDeviceDemo } from "../../features/devices";
+import { useDevices } from "../../features/devices";
 import { clearOnboardingComplete } from "../../lib/onboarding";
 import { logoutLocalSession } from "../../lib/logout";
 import { clearUserRole } from "../../lib/session";
@@ -17,7 +17,7 @@ import { supabase } from "../../lib/supabase";
 import { SettingsRow } from "./SettingsRow";
 
 export function LogoutSettingsRow() {
-  const { clearDevices } = useDeviceDemo();
+  const { clearDeviceSession } = useDevices();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const locked = useRef(false);
@@ -27,7 +27,7 @@ export function LogoutSettingsRow() {
     setLoggingOut(true);
     await logoutLocalSession({
       signOut: () => supabase.auth.signOut({ scope: "local" }),
-      clearDevices,
+      clearDeviceSession,
       clearUserRole,
       clearOnboardingComplete,
       navigateToAuth: () => router.replace("/auth"),
@@ -39,7 +39,7 @@ export function LogoutSettingsRow() {
       <AlertDialogBackdrop />
       <AlertDialogContent>
         <AlertDialogHeader><Heading size="md">Sign out of SSP?</Heading></AlertDialogHeader>
-        <AlertDialogBody><Text className="text-muted-foreground">Your local session and device state will be cleared.</Text></AlertDialogBody>
+        <AlertDialogBody><Text className="text-muted-foreground">Your account session will end and the active tracker will disconnect. Saved pairings remain on this phone.</Text></AlertDialogBody>
         <AlertDialogFooter>
           <Button variant="outline" onPress={() => setOpen(false)} isDisabled={loggingOut}><ButtonText>Cancel</ButtonText></Button>
           <Button variant="destructive" onPress={() => void logout()} isDisabled={loggingOut}><ButtonText>{loggingOut ? "Signing out…" : "Sign out"}</ButtonText></Button>

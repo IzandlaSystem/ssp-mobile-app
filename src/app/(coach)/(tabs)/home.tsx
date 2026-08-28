@@ -26,7 +26,7 @@ import {
 } from "../../../components/dashboard";
 import {
   selectDeviceReadiness,
-  useDeviceDemo,
+  useDevices,
 } from "../../../features/devices";
 
 import { useApiMe } from "../../../hooks/use-api-me";
@@ -68,7 +68,7 @@ const WEEKLY_GOALS = MOCK_TARGETS.map(({ label, value, target, unit }) => ({
 }));
 
 export default function CoachHomeScreen() {
-  const { devices } = useDeviceDemo();
+  const { devices } = useDevices();
   const readiness = selectDeviceReadiness(devices);
   const profile = useApiMe();
   const [user, setUser] = React.useState<User | null>(null);

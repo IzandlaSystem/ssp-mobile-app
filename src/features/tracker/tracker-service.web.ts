@@ -3,6 +3,7 @@ import type {
   TrackerServiceEvents,
   TrackerServiceFactory,
 } from "./tracker-service.types";
+import type { TrackerStatus } from "./protocol";
 
 const unsupported = () =>
   new Error(
@@ -18,7 +19,7 @@ class WebTrackerService implements TrackerService {
     throw error;
   }
   stopScan() {}
-  async connect() {
+  async connect(): Promise<TrackerStatus> {
     throw unsupported();
   }
   async disconnect() {}
@@ -35,6 +36,18 @@ class WebTrackerService implements TrackerService {
     throw unsupported();
   }
   async downloadSession(): Promise<never> {
+    throw unsupported();
+  }
+  async listFirmwareImages(): Promise<never> {
+    throw unsupported();
+  }
+  async uploadFirmwareImage(): Promise<never> {
+    throw unsupported();
+  }
+  async setFirmwareImageState(): Promise<never> {
+    throw unsupported();
+  }
+  async resetDevice(): Promise<never> {
     throw unsupported();
   }
   destroy() {}

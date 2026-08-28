@@ -1,11 +1,31 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { ChevronDown, Circle, Download, RadioTower, X } from "lucide-react-native";
-
 import {
-  Alert,
-  AlertText,
-} from "@/components/ui/alert";
+  BatteryFull,
+  BatteryLow,
+  BatteryMedium,
+  BatteryWarning,
+  Building2,
+  Calendar,
+  ChevronRight,
+  Circle,
+  CircleOff,
+  Cpu,
+  Download,
+  Footprints,
+  History,
+  Play,
+  RadioTower,
+  RefreshCw,
+  Square,
+  User,
+  Users,
+  Wifi,
+  WifiOff,
+  X,
+} from "lucide-react-native";
+
+import { Alert, AlertText } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -14,8 +34,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from "@/components/ui/alert-dialog";
-import { Badge, BadgeText } from "@/components/ui/badge";
-import { Button, ButtonSpinner, ButtonText } from "@/components/ui/button";
+import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
+import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
   FormControlError,
@@ -27,6 +48,7 @@ import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField } from "@/components/ui/input";
+import { Pressable } from "@/components/ui/pressable";
 import {
   Modal,
   ModalBackdrop,
@@ -37,86 +59,72 @@ import {
   ModalHeader,
 } from "@/components/ui/modal";
 import {
-  Radio,
+  Radio as RadioControl,
   RadioGroup,
   RadioIcon,
   RadioIndicator,
   RadioLabel,
 } from "@/components/ui/radio";
-import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import {
   DashboardScreen,
   EmptyState,
+  InfoRow,
+  MetricStrip,
   ScreenHeader,
   SectionHeader,
+  SettingsGroup,
 } from "../../components/dashboard";
+import { FadeIn } from "../../components/get-started/motion";
 
-import { DemoModeBanner } from "./components/DemoModeBanner";
+import { getAssignmentLabel, validateDeviceName } from "./device-state";
 import { DeviceStatusBadge } from "./components/DeviceStatusBadge";
-import { FirmwareUpdateSheet } from "./components/FirmwareUpdateSheet";
-import { SessionCapacity } from "./components/SessionCapacity";
-import {
-  clampBatteryPercent,
-  getAssignmentLabel,
-  getBatteryLevel,
-  getWarrantyStatus,
-  validateDeviceName,
-} from "./device-state";
-import { useDeviceDemo } from "./DeviceDemoProvider";
-import type { DeviceRole, WarrantyStatus } from "./types";
+import { FirmwareUpdatePanel } from "./components/FirmwareUpdatePanel";
+import { useDevices } from "./DeviceProvider";
+import { useTracker } from "../tracker";
+import { gnssStateLabel } from "../tracker/protocol";
+import type { DeviceRole } from "./types";
+
+const MIN_SESSION_STEPS = 100;
+
+function batteryIcon(percent?: number) {
+  if (percent === undefined) return BatteryWarning;
+  if (percent >= 80) return BatteryFull;
+  if (percent >= 40) return BatteryMedium;
+  if (percent >= 15) return BatteryLow;
+  return BatteryWarning;
+}
+
+const SESSION_DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 const UNASSIGNED = "unassigned";
-const ASSIGNMENT_MESSAGE =
-  "Demo assignment saved. No hardware was contacted.";
 const DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" });
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-ZA", {
   dateStyle: "medium",
   timeStyle: "short",
 });
 
-const WARRANTY_LABEL: Record<WarrantyStatus, string> = {
-  active: "Active",
-  "expiring-soon": "Expiring soon",
-  expired: "Expired",
-};
-
-const BATTERY_LABEL = {
-  healthy: "Healthy",
-  warning: "Low battery",
-  critical: "Critical battery",
-};
-
-const formatDate = (value: string) => DATE_FORMAT.format(new Date(value));
+const formatDate = (value?: string) =>
+  value ? DATE_FORMAT.format(new Date(value)) : "Not reported";
 const formatDateTime = (value?: string) =>
-  value ? DATE_TIME_FORMAT.format(new Date(value)) : "Never";
+  value ? DATE_TIME_FORMAT.format(new Date(value)) : "Not reported";
 
-type DeviceInfoRowProps = {
-  label: string;
-  value: string;
-  valueSuffix?: string;
-};
+function imuMagnitude(sample: { accelerationMg: { x: number; y: number; z: number } } | null) {
+  if (!sample) return "—";
+  const { x, y, z } = sample.accelerationMg;
+  return Math.hypot(x, y, z).toFixed(0);
+}
 
-function DeviceInfoRow({ label, value, valueSuffix }: DeviceInfoRowProps) {
-  return (
-    <HStack
-      space="md"
-      className="min-h-12 flex-wrap items-center justify-between px-4 py-3"
-    >
-      <Text className="min-w-24 flex-1 text-muted-foreground">{label}</Text>
-      <HStack space="xs" className="flex-wrap items-baseline justify-end">
-        <Text size="md" bold className="text-foreground">
-          {value}
-        </Text>
-        {valueSuffix ? (
-          <Text size="xs" className="text-muted-foreground">
-            {valueSuffix}
-          </Text>
-        ) : null}
-      </HStack>
-    </HStack>
-  );
+function gnssFixSummary(
+  sample: { valid: boolean; satellites: number } | null,
+): { value: string; unit?: string } {
+  if (!sample) return { value: "—" };
+  if (!sample.valid) return { value: "No fix" };
+  return { value: String(sample.satellites), unit: "sats" };
 }
 
 export type DeviceDetailsScreenProps = {
@@ -124,6 +132,8 @@ export type DeviceDetailsScreenProps = {
   deviceId: string;
   onBack: () => void;
   onMissingDevice: () => void;
+  onOpenSession: (sessionId: number) => void;
+  onPairOnThisPhone: () => void;
 };
 
 export function DeviceDetailsScreen({
@@ -131,35 +141,46 @@ export function DeviceDetailsScreen({
   deviceId,
   onBack,
   onMissingDevice,
+  onOpenSession,
+  onPairOnThisPhone,
 }: DeviceDetailsScreenProps) {
   const {
     activeOperation,
-    players,
-    getDevice,
-    renameDevice,
     assignDevice,
-    unlinkDevice,
     connectDevice,
     disconnectDevice,
-    syncDevice,
-    updateDevice,
-  } = useDeviceDemo();
+    getDevice,
+    players,
+    renameDevice,
+    unlinkDevice,
+    error,
+  } = useDevices();
   const device = getDevice(deviceId);
+  const tracker = useTracker();
   const cancelUnlinkRef = useRef<React.ElementRef<typeof Button>>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState("");
   const [renameError, setRenameError] = useState<string>();
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState(UNASSIGNED);
-  const [assignmentConfirmation, setAssignmentConfirmation] = useState(false);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
-  const [connectionFailurePreviewOpen, setConnectionFailurePreviewOpen] =
-    useState(false);
-  const [updateSheetOpen, setUpdateSheetOpen] = useState(false);
+  const [actionError, setActionError] = useState<string>();
+  const [connectError, setConnectError] = useState(false);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
 
   useEffect(() => {
     if (!device) onMissingDevice();
   }, [device, onMissingDevice]);
+
+  useEffect(() => {
+    if (device?.connectionStatus !== "connected") {
+      setSessionsLoaded(false);
+      return;
+    }
+    if (sessionsLoaded) return;
+    setSessionsLoaded(true);
+    tracker.listSessions().catch(() => undefined);
+  }, [device?.connectionStatus, sessionsLoaded, tracker.listSessions]);
 
   if (!device) {
     return (
@@ -175,78 +196,104 @@ export function DeviceDetailsScreen({
     );
   }
 
-  const connectionStatus = device.connectionStatus;
-  const hasUpdate =
-    device.availableFirmwareVersion !== undefined &&
-    device.availableFirmwareVersion !== device.firmwareVersion;
-  const operationTargetsDevice = activeOperation?.deviceIds.includes(device.id);
-  const operationRunning = activeOperation?.status === "running";
-  const busy = operationRunning;
-  const operationMessage = operationTargetsDevice
-    ? activeOperation?.message
-    : undefined;
+  const busy = activeOperation?.deviceIds.includes(device.id);
+  const operationRunning = activeOperation !== undefined && busy;
   const assignedPlayerName = getAssignmentLabel(device, players);
-  const batteryPercent = clampBatteryPercent(device.batteryPercent);
-  const batteryLevel = getBatteryLevel(batteryPercent);
-  const warrantyStatus = getWarrantyStatus(device.warrantyExpiresAt, new Date());
-  const recentActivity = [...device.activity].sort(
-    (left, right) =>
-      new Date(right.occurredAt).getTime() -
-      new Date(left.occurredAt).getTime(),
-  );
+  const battery =
+    device.batteryPercent !== undefined
+      ? `${Math.round(device.batteryPercent)}%`
+      : "Not reported";
+  const firmware = device.firmwareVersion ?? "Not reported";
+  const lastSeen = formatDateTime(device.lastSeenAt);
+  const registered = formatDate(device.registeredAt);
+  const visibleSessions = [...tracker.firmwareSessions]
+    .filter((session) => session.totalSteps >= MIN_SESSION_STEPS)
+    .sort((a, b) => b.firmwareSessionId - a.firmwareSessionId);
 
-  const runConnectionAction = () =>
-    device.connectionStatus === "connected"
-      ? disconnectDevice(device.id)
-      : connectDevice(device.id);
+  const announceError = (reason: unknown) => {
+    const message =
+      reason instanceof Error && reason.message
+        ? reason.message
+        : "Device action failed.";
+    setActionError(message);
+    AccessibilityInfo.announceForAccessibility(message);
+  };
 
-  const retryDemoConnection = () => {
-    setConnectionFailurePreviewOpen(false);
-    void connectDevice(device.id);
+  const runConnectionAction = async () => {
+    setActionError(undefined);
+    setConnectError(false);
+    try {
+      if (device.connectionStatus === "connected") {
+        await disconnectDevice(device.id);
+      } else {
+        await connectDevice(device.id);
+      }
+    } catch (reason) {
+      announceError(reason);
+      setConnectError(true);
+    }
+  };
+
+  const runSessionAction = async () => {
+    setActionError(undefined);
+    try {
+      if (tracker.status?.isRecording) {
+        await tracker.stopSession();
+      } else {
+        await tracker.startSession();
+      }
+    } catch (reason) {
+      announceError(reason);
+    }
   };
 
   const openRename = () => {
-    if (busy) return;
     setRenameValue(device.name);
     setRenameError(undefined);
     setRenameOpen(true);
   };
 
-  const saveRename = () => {
-    if (busy) return;
-    const error = validateDeviceName(renameValue);
-    if (error) {
-      setRenameError(error);
-      AccessibilityInfo.announceForAccessibility(error);
+  const saveRename = async () => {
+    const validation = validateDeviceName(renameValue);
+    if (validation) {
+      setRenameError(validation);
+      AccessibilityInfo.announceForAccessibility(validation);
       return;
     }
-    renameDevice(device.id, renameValue.trim());
-    setRenameOpen(false);
+    try {
+      await renameDevice(device.id, renameValue.trim());
+      setRenameOpen(false);
+    } catch (reason) {
+      announceError(reason);
+    }
   };
 
   const openAssignment = () => {
-    if (busy) return;
     setSelectedPlayerId(device.assignedPlayerId ?? UNASSIGNED);
-    setAssignmentConfirmation(false);
+    setActionError(undefined);
     setAssignmentOpen(true);
   };
 
-  const saveAssignment = () => {
-    if (busy) return;
-    assignDevice(
-      device.id,
-      selectedPlayerId === UNASSIGNED ? undefined : selectedPlayerId,
-    );
-    setAssignmentOpen(false);
-    setAssignmentConfirmation(true);
-    AccessibilityInfo.announceForAccessibility(ASSIGNMENT_MESSAGE);
+  const saveAssignment = async () => {
+    try {
+      await assignDevice(
+        device.id,
+        selectedPlayerId === UNASSIGNED ? undefined : selectedPlayerId,
+      );
+      setAssignmentOpen(false);
+    } catch (reason) {
+      announceError(reason);
+    }
   };
 
-  const confirmUnlink = () => {
-    if (busy) return;
-    unlinkDevice(device.id);
-    setUnlinkOpen(false);
-    onMissingDevice();
+  const confirmUnlink = async () => {
+    try {
+      await unlinkDevice(device.id);
+      setUnlinkOpen(false);
+      onMissingDevice();
+    } catch (reason) {
+      announceError(reason);
+    }
   };
 
   return (
@@ -254,293 +301,302 @@ export function DeviceDetailsScreen({
       header={
         <ScreenHeader
           title={device.name}
-          subtitle={`${device.model} · ${device.serialNumber}`}
+          subtitle={`${device.model} · Inventory ID ${device.inventoryId}`}
           onBack={onBack}
         />
       }
     >
       <VStack space="xl" className="pt-2">
-        <DemoModeBanner compact />
+        {(actionError ?? error) ? (
+          <Alert
+            variant="destructive"
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <AlertText>{actionError ?? error}</AlertText>
+          </Alert>
+        ) : null}
 
-        <VStack space="sm">
-          <SectionHeader title="Device health" />
-          <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <DeviceInfoRow
-              label="Battery"
-              value={`${batteryPercent}%`}
-              valueSuffix={BATTERY_LABEL[batteryLevel]}
-            />
-            <HStack
-              space="md"
-              className="min-h-12 flex-wrap items-center justify-between border-t border-border px-4 py-3"
-            >
-              <Text className="min-w-24 flex-1 text-muted-foreground">
-                Connection
-              </Text>
-              <DeviceStatusBadge status={connectionStatus} hasUpdate={hasUpdate} />
+        <FadeIn delay={0}>
+          <VStack space="sm">
+            <HStack className="min-h-12 items-center justify-between gap-3">
+              <Heading size="md" className="min-w-0 flex-1 text-foreground">
+                Device health
+              </Heading>
+              <DeviceStatusBadge status={device.connectionStatus} hasUpdate={false} />
             </HStack>
-            <DeviceInfoRow
-              label="Last sync"
-              value={formatDateTime(device.lastSyncedAt)}
-            />
-            <DeviceInfoRow
-              label="Firmware"
-              value={
-                hasUpdate
-                  ? `${device.firmwareVersion} → ${device.availableFirmwareVersion}`
-                  : device.firmwareVersion
-              }
-            />
+            <SettingsGroup>
+              <InfoRow icon={batteryIcon(device.batteryPercent)} label="Battery" value={battery} />
+              <InfoRow icon={Cpu} label="Firmware" value={firmware} />
+              <InfoRow icon={History} label="Last seen" value={lastSeen} />
+            </SettingsGroup>
           </VStack>
-        </VStack>
+        </FadeIn>
 
-        <VStack space="sm">
-          <SectionHeader title="Device statistics" />
-          <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <DeviceInfoRow
-              label="Sessions recorded"
-              value={String(device.lifetimeSessionsRecorded)}
-            />
-            <DeviceInfoRow
-              label="Pending sync"
-              value={String(device.pendingSessionUploads)}
-              valueSuffix="Demo sessions"
-            />
+        <FadeIn delay={0.06}>
+          <VStack space="sm">
+            <SectionHeader title="Registration" />
+            <SettingsGroup>
+              <InfoRow icon={Calendar} label="Registered" value={registered} />
+              <InfoRow
+                icon={role === "player" ? User : Building2}
+                label={role === "player" ? "Account" : "Organisation"}
+                value={role === "player" ? "Personal account" : "Izandla Academy"}
+              />
+              {role === "coach" ? (
+                <Pressable
+                  onPress={openAssignment}
+                  disabled={operationRunning}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Assigned player, ${assignedPlayerName}`}
+                  className="min-h-12 data-[active=true]:bg-muted"
+                >
+                  <HStack className="min-h-12 items-center justify-between gap-3 px-4 py-2">
+                    <HStack className="min-w-40 flex-1 items-center gap-3">
+                      <HStack className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Icon as={Users} size="sm" className="text-primary" />
+                      </HStack>
+                      <VStack className="min-w-0 flex-1">
+                        <Text size="md" className="text-foreground">
+                          Assigned player
+                        </Text>
+                        <Text size="xs" className="text-muted-foreground">
+                          {assignedPlayerName}
+                        </Text>
+                        {assignedPlayerName === "Player unavailable" ? (
+                          <Text size="xs" className="text-destructive">
+                            No longer available in the roster
+                          </Text>
+                        ) : null}
+                      </VStack>
+                    </HStack>
+                    <Icon as={ChevronRight} size="sm" className="text-muted-foreground" />
+                  </HStack>
+                </Pressable>
+              ) : null}
+            </SettingsGroup>
           </VStack>
-        </VStack>
+        </FadeIn>
 
-        <VStack space="sm">
-          <SectionHeader title="Session storage" />
-          <VStack className="rounded-xl border border-border bg-card p-4">
-            <SessionCapacity device={device} />
-          </VStack>
-        </VStack>
-
-        <VStack space="sm">
-          <SectionHeader title="Registration" />
-          <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            <DeviceInfoRow
-              label="Registered"
-              value={formatDate(device.registeredAt)}
-            />
-            <DeviceInfoRow
-              label={role === "player" ? "Account" : "Organisation"}
-              value={role === "player" ? "Personal account" : "Izandla Academy"}
-            />
-            {role === "coach" ? (
-              <HStack className="min-h-12 items-center justify-between border-t border-border px-4 py-3">
-                <VStack space="xs" className="flex-1">
-                  <Text className="text-muted-foreground">Assigned player</Text>
-                  <Text className="text-foreground">{assignedPlayerName}</Text>
-                  {assignedPlayerName === "Player unavailable" ? (
-                    <Text size="xs" className="text-muted-foreground">
-                      This player is no longer available in the roster.
-                    </Text>
-                  ) : null}
-                </VStack>
+        <FadeIn delay={0.12}>
+          <VStack space="md">
+            <SectionHeader title="Connection" />
+            {device.isBoundOnThisPhone ? (
+              <Button
+                variant="outline"
+                className="min-h-12 w-full"
+                isDisabled={operationRunning}
+                onPress={() => void runConnectionAction()}
+              >
+                {operationRunning &&
+                (activeOperation?.kind === "connect" ||
+                  activeOperation?.kind === "disconnect") ? (
+                  <ButtonSpinner />
+                ) : (
+                  <ButtonIcon
+                    as={device.connectionStatus === "connected" ? WifiOff : Wifi}
+                  />
+                )}
+                <ButtonText>
+                  {device.connectionStatus === "connected"
+                    ? "Disconnect"
+                    : "Connect"}
+                </ButtonText>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="min-h-12 w-full"
+                onPress={onPairOnThisPhone}
+              >
+                <ButtonText>Pair on this phone</ButtonText>
+              </Button>
+            )}
+            {connectError && device.isBoundOnThisPhone ? (
+              <VStack space="sm" className="rounded-xl border border-border bg-card p-4">
+                <Text className="text-card-foreground">
+                  This phone can&apos;t reach the saved tracker binding.
+                </Text>
                 <Button
                   variant="outline"
                   className="min-h-12"
-                  isDisabled={busy}
-                  onPress={openAssignment}
+                  onPress={onPairOnThisPhone}
                 >
-                  <ButtonText>Assign player</ButtonText>
+                  <ButtonText>Pair again on this phone</ButtonText>
                 </Button>
-              </HStack>
-            ) : null}
-            {assignmentConfirmation ? (
-              <Alert
-                accessibilityLiveRegion="polite"
-                className="border-t border-border"
-              >
-                <AlertText>{ASSIGNMENT_MESSAGE}</AlertText>
-              </Alert>
+              </VStack>
             ) : null}
           </VStack>
-        </VStack>
+        </FadeIn>
 
-        <VStack space="sm">
-          <SectionHeader title="Warranty" />
-          <HStack className="items-center justify-between rounded-xl border border-border bg-card p-4">
-            <Text className="text-card-foreground">
-              {formatDate(device.warrantyExpiresAt)}
-            </Text>
-            <Badge
-              variant={warrantyStatus === "expired" ? "destructive" : "outline"}
-            >
-              <BadgeText>{WARRANTY_LABEL[warrantyStatus]}</BadgeText>
-            </Badge>
-          </HStack>
-        </VStack>
-
-        <VStack space="sm">
-          <SectionHeader title="Software update" />
-          <Button
-            variant="outline"
-            className="min-h-12 w-full"
-            isDisabled={busy}
-            accessibilityHint="Check if a firmware update is available for this device."
-            onPress={() => setUpdateSheetOpen(true)}
-          >
-            <Icon as={Download} size="sm" className="text-foreground" />
-            <ButtonText>Check for Software Update</ButtonText>
-          </Button>
-        </VStack>
-
-        <VStack space="md">
-          <SectionHeader title="Demo device actions" />
-          <Button
-            variant="outline"
-            className="min-h-12 w-full"
-            isDisabled={busy}
-            accessibilityHint="Simulates changing the tracker connection; no hardware is contacted."
-            onPress={() => void runConnectionAction()}
-          >
-            {operationRunning &&
-              operationTargetsDevice &&
-              (activeOperation?.kind === "connect" ||
-                activeOperation?.kind === "disconnect") ? (
-              <ButtonSpinner />
-            ) : null}
-            <ButtonText>
-              {connectionStatus === "connected" ? "Disconnect" : "Connect"}
-            </ButtonText>
-          </Button>
-          {connectionStatus === "disconnected" ? (
-            <VStack
-              space="sm"
-              className="rounded-xl border border-border bg-card p-4"
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: connectionFailurePreviewOpen }}
-                accessibilityLabel="Preview connection failure"
-                className="min-h-12 justify-center"
-                onPress={() =>
-                  setConnectionFailurePreviewOpen((open) => !open)
+        {device.connectionStatus === "connected" ? (
+          <FadeIn delay={0.18}>
+            <VStack space="sm">
+              <SectionHeader title="Live telemetry" />
+              <Badge
+                variant={tracker.status?.isRecording ? undefined : "outline"}
+                className={
+                  tracker.status?.isRecording
+                    ? "min-h-12 w-full justify-center gap-2 bg-primary"
+                    : "min-h-12 w-full justify-center gap-2 border-border bg-muted"
                 }
               >
-                <HStack space="sm" className="items-center">
-                  <Text bold className="flex-1 text-card-foreground">
-                    Preview connection failure
-                  </Text>
-                  <Icon
-                    as={ChevronDown}
-                    size="sm"
-                    className="text-muted-foreground"
-                  />
-                </HStack>
-              </Pressable>
-              {connectionFailurePreviewOpen ? (
-                <Alert
-                  variant="destructive"
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite"
+                <BadgeIcon
+                  as={tracker.status?.isRecording ? Circle : CircleOff}
+                  className={
+                    tracker.status?.isRecording
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground"
+                  }
+                />
+                <BadgeText
+                  className={
+                    tracker.status?.isRecording
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground"
+                  }
                 >
-                  <VStack space="sm" className="flex-1">
-                    <AlertText>
-                      Demo connection failed. No hardware was contacted.
-                    </AlertText>
-                    <Button
-                      variant="outline"
-                      className="min-h-12"
-                      onPress={retryDemoConnection}
-                    >
-                      <ButtonText>Retry Demo</ButtonText>
-                    </Button>
-                  </VStack>
-                </Alert>
-              ) : null}
-            </VStack>
-          ) : null}
-          <HStack space="md" className="items-start">
-            <VStack space="xs" className="flex-1">
-              <Button
-                variant="outline"
-                className="min-h-12 w-full"
-                isDisabled={busy || connectionStatus !== "connected"}
-                accessibilityHint="Simulates syncing this tracker; no hardware is contacted."
-                onPress={() => void syncDevice(device.id)}
-              >
-                {operationRunning &&
-                operationTargetsDevice &&
-                activeOperation?.kind === "sync" ? (
-                  <ButtonSpinner />
-                ) : null}
-                <ButtonText>Sync device</ButtonText>
-              </Button>
-              {connectionStatus !== "connected" ? (
-                <Text size="xs" className="text-muted-foreground">
-                  Connect this tracker to sync.
-                </Text>
-              ) : null}
-            </VStack>
-            <VStack space="xs" className="flex-1">
-              <Button
-                variant="outline"
-                className="min-h-12 w-full"
-                isDisabled={busy || !hasUpdate || connectionStatus !== "connected"}
-                accessibilityHint="Simulates updating this tracker; no hardware is contacted."
-                onPress={() => void updateDevice(device.id)}
-              >
-                {operationRunning &&
-                operationTargetsDevice &&
-                activeOperation?.kind === "update" ? (
-                  <ButtonSpinner />
-                ) : null}
-                <ButtonText>Push update</ButtonText>
-              </Button>
-              {!hasUpdate ? (
-                <Text size="xs" className="text-muted-foreground">
-                  This tracker is up to date
-                </Text>
-              ) : connectionStatus !== "connected" ? (
-                <Text size="xs" className="text-muted-foreground">
-                  Connect this tracker to push the Demo update.
-                </Text>
-              ) : null}
-            </VStack>
-          </HStack>
-          {operationMessage ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              accessibilityRole="text"
-              className="rounded-xl border border-border bg-muted p-4 text-foreground"
-            >
-              {operationMessage}
-            </Text>
-          ) : null}
-        </VStack>
-
-        <VStack space="sm">
-          <SectionHeader title="Recent activity" />
-          <VStack className="overflow-hidden rounded-xl border border-border bg-card">
-            {recentActivity.length ? (
-              recentActivity.map((entry) => (
-                <VStack
-                  key={entry.id}
-                  space="xs"
-                  className="border-b border-border px-4 py-3 last:border-b-0"
-                >
-                  <Text className="text-card-foreground">{entry.label}</Text>
-                  <Text size="xs" className="text-muted-foreground">
-                    {formatDateTime(entry.occurredAt)}
-                  </Text>
-                </VStack>
-              ))
-            ) : (
-              <Text className="p-4 text-muted-foreground">
-                No recent activity in this Demo preview.
+                  {tracker.status?.isRecording
+                    ? `Recording · session ${tracker.status.firmwareSessionId ?? "—"}`
+                    : "Idle"}
+                </BadgeText>
+              </Badge>
+              <MetricStrip
+                items={[
+                  {
+                    id: "gnss",
+                    label: "GNSS",
+                    value: tracker.status
+                      ? gnssStateLabel(tracker.status.gnssState)
+                      : "Not reported",
+                  },
+                  {
+                    id: "imu",
+                    label: "IMU",
+                    value: imuMagnitude(tracker.lastImuSample),
+                    unit: "mg",
+                  },
+                  {
+                    id: "gps",
+                    label: "GPS",
+                    ...gnssFixSummary(tracker.lastGnssSample),
+                  },
+                  {
+                    id: "steps",
+                    label: "Steps",
+                    value: `${tracker.liveSteps}`,
+                  },
+                ]}
+              />
+              <Text size="xs" className="text-muted-foreground">
+                Step count resets when a new session starts.
               </Text>
-            )}
-          </VStack>
-        </VStack>
+              <Button
+                variant={tracker.status?.isRecording ? "destructive" : "default"}
+                className="min-h-12 w-full"
+                isDisabled={tracker.busy !== null}
+                onPress={() => void runSessionAction()}
+              >
+                {tracker.busy === "Starting recording" ||
+                tracker.busy === "Stopping recording" ? (
+                  <ButtonSpinner />
+                ) : (
+                  <ButtonIcon as={tracker.status?.isRecording ? Square : Play} />
+                )}
+                <ButtonText>
+                  {tracker.status?.isRecording ? "Stop session" : "Start session"}
+                </ButtonText>
+              </Button>
+            </VStack>
+          </FadeIn>
+        ) : null}
+
+        {device.connectionStatus === "connected" ? (
+          <FadeIn delay={0.24}>
+            <VStack space="sm">
+              <SectionHeader title="Recorded sessions" />
+              <Button
+                variant="outline"
+                className="min-h-12 w-full"
+                isDisabled={tracker.busy !== null}
+                onPress={() => void tracker.listSessions()}
+              >
+                {tracker.busy === "Loading sessions" ? (
+                  <ButtonSpinner />
+                ) : (
+                  <ButtonIcon as={RefreshCw} />
+                )}
+                <ButtonText>Refresh sessions</ButtonText>
+              </Button>
+              {visibleSessions.length === 0 ? (
+                <EmptyState
+                  icon={Download}
+                  title={sessionsLoaded ? "No sessions recorded" : "Sessions not loaded"}
+                  subtitle={
+                    sessionsLoaded
+                      ? "Record a session on the tracker, then refresh."
+                      : "Tap Refresh sessions to read the tracker's storage."
+                  }
+                />
+              ) : (
+                <VStack space="sm" accessibilityRole="list">
+                  {visibleSessions.map((session) => (
+                    <Pressable
+                      key={session.firmwareSessionId}
+                      role="listitem"
+                      onPress={() => onOpenSession(session.firmwareSessionId)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Session ${session.firmwareSessionId}, ${session.recordCount.toLocaleString()} records, ${session.totalSteps.toLocaleString()} steps`}
+                      className="min-h-12 rounded-xl border border-border bg-card p-3 data-[active=true]:bg-muted"
+                    >
+                      <HStack space="md" className="flex-wrap items-center justify-between gap-3">
+                        <HStack className="min-w-0 flex-1 items-center gap-3">
+                          <HStack className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                            <Icon as={Footprints} size="sm" className="text-primary" />
+                          </HStack>
+                          <VStack className="min-w-0 flex-1">
+                            <Text bold className="text-foreground">
+                              Session {session.firmwareSessionId}
+                            </Text>
+                            <Text size="sm" className="text-muted-foreground">
+                              {session.recordCount.toLocaleString()} records ·{" "}
+                              {session.totalSteps.toLocaleString()} steps
+                            </Text>
+                          </VStack>
+                        </HStack>
+                        <HStack className="items-center gap-2">
+                          <Text size="sm" className="text-muted-foreground">
+                            {session.unixEpochSeconds
+                              ? SESSION_DATE_FORMAT.format(
+                                  new Date(session.unixEpochSeconds * 1000),
+                                )
+                              : "No GPS/UTC anchor"}
+                          </Text>
+                          <Icon as={ChevronRight} size="sm" className="text-muted-foreground" />
+                        </HStack>
+                      </HStack>
+                    </Pressable>
+                  ))}
+                </VStack>
+              )}
+            </VStack>
+          </FadeIn>
+        ) : null}
+
+        {device.connectionStatus === "connected" ? (
+          <FadeIn delay={0.3}>
+            <VStack space="sm">
+              <SectionHeader title="Firmware update" />
+              <FirmwareUpdatePanel />
+            </VStack>
+          </FadeIn>
+        ) : null}
 
         <VStack space="md" className="border-t border-border pt-4">
           <Button
             variant="outline"
             className="min-h-12 w-full"
-            isDisabled={busy}
+            isDisabled={operationRunning}
             onPress={openRename}
           >
             <ButtonText>Rename</ButtonText>
@@ -548,10 +604,10 @@ export function DeviceDetailsScreen({
           <Button
             variant="destructive"
             className="min-h-12 w-full"
-            isDisabled={busy}
+            isDisabled={operationRunning}
             onPress={() => setUnlinkOpen(true)}
           >
-            <ButtonText>Unlink device</ButtonText>
+            <ButtonText>Unpair device</ButtonText>
           </Button>
         </VStack>
       </VStack>
@@ -593,11 +649,11 @@ export function DeviceDetailsScreen({
                     setRenameError(undefined);
                   }}
                   autoFocus
-                  maxLength={41}
+                  maxLength={101}
                   accessibilityLabelledBy="rename-device-label"
                   accessibilityHint={renameError}
                   returnKeyType="done"
-                  onSubmitEditing={saveRename}
+                  onSubmitEditing={() => void saveRename()}
                 />
               </Input>
               {renameError ? (
@@ -619,8 +675,8 @@ export function DeviceDetailsScreen({
             </Button>
             <Button
               className="min-h-12"
-              isDisabled={busy}
-              onPress={saveRename}
+              isDisabled={operationRunning}
+              onPress={() => void saveRename()}
             >
               <ButtonText>Save name</ButtonText>
             </Button>
@@ -653,19 +709,19 @@ export function DeviceDetailsScreen({
             </ModalHeader>
             <ModalBody>
               <RadioGroup value={selectedPlayerId} onChange={setSelectedPlayerId}>
-                <Radio value={UNASSIGNED} className="min-h-12">
+                <RadioControl value={UNASSIGNED} className="min-h-12">
                   <RadioIndicator>
                     <RadioIcon as={Circle} />
                   </RadioIndicator>
                   <RadioLabel>Unassigned</RadioLabel>
-                </Radio>
+                </RadioControl>
                 {players.map((player) => (
-                  <Radio key={player.id} value={player.id} className="min-h-12">
+                  <RadioControl key={player.id} value={player.id} className="min-h-12">
                     <RadioIndicator>
                       <RadioIcon as={Circle} />
                     </RadioIndicator>
                     <RadioLabel>{player.name}</RadioLabel>
-                  </Radio>
+                  </RadioControl>
                 ))}
               </RadioGroup>
             </ModalBody>
@@ -679,8 +735,8 @@ export function DeviceDetailsScreen({
               </Button>
               <Button
                 className="min-h-12"
-                isDisabled={busy}
-                onPress={saveAssignment}
+                isDisabled={operationRunning}
+                onPress={() => void saveAssignment()}
               >
                 <ButtonText>Save assignment</ButtonText>
               </Button>
@@ -696,7 +752,7 @@ export function DeviceDetailsScreen({
       >
         <AlertDialogBackdrop />
         <AlertDialogContent
-          accessibilityLabel={`Unlink ${device.name}`}
+          accessibilityLabel={`Unpair ${device.name}`}
           accessibilityLabelledBy="unlink-dialog-title"
         >
           <AlertDialogHeader>
@@ -705,14 +761,14 @@ export function DeviceDetailsScreen({
               size="lg"
               className="text-foreground"
             >
-              Unlink {device.name}?
+              Unpair {device.name}?
             </Heading>
           </AlertDialogHeader>
           <AlertDialogBody className="py-4">
             <Text className="text-muted-foreground">
               {role === "coach"
-                ? "This removes the tracker from the organisation and clears its player assignment."
-                : "This removes the tracker from your account."}
+                ? "This revokes the pairing. The device stays in organisation history but must be paired again on a phone to connect."
+                : "This revokes your pairing. The device must be paired again on this phone to connect."}
             </Text>
           </AlertDialogBody>
           <AlertDialogFooter>
@@ -727,24 +783,15 @@ export function DeviceDetailsScreen({
             <Button
               variant="destructive"
               className="min-h-12"
-              isDisabled={busy}
-              onPress={confirmUnlink}
+              isDisabled={operationRunning}
+              onPress={() => void confirmUnlink()}
             >
-              <ButtonText>Unlink device</ButtonText>
+              <ButtonText>Unpair device</ButtonText>
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <FirmwareUpdateSheet
-        isOpen={updateSheetOpen}
-        onClose={() => setUpdateSheetOpen(false)}
-        firmwareVersion={device.firmwareVersion}
-        availableFirmwareVersion={device.availableFirmwareVersion}
-        hasUpdate={hasUpdate}
-        batteryPercent={batteryPercent}
-        onUpdate={() => updateDevice(device.id)}
-      />
     </DashboardScreen>
   );
 }

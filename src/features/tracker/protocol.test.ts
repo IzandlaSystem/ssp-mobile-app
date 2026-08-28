@@ -83,11 +83,13 @@ describe("current SSP firmware protocol", () => {
     entryView.setUint32(2, 345, true);
     entryView.setUint32(6, 1_750_000_000, true);
     entryView.setUint16(10, 4096, true);
+    entryView.setUint16(12, 210, true);
     expect(parseSessionListEntry(entry)).toEqual({
       firmwareSessionId: 7,
       recordCount: 345,
       unixEpochSeconds: 1_750_000_000,
       fileSizeBytes: 4096,
+      totalSteps: 210,
     });
     expect(parseSessionListEntry(new Uint8Array([0]))).toBeNull();
     expect(parseSessionDownloadEvent(new Uint8Array([1, 4, 5]))).toEqual({
@@ -106,6 +108,7 @@ describe("current SSP firmware protocol", () => {
     file[4] = 2;
     data.setUint32(8, 1000, true);
     data.setUint32(12, 1_750_000_000, true);
+    data.setUint32(16, 42, true);
 
     file[32] = 1;
     data.setInt16(33, 1000, true);
@@ -123,6 +126,7 @@ describe("current SSP firmware protocol", () => {
       firmwareSessionId: 7,
     });
     expect(parsed.records).toHaveLength(2);
+    expect(parsed.totalSteps).toBe(42);
     expect(envelope).toMatchObject({
       version: 1,
       session_id: "backend-id",

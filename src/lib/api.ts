@@ -101,14 +101,47 @@ export type ApiSyncRecord = {
   updated_at: string;
 };
 
+export type ApiDeviceAssignment = {
+  id: string;
+  athlete_id: string;
+  unassigned_at: string | null;
+};
+
+export type ApiPairingState = {
+  id: string;
+  paired_user_id: string;
+  app_instance_id: string | null;
+  revoked_at: string | null;
+};
+
 export type ApiDevice = {
   id: string;
-  serial_number?: string | null;
-  name?: string | null;
-  status?: string | null;
-  firmware_version?: string | null;
-  battery_level?: number | null;
-  last_seen_at?: string | null;
+  organisation_id: string;
+  serial_number: string;
+  display_name: string | null;
+  hardware_model: string;
+  ble_device_name: string | null;
+  status: string | null;
+  firmware_version: string | null;
+  last_battery_pct: number | null;
+  last_seen_at: string | null;
+  created_at: string | null;
+  device_assignments?: ApiDeviceAssignment[];
+  pairing_states?: ApiPairingState[];
+};
+
+export type ApiAthlete = {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  squad_number: number | null;
+};
+
+export type ApiDeviceClaim = {
+  device: ApiDevice;
+  pairing: ApiPairingState;
+  assignment: ApiDeviceAssignment | null;
+  reused: boolean;
 };
 
 export type ApiErrorPayload = {
@@ -208,11 +241,15 @@ export function createApiClient({
         })}`,
       ),
     getSession: (id: string) => request<ApiSession>(`/sessions/${id}`),
+    /** team_id/sport_id/classification_id are nullable at the DB level and
+     * optional here: omitting team_id creates an individual session,
+     * visible only to its creator (see filterVisibleSessions in the SSP-API
+     * sessions route). */
     createSession: (body: {
       title: string;
-      team_id: string;
-      sport_id: string;
-      classification_id: string;
+      team_id?: string;
+      sport_id?: string;
+      classification_id?: string;
       planned_start_at: string;
       source_device_id?: string;
       description?: string;
@@ -345,7 +382,25 @@ export function createApiClient({
       ),
 
     listDevices: () => request<{ devices: ApiDevice[] }>("/devices"),
+    listMyDevices: () => request<{ devices: ApiDevice[] }>("/devices/mine"),
     getDevice: (id: string) => request<ApiDevice>(`/devices/${id}`),
+    claimDevice: (body: {
+      app_instance_id: string;
+      ble_device_id: string;
+      display_name: string;
+      ble_device_name: "SportTracker";
+      assign_to_athlete_id?: string;
+    }) =>
+      request<ApiDeviceClaim>("/devices/claim", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    renameDevice: (id: string, displayName: string) =>
+      request<ApiDevice>(`/devices/${id}/name`, {
+        method: "PATCH",
+        body: JSON.stringify({ display_name: displayName }),
+      }),
+    listAthletes: () => request<{ athletes: ApiAthlete[] }>("/athletes"),
     pairDevice: (
       id: string,
       body: {

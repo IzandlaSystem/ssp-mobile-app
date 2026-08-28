@@ -25,6 +25,7 @@ export { LeaderboardRow } from "./LeaderboardRow";
 export { SettingsGroup } from "./SettingsGroup";
 export { SettingsRow } from "./SettingsRow";
 export { LogoutSettingsRow } from "./LogoutSettingsRow";
+export { LegalSettingsRows } from "./LegalSettingsRows";
 export { InfoRow } from "./InfoRow";
 export { RowLeading } from "./RowLeading";
 export { EmptyState } from "./EmptyState";

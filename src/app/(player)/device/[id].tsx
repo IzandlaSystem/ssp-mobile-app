@@ -20,6 +20,10 @@ export default function PlayerDeviceDetailsRoute() {
       deviceId={deviceId}
       onBack={goToHub}
       onMissingDevice={goToHub}
+      onPairOnThisPhone={() => router.push("/(player)/device/add")}
+      onOpenSession={(sessionId) =>
+        router.push(`/(player)/device/${deviceId}/session/${sessionId}`)
+      }
     />
   );
 }

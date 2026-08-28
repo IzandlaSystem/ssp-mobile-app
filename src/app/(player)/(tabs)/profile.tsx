@@ -29,6 +29,7 @@ import {
   SettingsRow,
   InfoRow,
   MOCK_PLAYER_PROFILE,
+  LegalSettingsRows,
   LogoutSettingsRow,
 } from "../../../components/dashboard";
 import { useApiMe } from "../../../hooks/use-api-me";
@@ -67,7 +68,7 @@ export default function PlayerProfileScreen() {
                 <AvatarFallbackText className="text-lg text-foreground">
                   {name
                     .split(/\s+/)
-                    .map((part) => part[0])
+                    .map((part: string) => part[0])
                     .join("")
                     .slice(0, 2)}
                 </AvatarFallbackText>
@@ -157,6 +158,7 @@ export default function PlayerProfileScreen() {
               label="Organisation"
               onPress={() => router.push("/(player)/organisation")}
             />
+            <LegalSettingsRows />
             <LogoutSettingsRow />
           </SettingsGroup>
         </FadeIn>

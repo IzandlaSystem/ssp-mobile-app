@@ -140,11 +140,25 @@ describe("SSP API client", () => {
       [() => client.getSyncRecords("s1"), "GET", "/sessions/s1/sync"],
       [() => client.getTelemetry("s1"), "GET", "/sessions/s1/telemetry"],
       [client.listDevices, "GET", "/devices"],
+      [client.listMyDevices, "GET", "/devices/mine"],
       [() => client.getDevice("d1"), "GET", "/devices/d1"],
+      [
+        () =>
+          client.claimDevice({
+            app_instance_id: "app1",
+            ble_device_id: "ble1",
+            display_name: "Match Tracker",
+            ble_device_name: "SportTracker",
+          }),
+        "POST",
+        "/devices/claim",
+      ],
+      [() => client.renameDevice("d1", "New Name"), "PATCH", "/devices/d1/name"],
       [() => client.pairDevice("d1", { app_instance_id: "app1" }), "POST", "/devices/d1/pair"],
       [() => client.unpairDevice("d1"), "POST", "/devices/d1/unpair"],
       [() => client.assignDevice("d1", "a1"), "POST", "/devices/d1/assign"],
       [() => client.unassignDevice("d1"), "DELETE", "/devices/d1/assign"],
+      [client.listAthletes, "GET", "/athletes"],
     ];
 
     for (const [invoke, method, path] of calls) {
@@ -154,5 +168,36 @@ describe("SSP API client", () => {
       expect(url).toBe(`https://api.example.test${path}`);
       expect(init?.method ?? "GET").toBe(method);
     }
+  });
+
+  it("sends the app-scoped claim without an organisation or hardware serial", async () => {
+    fetchImpl.mockResolvedValue(
+      new Response(JSON.stringify({ device: { id: "d1" } }), {
+        status: 201,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const client = createApiClient({
+      baseUrl: "https://api.example.test",
+      getAccessToken: async () => "jwt-token",
+      fetchImpl,
+    });
+
+    await client.claimDevice({
+      app_instance_id: "app-1",
+      ble_device_id: "phone-ble-id",
+      display_name: "Match tracker",
+      ble_device_name: "SportTracker",
+    });
+
+    const [, init] = fetchImpl.mock.calls[0];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      app_instance_id: "app-1",
+      ble_device_id: "phone-ble-id",
+      display_name: "Match tracker",
+      ble_device_name: "SportTracker",
+    });
+    expect(String(init?.body)).not.toContain("organisation_id");
+    expect(String(init?.body)).not.toContain("serial_number");
   });
 });
